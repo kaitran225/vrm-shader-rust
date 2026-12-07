@@ -1,0 +1,1100 @@
+{
+  "version": 1,
+  "model": "model/Sylvia.vrm",
+  "materials": {
+    "N00_000_00_FaceMouth_00_FACE": {
+      "category": "face",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          0.9301109,
+          0.623960435,
+          0.708375931
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.430000037,
+        "shadingToonyFactor": 0.430000067,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0,
+          0,
+          0
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 0,
+        "mapTexture": 0,
+        "shadeMultiply": 0,
+        "shadeMultiplyTexture": 0,
+        "matcap": 1,
+        "matcapTexture": 1,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_000_00_EyeIris_00_EYE": {
+      "category": "face",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          1,
+          1,
+          1
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.430000037,
+        "shadingToonyFactor": 0.430000067,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0,
+          0,
+          0
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 3,
+        "mapTexture": 3,
+        "shadeMultiply": 3,
+        "shadeMultiplyTexture": 3,
+        "matcap": 1,
+        "matcapTexture": 1,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_000_00_EyeHighlight_00_EYE": {
+      "category": "face",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          1,
+          1,
+          1
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.430000037,
+        "shadingToonyFactor": 0.430000067,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0,
+          0,
+          0
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 4,
+        "mapTexture": 4,
+        "shadeMultiply": 4,
+        "shadeMultiplyTexture": 4,
+        "matcap": 1,
+        "matcapTexture": 1,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_000_00_Face_00_SKIN": {
+      "category": "face",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          0.9301109,
+          0.623960435,
+          0.708375931
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.430000037,
+        "shadingToonyFactor": 0.430000067,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 5,
+        "mapTexture": 5,
+        "shadeMultiply": 5,
+        "shadeMultiplyTexture": 5,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "outlineWidthMultiply": 31,
+        "outlineWidthMultiplyTexture": 31,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 6,
+        "normalMapTexture": 6
+      }
+    },
+    "N00_000_00_EyeWhite_00_EYE": {
+      "category": "face",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          1,
+          1,
+          1
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.430000037,
+        "shadingToonyFactor": 0.430000067,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0,
+          0,
+          0
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 7,
+        "mapTexture": 7,
+        "shadeMultiply": 7,
+        "shadeMultiplyTexture": 7,
+        "matcap": 1,
+        "matcapTexture": 1,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_000_00_FaceBrow_00_FACE": {
+      "category": "face",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          1,
+          1,
+          1
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.430000037,
+        "shadingToonyFactor": 0.430000067,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0,
+          0,
+          0
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 8,
+        "mapTexture": 8,
+        "shadeMultiply": 8,
+        "shadeMultiplyTexture": 8,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_000_00_FaceEyelash_00_FACE": {
+      "category": "face",
+      "params": {
+        "baseColorFactor": [
+          0.2874409,
+          0.212230667,
+          0.174647391,
+          1
+        ],
+        "shadeColorFactor": [
+          0.9911022,
+          0.737910569,
+          0.6038274
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.430000037,
+        "shadingToonyFactor": 0.430000067,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0,
+          0,
+          0
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 9,
+        "mapTexture": 9,
+        "shadeMultiply": 9,
+        "shadeMultiplyTexture": 9,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_000_00_FaceEyeline_00_FACE": {
+      "category": "face",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          1,
+          1,
+          1
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.430000037,
+        "shadingToonyFactor": 0.430000067,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0,
+          0,
+          0
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 10,
+        "mapTexture": 10,
+        "shadeMultiply": 10,
+        "shadeMultiplyTexture": 10,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_000_00_Body_00_SKIN": {
+      "category": "body",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          0.9301109,
+          0.623960435,
+          0.708375931
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.0119996369,
+        "shadingToonyFactor": 0.947999954,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 11,
+        "mapTexture": 11,
+        "shadeMultiply": 11,
+        "shadeMultiplyTexture": 11,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 12,
+        "normalMapTexture": 12
+      }
+    },
+    "Accessory_GlassesLowFrame_01_MATCAP": {
+      "category": "glasses",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          1,
+          1,
+          1
+        ],
+        "outlineColorFactor": [
+          0,
+          0,
+          0
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.0119996369,
+        "shadingToonyFactor": 0.947999954,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 13,
+        "mapTexture": 13,
+        "shadeMultiply": 13,
+        "shadeMultiplyTexture": 13,
+        "matcap": 32,
+        "matcapTexture": 32,
+        "emissive": 1,
+        "emissiveTexture": 1
+      }
+    },
+    "Accessory_GlassesLowLens_01_MATCAP": {
+      "category": "glasses",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          1,
+          1,
+          1
+        ],
+        "outlineColorFactor": [
+          0,
+          0,
+          0
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.0119996369,
+        "shadingToonyFactor": 0.947999954,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 14,
+        "mapTexture": 14,
+        "shadeMultiply": 14,
+        "shadeMultiplyTexture": 14,
+        "matcap": 33,
+        "matcapTexture": 33
+      }
+    },
+    "N00_000_00_HairBack_00_HAIR": {
+      "category": "hair",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          1,
+          1,
+          1
+        ],
+        "outlineColorFactor": [
+          0.191201672,
+          0.5149178,
+          0.5028866
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.546666741,
+        "shadingToonyFactor": 0.546666741,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          0,
+          0,
+          0
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 15,
+        "mapTexture": 15,
+        "shadeMultiply": 15,
+        "shadeMultiplyTexture": 15,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 16,
+        "normalMapTexture": 16
+      }
+    },
+    "N00_008_01_Shoes_01_CLOTH": {
+      "category": "shoes",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          0.481752932,
+          0.549460232,
+          0.7007302
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.0119996369,
+        "shadingToonyFactor": 0.947999954,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 17,
+        "mapTexture": 17,
+        "shadeMultiply": 17,
+        "shadeMultiplyTexture": 17,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_004_01_Shoes_01_CLOTH": {
+      "category": "shoes",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          0.623960435,
+          0.6724432,
+          0.9301109
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.0119996369,
+        "shadingToonyFactor": 0.947999954,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 18,
+        "mapTexture": 18,
+        "shadeMultiply": 18,
+        "shadeMultiplyTexture": 18,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_003_01_Tops_01_CLOTH": {
+      "category": "outerTop",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          0.623960435,
+          0.6724432,
+          0.9301109
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.0119996369,
+        "shadingToonyFactor": 0.947999954,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 19,
+        "mapTexture": 19,
+        "shadeMultiply": 19,
+        "shadeMultiplyTexture": 19,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_004_01_Tops_01_CLOTH": {
+      "category": "outerTop",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          0.623960435,
+          0.6724432,
+          0.9301109
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.0119996369,
+        "shadingToonyFactor": 0.947999954,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 20,
+        "mapTexture": 20,
+        "shadeMultiply": 20,
+        "shadeMultiplyTexture": 20,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_001_02_Tops_01_CLOTH": {
+      "category": "innerTop",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          0.623960435,
+          0.6724432,
+          0.9301109
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.0119996369,
+        "shadingToonyFactor": 0.947999954,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 21,
+        "mapTexture": 21,
+        "shadeMultiply": 21,
+        "shadeMultiplyTexture": 21,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_010_01_Onepiece_00_CLOTH_02": {
+      "category": "onepiece",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          0.9265419,
+          0.9214459,
+          0.9426585
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.0119996369,
+        "shadingToonyFactor": 0.947999954,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 22,
+        "mapTexture": 22,
+        "shadeMultiply": 22,
+        "shadeMultiplyTexture": 22,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_002_01_Tops_01_CLOTH_01": {
+      "category": "outerTop",
+      "params": {
+        "baseColorFactor": [
+          1,
+          0.8353466,
+          0.588014364,
+          1
+        ],
+        "shadeColorFactor": [
+          0.623960435,
+          0.6724432,
+          0.9301109
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.0119996369,
+        "shadingToonyFactor": 0.947999954,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 23,
+        "mapTexture": 23,
+        "shadeMultiply": 23,
+        "shadeMultiplyTexture": 23,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_003_01_Bottoms_01_CLOTH": {
+      "category": "outerBottom",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          0.623960435,
+          0.6724432,
+          0.9301109
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.0119996369,
+        "shadingToonyFactor": 0.947999954,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 24,
+        "mapTexture": 24,
+        "shadeMultiply": 24,
+        "shadeMultiplyTexture": 24,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_001_03_Bottoms_01_CLOTH": {
+      "category": "innerBottom",
+      "params": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "shadeColorFactor": [
+          0.623960435,
+          0.6724432,
+          0.9301109
+        ],
+        "outlineColorFactor": [
+          0.0612460561,
+          0.008568122,
+          0.014443838
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.0119996369,
+        "shadingToonyFactor": 0.947999954,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 25,
+        "mapTexture": 25,
+        "shadeMultiply": 25,
+        "shadeMultiplyTexture": 25,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 1,
+        "emissiveTexture": 1,
+        "normalMap": 2,
+        "normalMapTexture": 2
+      }
+    },
+    "N00_000_Hair_00_HAIR": {
+      "category": "hair",
+      "params": {
+        "baseColorFactor": [
+          1,
+          0.999252439,
+          0.9980572,
+          1
+        ],
+        "shadeColorFactor": [
+          0.9130987,
+          0.7529423,
+          0.5332765
+        ],
+        "outlineColorFactor": [
+          0.020288555,
+          0.020288555,
+          0.020288555
+        ],
+        "outlineWidthMode": "none",
+        "shadingShiftFactor": -0.546666741,
+        "shadingToonyFactor": 0.546666741,
+        "giEqualizationFactor": 0.9,
+        "matcapFactor": [
+          1,
+          1,
+          1
+        ],
+        "rimLightingMixFactor": 1,
+        "parametricRimColorFactor": [
+          0.05087609,
+          0.05087609,
+          0.05087609
+        ],
+        "parametricRimFresnelPowerFactor": 100,
+        "parametricRimLiftFactor": 0.1
+      },
+      "textureImageIndices": {
+        "map": 26,
+        "mapTexture": 26,
+        "shadeMultiply": 26,
+        "shadeMultiplyTexture": 26,
+        "matcap": 30,
+        "matcapTexture": 30,
+        "emissive": 27,
+        "emissiveTexture": 27,
+        "normalMap": 28,
+        "normalMapTexture": 28
+      }
+    }
+  }
+}

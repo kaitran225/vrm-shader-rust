@@ -1,0 +1,7 @@
+viewer/node_modules/
+viewer/dist/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "model": "model/Sylvia.vrm",
+  "textures": {
+    "manifest": "textures/manifest.json",
+    "baseUrl": "/textures/"
+  },
+  "hiddenMaterials": ["N00_010_01_Onepiece_00_CLOTH_02"],
+  "ui": {
+    "groups": {
+      "Outer": ["outerTop", "outerBottom"],
+      "Innerwear": ["innerTop", "innerBottom"],
+      "Accessories": ["shoes", "glasses"]
+    }
+  },
+  "slots": {
+    "glasses": {
+      "label": "Glasses",
+      "exclusive": true,
+      "items": {
+        "on": {
+          "label": "On",
+          "materials": [
+            "Accessory_GlassesLowFrame_01_MATCAP",
+            "Accessory_GlassesLowLens_01_MATCAP"
+          ]
+        }
+      }
+    },
+    "shoes": {
+      "label": "Shoes",
+      "exclusive": true,
+      "items": {
+        "shoes_008": {
+          "label": "Shoes 008",
+          "materials": ["N00_008_01_Shoes_01_CLOTH"]
+        },
+        "shoes_004": {
+          "label": "Shoes 004",
+          "materials": ["N00_004_01_Shoes_01_CLOTH"]
+        }
+      }
+    },
+    "innerTop": {
+      "label": "Inner top",
+      "exclusive": true,
+      "items": {
+        "inner_top": {
+          "label": "Inner top",
+          "materials": ["N00_001_02_Tops_01_CLOTH"]
+        }
+      }
+    },
+    "innerBottom": {
+      "label": "Inner bottom",
+      "exclusive": true,
+      "items": {
+        "inner_bottom": {
+          "label": "Inner bottom",
+          "materials": ["N00_001_03_Bottoms_01_CLOTH"]
+        }
+      }
+    },
+    "outerTop": {
+      "label": "Outer top",
+      "exclusive": true,
+      "items": {
+        "top_002": {
+          "label": "Outer top 002",
+          "materials": ["N00_002_01_Tops_01_CLOTH_01"]
+        },
+        "top_003": {
+          "label": "Outer top 003",
+          "materials": ["N00_003_01_Tops_01_CLOTH"]
+        },
+        "top_004": {
+          "label": "Outer top 004",
+          "materials": ["N00_004_01_Tops_01_CLOTH"]
+        }
+      }
+    },
+    "outerBottom": {
+      "label": "Outer bottom",
+      "exclusive": true,
+      "items": {
+        "bottom_003": {
+          "label": "Outer bottom",
+          "materials": ["N00_003_01_Bottoms_01_CLOTH"]
+        }
+      }
+    }
+  },
+  "presets": {
+    "separates_002": {
+      "label": "Top 002 + bottom + inner",
+      "glasses": "on",
+      "shoes": "shoes_008",
+      "outerTop": "top_002",
+      "outerBottom": "bottom_003",
+      "innerTop": "inner_top",
+      "innerBottom": "inner_bottom"
+    },
+    "separates_003": {
+      "label": "Top 003 + bottom + inner",
+      "glasses": "on",
+      "shoes": "shoes_008",
+      "outerTop": "top_003",
+      "outerBottom": "bottom_003",
+      "innerTop": "inner_top",
+      "innerBottom": "inner_bottom"
+    },
+    "separates_004": {
+      "label": "Top 004 + bottom + inner",
+      "glasses": "on",
+      "shoes": "shoes_008",
+      "outerTop": "top_004",
+      "outerBottom": "bottom_003",
+      "innerTop": "inner_top",
+      "innerBottom": "inner_bottom"
+    },
+    "inner_only": {
+      "label": "Innerwear only",
+      "glasses": null,
+      "shoes": null,
+      "outerTop": null,
+      "outerBottom": null,
+      "innerTop": "inner_top",
+      "innerBottom": "inner_bottom"
+    },
+    "top_only_002": {
+      "label": "TEST top only — N00_002",
+      "glasses": null,
+      "shoes": null,
+      "outerTop": "top_002",
+      "outerBottom": null,
+      "innerTop": null,
+      "innerBottom": null
+    },
+    "top_only_003": {
+      "label": "TEST top only — N00_003",
+      "glasses": null,
+      "shoes": null,
+      "outerTop": "top_003",
+      "outerBottom": null,
+      "innerTop": null,
+      "innerBottom": null
+    },
+    "top_only_004": {
+      "label": "TEST top only — N00_004",
+      "glasses": null,
+      "shoes": null,
+      "outerTop": "top_004",
+      "outerBottom": null,
+      "innerTop": null,
+      "innerBottom": null
+    }
+  }
+}

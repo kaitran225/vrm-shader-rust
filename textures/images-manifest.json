@@ -1,0 +1,658 @@
+{
+  "version": 3,
+  "note": "layers[] = retexture UI (baseColor per material). images[] = VRMEditor Images tab. Normal/shade/matcap stay on the loaded VRM.",
+  "imageCount": 34,
+  "layerCount": 22,
+  "layers": [
+    {
+      "id": "0:baseColor:N00_000_00_FaceMouth_00_FACE",
+      "material": "N00_000_00_FaceMouth_00_FACE",
+      "role": "baseColor",
+      "imageIndex": 0,
+      "imageName": "_01",
+      "label": "N00_000_00_FaceMouth_00_FACE · baseColor (_01)"
+    },
+    {
+      "id": "3:baseColor:N00_000_00_EyeIris_00_EYE",
+      "material": "N00_000_00_EyeIris_00_EYE",
+      "role": "baseColor",
+      "imageIndex": 3,
+      "imageName": "_02",
+      "label": "N00_000_00_EyeIris_00_EYE · baseColor (_02)"
+    },
+    {
+      "id": "4:baseColor:N00_000_00_EyeHighlight_00_EYE",
+      "material": "N00_000_00_EyeHighlight_00_EYE",
+      "role": "baseColor",
+      "imageIndex": 4,
+      "imageName": "_03",
+      "label": "N00_000_00_EyeHighlight_00_EYE · baseColor (_03)"
+    },
+    {
+      "id": "5:baseColor:N00_000_00_Face_00_SKIN",
+      "material": "N00_000_00_Face_00_SKIN",
+      "role": "baseColor",
+      "imageIndex": 5,
+      "imageName": "_04",
+      "label": "N00_000_00_Face_00_SKIN · baseColor (_04)"
+    },
+    {
+      "id": "7:baseColor:N00_000_00_EyeWhite_00_EYE",
+      "material": "N00_000_00_EyeWhite_00_EYE",
+      "role": "baseColor",
+      "imageIndex": 7,
+      "imageName": "_06",
+      "label": "N00_000_00_EyeWhite_00_EYE · baseColor (_06)"
+    },
+    {
+      "id": "8:baseColor:N00_000_00_FaceBrow_00_FACE",
+      "material": "N00_000_00_FaceBrow_00_FACE",
+      "role": "baseColor",
+      "imageIndex": 8,
+      "imageName": "_07",
+      "label": "N00_000_00_FaceBrow_00_FACE · baseColor (_07)"
+    },
+    {
+      "id": "9:baseColor:N00_000_00_FaceEyelash_00_FACE",
+      "material": "N00_000_00_FaceEyelash_00_FACE",
+      "role": "baseColor",
+      "imageIndex": 9,
+      "imageName": "_08",
+      "label": "N00_000_00_FaceEyelash_00_FACE · baseColor (_08)"
+    },
+    {
+      "id": "10:baseColor:N00_000_00_FaceEyeline_00_FACE",
+      "material": "N00_000_00_FaceEyeline_00_FACE",
+      "role": "baseColor",
+      "imageIndex": 10,
+      "imageName": "_09",
+      "label": "N00_000_00_FaceEyeline_00_FACE · baseColor (_09)"
+    },
+    {
+      "id": "11:baseColor:N00_000_00_Body_00_SKIN",
+      "material": "N00_000_00_Body_00_SKIN",
+      "role": "baseColor",
+      "imageIndex": 11,
+      "imageName": "_10",
+      "label": "N00_000_00_Body_00_SKIN · baseColor (_10)"
+    },
+    {
+      "id": "13:baseColor:Accessory_GlassesLowFrame_01_MATCAP",
+      "material": "Accessory_GlassesLowFrame_01_MATCAP",
+      "role": "baseColor",
+      "imageIndex": 13,
+      "imageName": "_12",
+      "label": "Accessory_GlassesLowFrame_01_MATCAP · baseColor (_12)"
+    },
+    {
+      "id": "14:baseColor:Accessory_GlassesLowLens_01_MATCAP",
+      "material": "Accessory_GlassesLowLens_01_MATCAP",
+      "role": "baseColor",
+      "imageIndex": 14,
+      "imageName": "_14",
+      "label": "Accessory_GlassesLowLens_01_MATCAP · baseColor (_14)"
+    },
+    {
+      "id": "15:baseColor:N00_000_00_HairBack_00_HAIR",
+      "material": "N00_000_00_HairBack_00_HAIR",
+      "role": "baseColor",
+      "imageIndex": 15,
+      "imageName": "_16",
+      "label": "N00_000_00_HairBack_00_HAIR · baseColor (_16)"
+    },
+    {
+      "id": "17:baseColor:N00_008_01_Shoes_01_CLOTH",
+      "material": "N00_008_01_Shoes_01_CLOTH",
+      "role": "baseColor",
+      "imageIndex": 17,
+      "imageName": "_17",
+      "label": "N00_008_01_Shoes_01_CLOTH · baseColor (_17)"
+    },
+    {
+      "id": "18:baseColor:N00_004_01_Shoes_01_CLOTH",
+      "material": "N00_004_01_Shoes_01_CLOTH",
+      "role": "baseColor",
+      "imageIndex": 18,
+      "imageName": "_18",
+      "label": "N00_004_01_Shoes_01_CLOTH · baseColor (_18)"
+    },
+    {
+      "id": "19:baseColor:N00_003_01_Tops_01_CLOTH",
+      "material": "N00_003_01_Tops_01_CLOTH",
+      "role": "baseColor",
+      "imageIndex": 19,
+      "imageName": "_20",
+      "label": "N00_003_01_Tops_01_CLOTH · baseColor (_20)"
+    },
+    {
+      "id": "20:baseColor:N00_004_01_Tops_01_CLOTH",
+      "material": "N00_004_01_Tops_01_CLOTH",
+      "role": "baseColor",
+      "imageIndex": 20,
+      "imageName": "_21",
+      "label": "N00_004_01_Tops_01_CLOTH · baseColor (_21)"
+    },
+    {
+      "id": "21:baseColor:N00_001_02_Tops_01_CLOTH",
+      "material": "N00_001_02_Tops_01_CLOTH",
+      "role": "baseColor",
+      "imageIndex": 21,
+      "imageName": "_22",
+      "label": "N00_001_02_Tops_01_CLOTH · baseColor (_22)"
+    },
+    {
+      "id": "22:baseColor:N00_010_01_Onepiece_00_CLOTH_02",
+      "material": "N00_010_01_Onepiece_00_CLOTH_02",
+      "role": "baseColor",
+      "imageIndex": 22,
+      "imageName": "_26",
+      "label": "N00_010_01_Onepiece_00_CLOTH_02 · baseColor (_26)"
+    },
+    {
+      "id": "23:baseColor:N00_002_01_Tops_01_CLOTH_01",
+      "material": "N00_002_01_Tops_01_CLOTH_01",
+      "role": "baseColor",
+      "imageIndex": 23,
+      "imageName": "_27",
+      "label": "N00_002_01_Tops_01_CLOTH_01 · baseColor (_27)"
+    },
+    {
+      "id": "24:baseColor:N00_003_01_Bottoms_01_CLOTH",
+      "material": "N00_003_01_Bottoms_01_CLOTH",
+      "role": "baseColor",
+      "imageIndex": 24,
+      "imageName": "_32",
+      "label": "N00_003_01_Bottoms_01_CLOTH · baseColor (_32)"
+    },
+    {
+      "id": "25:baseColor:N00_001_03_Bottoms_01_CLOTH",
+      "material": "N00_001_03_Bottoms_01_CLOTH",
+      "role": "baseColor",
+      "imageIndex": 25,
+      "imageName": "_35",
+      "label": "N00_001_03_Bottoms_01_CLOTH · baseColor (_35)"
+    },
+    {
+      "id": "26:baseColor:N00_000_Hair_00_HAIR",
+      "material": "N00_000_Hair_00_HAIR",
+      "role": "baseColor",
+      "imageIndex": 26,
+      "imageName": "_41",
+      "label": "N00_000_Hair_00_HAIR · baseColor (_41)"
+    }
+  ],
+  "images": [
+    {
+      "imageIndex": 0,
+      "name": "_01",
+      "mimeType": "image/png",
+      "bytes": 11385,
+      "file": "embedded/00__01.png",
+      "baseColorMaterials": [
+        "N00_000_00_FaceMouth_00_FACE"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_000_00_FaceMouth_00_FACE"
+      ]
+    },
+    {
+      "imageIndex": 1,
+      "name": "Shader_NoneBlack",
+      "mimeType": "image/png",
+      "bytes": 69,
+      "file": "embedded/01_Shader_NoneBlack.png",
+      "baseColorMaterials": [],
+      "roles": [],
+      "materials": []
+    },
+    {
+      "imageIndex": 2,
+      "name": "Shader_NoneNormal",
+      "mimeType": "image/png",
+      "bytes": 79,
+      "file": "embedded/02_Shader_NoneNormal.png",
+      "baseColorMaterials": [],
+      "roles": [],
+      "materials": []
+    },
+    {
+      "imageIndex": 3,
+      "name": "_02",
+      "mimeType": "image/png",
+      "bytes": 305752,
+      "file": "embedded/03__02.png",
+      "baseColorMaterials": [
+        "N00_000_00_EyeIris_00_EYE"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_000_00_EyeIris_00_EYE"
+      ]
+    },
+    {
+      "imageIndex": 4,
+      "name": "_03",
+      "mimeType": "image/png",
+      "bytes": 75250,
+      "file": "embedded/04__03.png",
+      "baseColorMaterials": [
+        "N00_000_00_EyeHighlight_00_EYE"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_000_00_EyeHighlight_00_EYE"
+      ]
+    },
+    {
+      "imageIndex": 5,
+      "name": "_04",
+      "mimeType": "image/png",
+      "bytes": 735441,
+      "file": "embedded/05__04.png",
+      "baseColorMaterials": [
+        "N00_000_00_Face_00_SKIN"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_000_00_Face_00_SKIN"
+      ]
+    },
+    {
+      "imageIndex": 6,
+      "name": "_05",
+      "mimeType": "image/png",
+      "bytes": 15779,
+      "file": "embedded/06__05.png",
+      "baseColorMaterials": [],
+      "roles": [],
+      "materials": []
+    },
+    {
+      "imageIndex": 7,
+      "name": "_06",
+      "mimeType": "image/png",
+      "bytes": 252630,
+      "file": "embedded/07__06.png",
+      "baseColorMaterials": [
+        "N00_000_00_EyeWhite_00_EYE"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_000_00_EyeWhite_00_EYE"
+      ]
+    },
+    {
+      "imageIndex": 8,
+      "name": "_07",
+      "mimeType": "image/png",
+      "bytes": 60013,
+      "file": "embedded/08__07.png",
+      "baseColorMaterials": [
+        "N00_000_00_FaceBrow_00_FACE"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_000_00_FaceBrow_00_FACE"
+      ]
+    },
+    {
+      "imageIndex": 9,
+      "name": "_08",
+      "mimeType": "image/png",
+      "bytes": 91465,
+      "file": "embedded/09__08.png",
+      "baseColorMaterials": [
+        "N00_000_00_FaceEyelash_00_FACE"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_000_00_FaceEyelash_00_FACE"
+      ]
+    },
+    {
+      "imageIndex": 10,
+      "name": "_09",
+      "mimeType": "image/png",
+      "bytes": 123523,
+      "file": "embedded/10__09.png",
+      "baseColorMaterials": [
+        "N00_000_00_FaceEyeline_00_FACE"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_000_00_FaceEyeline_00_FACE"
+      ]
+    },
+    {
+      "imageIndex": 11,
+      "name": "_10",
+      "mimeType": "image/png",
+      "bytes": 3559214,
+      "file": "embedded/11__10.png",
+      "baseColorMaterials": [
+        "N00_000_00_Body_00_SKIN"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_000_00_Body_00_SKIN"
+      ]
+    },
+    {
+      "imageIndex": 12,
+      "name": "_11",
+      "mimeType": "image/png",
+      "bytes": 2958851,
+      "file": "embedded/12__11.png",
+      "baseColorMaterials": [],
+      "roles": [],
+      "materials": []
+    },
+    {
+      "imageIndex": 13,
+      "name": "_12",
+      "mimeType": "image/png",
+      "bytes": 61359,
+      "file": "embedded/13__12.png",
+      "baseColorMaterials": [
+        "Accessory_GlassesLowFrame_01_MATCAP"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "Accessory_GlassesLowFrame_01_MATCAP"
+      ]
+    },
+    {
+      "imageIndex": 14,
+      "name": "_14",
+      "mimeType": "image/png",
+      "bytes": 65334,
+      "file": "embedded/14__14.png",
+      "baseColorMaterials": [
+        "Accessory_GlassesLowLens_01_MATCAP"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "Accessory_GlassesLowLens_01_MATCAP"
+      ]
+    },
+    {
+      "imageIndex": 15,
+      "name": "_16",
+      "mimeType": "image/png",
+      "bytes": 268323,
+      "file": "embedded/15__16.png",
+      "baseColorMaterials": [
+        "N00_000_00_HairBack_00_HAIR"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_000_00_HairBack_00_HAIR"
+      ]
+    },
+    {
+      "imageIndex": 16,
+      "name": "N00_000_00_HairBack_00_nml",
+      "mimeType": "image/png",
+      "bytes": 86176,
+      "file": "embedded/16_N00_000_00_HairBack_00_nml.png",
+      "baseColorMaterials": [],
+      "roles": [],
+      "materials": []
+    },
+    {
+      "imageIndex": 17,
+      "name": "_17",
+      "mimeType": "image/png",
+      "bytes": 191410,
+      "file": "embedded/17__17.png",
+      "baseColorMaterials": [
+        "N00_008_01_Shoes_01_CLOTH"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_008_01_Shoes_01_CLOTH"
+      ]
+    },
+    {
+      "imageIndex": 18,
+      "name": "_18",
+      "mimeType": "image/png",
+      "bytes": 4655,
+      "file": "embedded/18__18.png",
+      "baseColorMaterials": [
+        "N00_004_01_Shoes_01_CLOTH"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_004_01_Shoes_01_CLOTH"
+      ]
+    },
+    {
+      "imageIndex": 19,
+      "name": "_20",
+      "mimeType": "image/png",
+      "bytes": 18397,
+      "file": "embedded/19__20.png",
+      "baseColorMaterials": [
+        "N00_003_01_Tops_01_CLOTH"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_003_01_Tops_01_CLOTH"
+      ]
+    },
+    {
+      "imageIndex": 20,
+      "name": "_21",
+      "mimeType": "image/png",
+      "bytes": 36728,
+      "file": "embedded/20__21.png",
+      "baseColorMaterials": [
+        "N00_004_01_Tops_01_CLOTH"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_004_01_Tops_01_CLOTH"
+      ]
+    },
+    {
+      "imageIndex": 21,
+      "name": "_22",
+      "mimeType": "image/png",
+      "bytes": 73381,
+      "file": "embedded/21__22.png",
+      "baseColorMaterials": [
+        "N00_001_02_Tops_01_CLOTH"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_001_02_Tops_01_CLOTH"
+      ]
+    },
+    {
+      "imageIndex": 22,
+      "name": "_26",
+      "mimeType": "image/png",
+      "bytes": 73381,
+      "file": "embedded/22__26.png",
+      "baseColorMaterials": [
+        "N00_010_01_Onepiece_00_CLOTH_02"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_010_01_Onepiece_00_CLOTH_02"
+      ]
+    },
+    {
+      "imageIndex": 23,
+      "name": "_27",
+      "mimeType": "image/png",
+      "bytes": 2433890,
+      "file": "embedded/23__27.png",
+      "baseColorMaterials": [
+        "N00_002_01_Tops_01_CLOTH_01"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_002_01_Tops_01_CLOTH_01"
+      ]
+    },
+    {
+      "imageIndex": 24,
+      "name": "_32",
+      "mimeType": "image/png",
+      "bytes": 970835,
+      "file": "embedded/24__32.png",
+      "baseColorMaterials": [
+        "N00_003_01_Bottoms_01_CLOTH"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_003_01_Bottoms_01_CLOTH"
+      ]
+    },
+    {
+      "imageIndex": 25,
+      "name": "_35",
+      "mimeType": "image/png",
+      "bytes": 9239,
+      "file": "embedded/25__35.png",
+      "baseColorMaterials": [
+        "N00_001_03_Bottoms_01_CLOTH"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_001_03_Bottoms_01_CLOTH"
+      ]
+    },
+    {
+      "imageIndex": 26,
+      "name": "_41",
+      "mimeType": "image/png",
+      "bytes": 389440,
+      "file": "embedded/26__41.png",
+      "baseColorMaterials": [
+        "N00_000_Hair_00_HAIR"
+      ],
+      "roles": [
+        "baseColor"
+      ],
+      "materials": [
+        "N00_000_Hair_00_HAIR"
+      ]
+    },
+    {
+      "imageIndex": 27,
+      "name": "_42",
+      "mimeType": "image/png",
+      "bytes": 205232,
+      "file": "embedded/27__42.png",
+      "baseColorMaterials": [],
+      "roles": [],
+      "materials": []
+    },
+    {
+      "imageIndex": 28,
+      "name": "N00_000_Hair_00_nml",
+      "mimeType": "image/png",
+      "bytes": 97368,
+      "file": "embedded/28_N00_000_Hair_00_nml.png",
+      "baseColorMaterials": [],
+      "roles": [],
+      "materials": []
+    },
+    {
+      "imageIndex": 29,
+      "name": "Thumbnail",
+      "mimeType": "image/png",
+      "bytes": 3529799,
+      "file": "embedded/29_Thumbnail.png",
+      "baseColorMaterials": [],
+      "roles": [],
+      "materials": []
+    },
+    {
+      "imageIndex": 30,
+      "name": "MatcapWarp",
+      "mimeType": "image/png",
+      "bytes": 69,
+      "file": "embedded/30_MatcapWarp.png",
+      "baseColorMaterials": [],
+      "roles": [],
+      "materials": []
+    },
+    {
+      "imageIndex": 31,
+      "name": "N00_000_00_Face_00_out",
+      "mimeType": "image/png",
+      "bytes": 14079,
+      "file": "embedded/31_N00_000_00_Face_00_out.png",
+      "baseColorMaterials": [],
+      "roles": [],
+      "materials": []
+    },
+    {
+      "imageIndex": 32,
+      "name": "_13",
+      "mimeType": "image/png",
+      "bytes": 35934,
+      "file": "embedded/32__13.png",
+      "baseColorMaterials": [],
+      "roles": [],
+      "materials": []
+    },
+    {
+      "imageIndex": 33,
+      "name": "_15",
+      "mimeType": "image/png",
+      "bytes": 49389,
+      "file": "embedded/33__15.png",
+      "baseColorMaterials": [],
+      "roles": [],
+      "materials": []
+    }
+  ]
+}

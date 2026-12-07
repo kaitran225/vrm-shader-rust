@@ -1,0 +1,118 @@
+{
+  "version": 4,
+  "model": "model/Sylvia.vrm",
+  "extractor": "VRMEditorTools-style (BIN chunk bufferView slice)",
+  "note": "Raw PNGs in embedded/ (by glTF image index). Per-material *_map.png aliases for the viewer manifest.",
+  "categories": {
+    "face": [
+      "N00_000_00_FaceMouth_00_FACE",
+      "N00_000_00_EyeIris_00_EYE",
+      "N00_000_00_EyeHighlight_00_EYE",
+      "N00_000_00_Face_00_SKIN",
+      "N00_000_00_EyeWhite_00_EYE",
+      "N00_000_00_FaceBrow_00_FACE",
+      "N00_000_00_FaceEyelash_00_FACE",
+      "N00_000_00_FaceEyeline_00_FACE"
+    ],
+    "body": [
+      "N00_000_00_Body_00_SKIN"
+    ],
+    "glasses": [
+      "Accessory_GlassesLowFrame_01_MATCAP",
+      "Accessory_GlassesLowLens_01_MATCAP"
+    ],
+    "hair": [
+      "N00_000_00_HairBack_00_HAIR",
+      "N00_000_Hair_00_HAIR"
+    ],
+    "shoes": [
+      "N00_008_01_Shoes_01_CLOTH",
+      "N00_004_01_Shoes_01_CLOTH"
+    ],
+    "outerTop": [
+      "N00_003_01_Tops_01_CLOTH",
+      "N00_004_01_Tops_01_CLOTH",
+      "N00_002_01_Tops_01_CLOTH_01"
+    ],
+    "innerTop": [
+      "N00_001_02_Tops_01_CLOTH"
+    ],
+    "onepiece": [
+      "N00_010_01_Onepiece_00_CLOTH_02"
+    ],
+    "outerBottom": [
+      "N00_003_01_Bottoms_01_CLOTH"
+    ],
+    "innerBottom": [
+      "N00_001_03_Bottoms_01_CLOTH"
+    ]
+  },
+  "materials": {
+    "N00_000_00_FaceMouth_00_FACE": {
+      "map": "N00_000_00_FaceMouth_00_FACE_map.png"
+    },
+    "N00_000_00_EyeIris_00_EYE": {
+      "map": "N00_000_00_EyeIris_00_EYE_map.png"
+    },
+    "N00_000_00_EyeHighlight_00_EYE": {
+      "map": "N00_000_00_EyeHighlight_00_EYE_map.png"
+    },
+    "N00_000_00_Face_00_SKIN": {
+      "map": "N00_000_00_Face_00_SKIN_map.png"
+    },
+    "N00_000_00_EyeWhite_00_EYE": {
+      "map": "N00_000_00_EyeWhite_00_EYE_map.png"
+    },
+    "N00_000_00_FaceBrow_00_FACE": {
+      "map": "N00_000_00_FaceBrow_00_FACE_map.png"
+    },
+    "N00_000_00_FaceEyelash_00_FACE": {
+      "map": "N00_000_00_FaceEyelash_00_FACE_map.png"
+    },
+    "N00_000_00_FaceEyeline_00_FACE": {
+      "map": "N00_000_00_FaceEyeline_00_FACE_map.png"
+    },
+    "N00_000_00_Body_00_SKIN": {
+      "map": "N00_000_00_Body_00_SKIN_map.png"
+    },
+    "Accessory_GlassesLowFrame_01_MATCAP": {
+      "map": "Accessory_GlassesLowFrame_01_MATCAP_map.png"
+    },
+    "Accessory_GlassesLowLens_01_MATCAP": {
+      "map": "Accessory_GlassesLowLens_01_MATCAP_map.png"
+    },
+    "N00_000_00_HairBack_00_HAIR": {
+      "map": "N00_000_00_HairBack_00_HAIR_map.png"
+    },
+    "N00_008_01_Shoes_01_CLOTH": {
+      "map": "N00_008_01_Shoes_01_CLOTH_map.png"
+    },
+    "N00_004_01_Shoes_01_CLOTH": {
+      "map": "N00_004_01_Shoes_01_CLOTH_map.png"
+    },
+    "N00_003_01_Tops_01_CLOTH": {
+      "map": "N00_003_01_Tops_01_CLOTH_map.png"
+    },
+    "N00_004_01_Tops_01_CLOTH": {
+      "map": "N00_004_01_Tops_01_CLOTH_map.png"
+    },
+    "N00_001_02_Tops_01_CLOTH": {
+      "map": "N00_001_02_Tops_01_CLOTH_map.png"
+    },
+    "N00_010_01_Onepiece_00_CLOTH_02": {
+      "map": "N00_010_01_Onepiece_00_CLOTH_02_map.png"
+    },
+    "N00_002_01_Tops_01_CLOTH_01": {
+      "map": "N00_002_01_Tops_01_CLOTH_01_map.png"
+    },
+    "N00_003_01_Bottoms_01_CLOTH": {
+      "map": "N00_003_01_Bottoms_01_CLOTH_map.png"
+    },
+    "N00_001_03_Bottoms_01_CLOTH": {
+      "map": "N00_001_03_Bottoms_01_CLOTH_map.png"
+    },
+    "N00_000_Hair_00_HAIR": {
+      "map": "N00_000_Hair_00_HAIR_map.png"
+    }
+  }
+}

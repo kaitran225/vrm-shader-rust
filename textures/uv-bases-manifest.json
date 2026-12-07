@@ -1,0 +1,580 @@
+{
+  "version": 1,
+  "imageCount": 22,
+  "images": {
+    "0": {
+      "imageIndex": 0,
+      "imageName": "_01",
+      "width": 512,
+      "height": 512,
+      "sourceFile": "embedded/00__01.png",
+      "materials": [
+        "N00_000_00_FaceMouth_00_FACE"
+      ],
+      "template": "uv-bases/by_image/0/template.png",
+      "mask": "uv-bases/by_image/0/mask.png",
+      "paintBase": "uv-bases/by_image/0/paint-base.png"
+    },
+    "3": {
+      "imageIndex": 3,
+      "imageName": "_02",
+      "width": 1024,
+      "height": 512,
+      "sourceFile": "embedded/03__02.png",
+      "materials": [
+        "N00_000_00_EyeIris_00_EYE"
+      ],
+      "template": "uv-bases/by_image/3/template.png",
+      "mask": "uv-bases/by_image/3/mask.png",
+      "paintBase": "uv-bases/by_image/3/paint-base.png"
+    },
+    "4": {
+      "imageIndex": 4,
+      "imageName": "_03",
+      "width": 1024,
+      "height": 512,
+      "sourceFile": "embedded/04__03.png",
+      "materials": [
+        "N00_000_00_EyeHighlight_00_EYE"
+      ],
+      "template": "uv-bases/by_image/4/template.png",
+      "mask": "uv-bases/by_image/4/mask.png",
+      "paintBase": "uv-bases/by_image/4/paint-base.png"
+    },
+    "5": {
+      "imageIndex": 5,
+      "imageName": "_04",
+      "width": 1024,
+      "height": 1024,
+      "sourceFile": "embedded/05__04.png",
+      "materials": [
+        "N00_000_00_Face_00_SKIN"
+      ],
+      "template": "uv-bases/by_image/5/template.png",
+      "mask": "uv-bases/by_image/5/mask.png",
+      "paintBase": "uv-bases/by_image/5/paint-base.png"
+    },
+    "7": {
+      "imageIndex": 7,
+      "imageName": "_06",
+      "width": 1024,
+      "height": 512,
+      "sourceFile": "embedded/07__06.png",
+      "materials": [
+        "N00_000_00_EyeWhite_00_EYE"
+      ],
+      "template": "uv-bases/by_image/7/template.png",
+      "mask": "uv-bases/by_image/7/mask.png",
+      "paintBase": "uv-bases/by_image/7/paint-base.png"
+    },
+    "8": {
+      "imageIndex": 8,
+      "imageName": "_07",
+      "width": 1024,
+      "height": 256,
+      "sourceFile": "embedded/08__07.png",
+      "materials": [
+        "N00_000_00_FaceBrow_00_FACE"
+      ],
+      "template": "uv-bases/by_image/8/template.png",
+      "mask": "uv-bases/by_image/8/mask.png",
+      "paintBase": "uv-bases/by_image/8/paint-base.png"
+    },
+    "9": {
+      "imageIndex": 9,
+      "imageName": "_08",
+      "width": 1024,
+      "height": 256,
+      "sourceFile": "embedded/09__08.png",
+      "materials": [
+        "N00_000_00_FaceEyelash_00_FACE"
+      ],
+      "template": "uv-bases/by_image/9/template.png",
+      "mask": "uv-bases/by_image/9/mask.png",
+      "paintBase": "uv-bases/by_image/9/paint-base.png"
+    },
+    "10": {
+      "imageIndex": 10,
+      "imageName": "_09",
+      "width": 1024,
+      "height": 256,
+      "sourceFile": "embedded/10__09.png",
+      "materials": [
+        "N00_000_00_FaceEyeline_00_FACE"
+      ],
+      "template": "uv-bases/by_image/10/template.png",
+      "mask": "uv-bases/by_image/10/mask.png",
+      "paintBase": "uv-bases/by_image/10/paint-base.png"
+    },
+    "11": {
+      "imageIndex": 11,
+      "imageName": "_10",
+      "width": 2048,
+      "height": 2048,
+      "sourceFile": "embedded/11__10.png",
+      "materials": [
+        "N00_000_00_Body_00_SKIN"
+      ],
+      "template": "uv-bases/by_image/11/template.png",
+      "mask": "uv-bases/by_image/11/mask.png",
+      "paintBase": "uv-bases/by_image/11/paint-base.png"
+    },
+    "13": {
+      "imageIndex": 13,
+      "imageName": "_12",
+      "width": 512,
+      "height": 512,
+      "sourceFile": "embedded/13__12.png",
+      "materials": [
+        "Accessory_GlassesLowFrame_01_MATCAP"
+      ],
+      "template": "uv-bases/by_image/13/template.png",
+      "mask": "uv-bases/by_image/13/mask.png",
+      "paintBase": "uv-bases/by_image/13/paint-base.png"
+    },
+    "14": {
+      "imageIndex": 14,
+      "imageName": "_14",
+      "width": 512,
+      "height": 256,
+      "sourceFile": "embedded/14__14.png",
+      "materials": [
+        "Accessory_GlassesLowLens_01_MATCAP"
+      ],
+      "template": "uv-bases/by_image/14/template.png",
+      "mask": "uv-bases/by_image/14/mask.png",
+      "paintBase": "uv-bases/by_image/14/paint-base.png"
+    },
+    "15": {
+      "imageIndex": 15,
+      "imageName": "_16",
+      "width": 1024,
+      "height": 1024,
+      "sourceFile": "embedded/15__16.png",
+      "materials": [
+        "N00_000_00_HairBack_00_HAIR"
+      ],
+      "template": "uv-bases/by_image/15/template.png",
+      "mask": "uv-bases/by_image/15/mask.png",
+      "paintBase": "uv-bases/by_image/15/paint-base.png"
+    },
+    "17": {
+      "imageIndex": 17,
+      "imageName": "_17",
+      "width": 512,
+      "height": 1024,
+      "sourceFile": "embedded/17__17.png",
+      "materials": [
+        "N00_008_01_Shoes_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/17/template.png",
+      "mask": "uv-bases/by_image/17/mask.png",
+      "paintBase": "uv-bases/by_image/17/paint-base.png"
+    },
+    "18": {
+      "imageIndex": 18,
+      "imageName": "_18",
+      "width": 512,
+      "height": 512,
+      "sourceFile": "embedded/18__18.png",
+      "materials": [
+        "N00_004_01_Shoes_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/18/template.png",
+      "mask": "uv-bases/by_image/18/mask.png",
+      "paintBase": "uv-bases/by_image/18/paint-base.png"
+    },
+    "19": {
+      "imageIndex": 19,
+      "imageName": "_20",
+      "width": 1024,
+      "height": 1024,
+      "sourceFile": "embedded/19__20.png",
+      "materials": [
+        "N00_003_01_Tops_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/19/template.png",
+      "mask": "uv-bases/by_image/19/mask.png",
+      "paintBase": "uv-bases/by_image/19/paint-base.png"
+    },
+    "20": {
+      "imageIndex": 20,
+      "imageName": "_21",
+      "width": 1024,
+      "height": 2048,
+      "sourceFile": "embedded/20__21.png",
+      "materials": [
+        "N00_004_01_Tops_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/20/template.png",
+      "mask": "uv-bases/by_image/20/mask.png",
+      "paintBase": "uv-bases/by_image/20/paint-base.png"
+    },
+    "21": {
+      "imageIndex": 21,
+      "imageName": "_22",
+      "width": 2048,
+      "height": 2048,
+      "sourceFile": "embedded/21__22.png",
+      "materials": [
+        "N00_001_02_Tops_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/21/template.png",
+      "mask": "uv-bases/by_image/21/mask.png",
+      "paintBase": "uv-bases/by_image/21/paint-base.png"
+    },
+    "22": {
+      "imageIndex": 22,
+      "imageName": "_26",
+      "width": 2048,
+      "height": 2048,
+      "sourceFile": "embedded/22__26.png",
+      "materials": [
+        "N00_010_01_Onepiece_00_CLOTH_02"
+      ],
+      "template": "uv-bases/by_image/22/template.png",
+      "mask": "uv-bases/by_image/22/mask.png",
+      "paintBase": "uv-bases/by_image/22/paint-base.png"
+    },
+    "23": {
+      "imageIndex": 23,
+      "imageName": "_27",
+      "width": 2048,
+      "height": 2048,
+      "sourceFile": "embedded/23__27.png",
+      "materials": [
+        "N00_002_01_Tops_01_CLOTH_01"
+      ],
+      "template": "uv-bases/by_image/23/template.png",
+      "mask": "uv-bases/by_image/23/mask.png",
+      "paintBase": "uv-bases/by_image/23/paint-base.png"
+    },
+    "24": {
+      "imageIndex": 24,
+      "imageName": "_32",
+      "width": 1024,
+      "height": 1024,
+      "sourceFile": "embedded/24__32.png",
+      "materials": [
+        "N00_003_01_Bottoms_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/24/template.png",
+      "mask": "uv-bases/by_image/24/mask.png",
+      "paintBase": "uv-bases/by_image/24/paint-base.png"
+    },
+    "25": {
+      "imageIndex": 25,
+      "imageName": "_35",
+      "width": 1024,
+      "height": 512,
+      "sourceFile": "embedded/25__35.png",
+      "materials": [
+        "N00_001_03_Bottoms_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/25/template.png",
+      "mask": "uv-bases/by_image/25/mask.png",
+      "paintBase": "uv-bases/by_image/25/paint-base.png"
+    },
+    "26": {
+      "imageIndex": 26,
+      "imageName": "_41",
+      "width": 512,
+      "height": 1024,
+      "sourceFile": "embedded/26__41.png",
+      "materials": [
+        "N00_000_Hair_00_HAIR"
+      ],
+      "template": "uv-bases/by_image/26/template.png",
+      "mask": "uv-bases/by_image/26/mask.png",
+      "paintBase": "uv-bases/by_image/26/paint-base.png"
+    }
+  },
+  "byMaterial": {
+    "N00_000_00_FaceMouth_00_FACE": {
+      "imageIndex": 0,
+      "imageName": "_01",
+      "width": 512,
+      "height": 512,
+      "sourceFile": "embedded/00__01.png",
+      "materials": [
+        "N00_000_00_FaceMouth_00_FACE"
+      ],
+      "template": "uv-bases/by_image/0/template.png",
+      "mask": "uv-bases/by_image/0/mask.png",
+      "paintBase": "uv-bases/by_image/0/paint-base.png"
+    },
+    "N00_000_00_EyeIris_00_EYE": {
+      "imageIndex": 3,
+      "imageName": "_02",
+      "width": 1024,
+      "height": 512,
+      "sourceFile": "embedded/03__02.png",
+      "materials": [
+        "N00_000_00_EyeIris_00_EYE"
+      ],
+      "template": "uv-bases/by_image/3/template.png",
+      "mask": "uv-bases/by_image/3/mask.png",
+      "paintBase": "uv-bases/by_image/3/paint-base.png"
+    },
+    "N00_000_00_EyeHighlight_00_EYE": {
+      "imageIndex": 4,
+      "imageName": "_03",
+      "width": 1024,
+      "height": 512,
+      "sourceFile": "embedded/04__03.png",
+      "materials": [
+        "N00_000_00_EyeHighlight_00_EYE"
+      ],
+      "template": "uv-bases/by_image/4/template.png",
+      "mask": "uv-bases/by_image/4/mask.png",
+      "paintBase": "uv-bases/by_image/4/paint-base.png"
+    },
+    "N00_000_00_Face_00_SKIN": {
+      "imageIndex": 5,
+      "imageName": "_04",
+      "width": 1024,
+      "height": 1024,
+      "sourceFile": "embedded/05__04.png",
+      "materials": [
+        "N00_000_00_Face_00_SKIN"
+      ],
+      "template": "uv-bases/by_image/5/template.png",
+      "mask": "uv-bases/by_image/5/mask.png",
+      "paintBase": "uv-bases/by_image/5/paint-base.png"
+    },
+    "N00_000_00_EyeWhite_00_EYE": {
+      "imageIndex": 7,
+      "imageName": "_06",
+      "width": 1024,
+      "height": 512,
+      "sourceFile": "embedded/07__06.png",
+      "materials": [
+        "N00_000_00_EyeWhite_00_EYE"
+      ],
+      "template": "uv-bases/by_image/7/template.png",
+      "mask": "uv-bases/by_image/7/mask.png",
+      "paintBase": "uv-bases/by_image/7/paint-base.png"
+    },
+    "N00_000_00_FaceBrow_00_FACE": {
+      "imageIndex": 8,
+      "imageName": "_07",
+      "width": 1024,
+      "height": 256,
+      "sourceFile": "embedded/08__07.png",
+      "materials": [
+        "N00_000_00_FaceBrow_00_FACE"
+      ],
+      "template": "uv-bases/by_image/8/template.png",
+      "mask": "uv-bases/by_image/8/mask.png",
+      "paintBase": "uv-bases/by_image/8/paint-base.png"
+    },
+    "N00_000_00_FaceEyelash_00_FACE": {
+      "imageIndex": 9,
+      "imageName": "_08",
+      "width": 1024,
+      "height": 256,
+      "sourceFile": "embedded/09__08.png",
+      "materials": [
+        "N00_000_00_FaceEyelash_00_FACE"
+      ],
+      "template": "uv-bases/by_image/9/template.png",
+      "mask": "uv-bases/by_image/9/mask.png",
+      "paintBase": "uv-bases/by_image/9/paint-base.png"
+    },
+    "N00_000_00_FaceEyeline_00_FACE": {
+      "imageIndex": 10,
+      "imageName": "_09",
+      "width": 1024,
+      "height": 256,
+      "sourceFile": "embedded/10__09.png",
+      "materials": [
+        "N00_000_00_FaceEyeline_00_FACE"
+      ],
+      "template": "uv-bases/by_image/10/template.png",
+      "mask": "uv-bases/by_image/10/mask.png",
+      "paintBase": "uv-bases/by_image/10/paint-base.png"
+    },
+    "N00_000_00_Body_00_SKIN": {
+      "imageIndex": 11,
+      "imageName": "_10",
+      "width": 2048,
+      "height": 2048,
+      "sourceFile": "embedded/11__10.png",
+      "materials": [
+        "N00_000_00_Body_00_SKIN"
+      ],
+      "template": "uv-bases/by_image/11/template.png",
+      "mask": "uv-bases/by_image/11/mask.png",
+      "paintBase": "uv-bases/by_image/11/paint-base.png"
+    },
+    "Accessory_GlassesLowFrame_01_MATCAP": {
+      "imageIndex": 13,
+      "imageName": "_12",
+      "width": 512,
+      "height": 512,
+      "sourceFile": "embedded/13__12.png",
+      "materials": [
+        "Accessory_GlassesLowFrame_01_MATCAP"
+      ],
+      "template": "uv-bases/by_image/13/template.png",
+      "mask": "uv-bases/by_image/13/mask.png",
+      "paintBase": "uv-bases/by_image/13/paint-base.png"
+    },
+    "Accessory_GlassesLowLens_01_MATCAP": {
+      "imageIndex": 14,
+      "imageName": "_14",
+      "width": 512,
+      "height": 256,
+      "sourceFile": "embedded/14__14.png",
+      "materials": [
+        "Accessory_GlassesLowLens_01_MATCAP"
+      ],
+      "template": "uv-bases/by_image/14/template.png",
+      "mask": "uv-bases/by_image/14/mask.png",
+      "paintBase": "uv-bases/by_image/14/paint-base.png"
+    },
+    "N00_000_00_HairBack_00_HAIR": {
+      "imageIndex": 15,
+      "imageName": "_16",
+      "width": 1024,
+      "height": 1024,
+      "sourceFile": "embedded/15__16.png",
+      "materials": [
+        "N00_000_00_HairBack_00_HAIR"
+      ],
+      "template": "uv-bases/by_image/15/template.png",
+      "mask": "uv-bases/by_image/15/mask.png",
+      "paintBase": "uv-bases/by_image/15/paint-base.png"
+    },
+    "N00_008_01_Shoes_01_CLOTH": {
+      "imageIndex": 17,
+      "imageName": "_17",
+      "width": 512,
+      "height": 1024,
+      "sourceFile": "embedded/17__17.png",
+      "materials": [
+        "N00_008_01_Shoes_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/17/template.png",
+      "mask": "uv-bases/by_image/17/mask.png",
+      "paintBase": "uv-bases/by_image/17/paint-base.png"
+    },
+    "N00_004_01_Shoes_01_CLOTH": {
+      "imageIndex": 18,
+      "imageName": "_18",
+      "width": 512,
+      "height": 512,
+      "sourceFile": "embedded/18__18.png",
+      "materials": [
+        "N00_004_01_Shoes_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/18/template.png",
+      "mask": "uv-bases/by_image/18/mask.png",
+      "paintBase": "uv-bases/by_image/18/paint-base.png"
+    },
+    "N00_003_01_Tops_01_CLOTH": {
+      "imageIndex": 19,
+      "imageName": "_20",
+      "width": 1024,
+      "height": 1024,
+      "sourceFile": "embedded/19__20.png",
+      "materials": [
+        "N00_003_01_Tops_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/19/template.png",
+      "mask": "uv-bases/by_image/19/mask.png",
+      "paintBase": "uv-bases/by_image/19/paint-base.png"
+    },
+    "N00_004_01_Tops_01_CLOTH": {
+      "imageIndex": 20,
+      "imageName": "_21",
+      "width": 1024,
+      "height": 2048,
+      "sourceFile": "embedded/20__21.png",
+      "materials": [
+        "N00_004_01_Tops_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/20/template.png",
+      "mask": "uv-bases/by_image/20/mask.png",
+      "paintBase": "uv-bases/by_image/20/paint-base.png"
+    },
+    "N00_001_02_Tops_01_CLOTH": {
+      "imageIndex": 21,
+      "imageName": "_22",
+      "width": 2048,
+      "height": 2048,
+      "sourceFile": "embedded/21__22.png",
+      "materials": [
+        "N00_001_02_Tops_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/21/template.png",
+      "mask": "uv-bases/by_image/21/mask.png",
+      "paintBase": "uv-bases/by_image/21/paint-base.png"
+    },
+    "N00_010_01_Onepiece_00_CLOTH_02": {
+      "imageIndex": 22,
+      "imageName": "_26",
+      "width": 2048,
+      "height": 2048,
+      "sourceFile": "embedded/22__26.png",
+      "materials": [
+        "N00_010_01_Onepiece_00_CLOTH_02"
+      ],
+      "template": "uv-bases/by_image/22/template.png",
+      "mask": "uv-bases/by_image/22/mask.png",
+      "paintBase": "uv-bases/by_image/22/paint-base.png"
+    },
+    "N00_002_01_Tops_01_CLOTH_01": {
+      "imageIndex": 23,
+      "imageName": "_27",
+      "width": 2048,
+      "height": 2048,
+      "sourceFile": "embedded/23__27.png",
+      "materials": [
+        "N00_002_01_Tops_01_CLOTH_01"
+      ],
+      "template": "uv-bases/by_image/23/template.png",
+      "mask": "uv-bases/by_image/23/mask.png",
+      "paintBase": "uv-bases/by_image/23/paint-base.png"
+    },
+    "N00_003_01_Bottoms_01_CLOTH": {
+      "imageIndex": 24,
+      "imageName": "_32",
+      "width": 1024,
+      "height": 1024,
+      "sourceFile": "embedded/24__32.png",
+      "materials": [
+        "N00_003_01_Bottoms_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/24/template.png",
+      "mask": "uv-bases/by_image/24/mask.png",
+      "paintBase": "uv-bases/by_image/24/paint-base.png"
+    },
+    "N00_001_03_Bottoms_01_CLOTH": {
+      "imageIndex": 25,
+      "imageName": "_35",
+      "width": 1024,
+      "height": 512,
+      "sourceFile": "embedded/25__35.png",
+      "materials": [
+        "N00_001_03_Bottoms_01_CLOTH"
+      ],
+      "template": "uv-bases/by_image/25/template.png",
+      "mask": "uv-bases/by_image/25/mask.png",
+      "paintBase": "uv-bases/by_image/25/paint-base.png"
+    },
+    "N00_000_Hair_00_HAIR": {
+      "imageIndex": 26,
+      "imageName": "_41",
+      "width": 512,
+      "height": 1024,
+      "sourceFile": "embedded/26__41.png",
+      "materials": [
+        "N00_000_Hair_00_HAIR"
+      ],
+      "template": "uv-bases/by_image/26/template.png",
+      "mask": "uv-bases/by_image/26/mask.png",
+      "paintBase": "uv-bases/by_image/26/paint-base.png"
+    }
+  }
+}

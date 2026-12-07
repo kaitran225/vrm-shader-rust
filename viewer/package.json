@@ -1,0 +1,23 @@
+{
+  "name": "sylvia-vrm-viewer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "animations:index": "node scripts/list-animations.mjs",
+    "textures": "node scripts/build-textures.mjs",
+    "textures:all": "node scripts/build-textures.mjs",
+    "wardrobe:sync-tops": "node scripts/sync-wardrobe-tops.mjs"
+  },
+  "dependencies": {
+    "@pixiv/three-vrm": "^3.4.2",
+    "@pixiv/three-vrm-animation": "^3.4.2",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "vite": "^6.0.0"
+  }
+}

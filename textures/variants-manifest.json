@@ -1,0 +1,1665 @@
+{
+  "version": 2,
+  "note": "Keyed by glTF image index (VRMEditorTools Images list). Applying updates every material that uses that image as baseColor.",
+  "imageCount": 31,
+  "skippedShaderStubs": 3,
+  "images": {
+    "0": {
+      "label": "_01 [#0]",
+      "sourceFile": "embedded/00__01.png",
+      "baseColorMaterials": [
+        "N00_000_00_FaceMouth_00_FACE"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/0/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/0/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/0/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/0/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/0/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/0/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/0/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/0/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/0/night.png"
+        }
+      ]
+    },
+    "3": {
+      "label": "_02 [#3]",
+      "sourceFile": "embedded/03__02.png",
+      "baseColorMaterials": [
+        "N00_000_00_EyeIris_00_EYE"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/3/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/3/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/3/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/3/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/3/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/3/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/3/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/3/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/3/night.png"
+        }
+      ]
+    },
+    "4": {
+      "label": "_03 [#4]",
+      "sourceFile": "embedded/04__03.png",
+      "baseColorMaterials": [
+        "N00_000_00_EyeHighlight_00_EYE"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/4/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/4/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/4/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/4/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/4/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/4/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/4/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/4/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/4/night.png"
+        }
+      ]
+    },
+    "5": {
+      "label": "_04 [#5]",
+      "sourceFile": "embedded/05__04.png",
+      "baseColorMaterials": [
+        "N00_000_00_Face_00_SKIN"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/5/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/5/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/5/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/5/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/5/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/5/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/5/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/5/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/5/night.png"
+        }
+      ]
+    },
+    "6": {
+      "label": "_05 [#6]",
+      "sourceFile": "embedded/06__05.png",
+      "baseColorMaterials": [],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/6/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/6/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/6/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/6/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/6/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/6/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/6/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/6/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/6/night.png"
+        }
+      ]
+    },
+    "7": {
+      "label": "_06 [#7]",
+      "sourceFile": "embedded/07__06.png",
+      "baseColorMaterials": [
+        "N00_000_00_EyeWhite_00_EYE"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/7/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/7/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/7/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/7/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/7/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/7/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/7/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/7/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/7/night.png"
+        }
+      ]
+    },
+    "8": {
+      "label": "_07 [#8]",
+      "sourceFile": "embedded/08__07.png",
+      "baseColorMaterials": [
+        "N00_000_00_FaceBrow_00_FACE"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/8/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/8/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/8/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/8/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/8/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/8/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/8/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/8/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/8/night.png"
+        }
+      ]
+    },
+    "9": {
+      "label": "_08 [#9]",
+      "sourceFile": "embedded/09__08.png",
+      "baseColorMaterials": [
+        "N00_000_00_FaceEyelash_00_FACE"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/9/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/9/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/9/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/9/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/9/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/9/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/9/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/9/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/9/night.png"
+        }
+      ]
+    },
+    "10": {
+      "label": "_09 [#10]",
+      "sourceFile": "embedded/10__09.png",
+      "baseColorMaterials": [
+        "N00_000_00_FaceEyeline_00_FACE"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/10/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/10/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/10/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/10/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/10/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/10/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/10/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/10/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/10/night.png"
+        }
+      ]
+    },
+    "11": {
+      "label": "_10 [#11]",
+      "sourceFile": "embedded/11__10.png",
+      "baseColorMaterials": [
+        "N00_000_00_Body_00_SKIN"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/11/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/11/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/11/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/11/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/11/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/11/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/11/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/11/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/11/night.png"
+        }
+      ]
+    },
+    "12": {
+      "label": "_11 [#12]",
+      "sourceFile": "embedded/12__11.png",
+      "baseColorMaterials": [],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/12/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/12/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/12/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/12/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/12/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/12/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/12/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/12/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/12/night.png"
+        }
+      ]
+    },
+    "13": {
+      "label": "_12 [#13]",
+      "sourceFile": "embedded/13__12.png",
+      "baseColorMaterials": [
+        "Accessory_GlassesLowFrame_01_MATCAP"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/13/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/13/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/13/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/13/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/13/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/13/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/13/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/13/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/13/night.png"
+        }
+      ]
+    },
+    "14": {
+      "label": "_14 [#14]",
+      "sourceFile": "embedded/14__14.png",
+      "baseColorMaterials": [
+        "Accessory_GlassesLowLens_01_MATCAP"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/14/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/14/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/14/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/14/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/14/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/14/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/14/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/14/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/14/night.png"
+        }
+      ]
+    },
+    "15": {
+      "label": "_16 [#15]",
+      "sourceFile": "embedded/15__16.png",
+      "baseColorMaterials": [
+        "N00_000_00_HairBack_00_HAIR"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/15/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/15/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/15/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/15/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/15/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/15/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/15/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/15/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/15/night.png"
+        }
+      ]
+    },
+    "16": {
+      "label": "N00_000_00_HairBack_00_nml [#16]",
+      "sourceFile": "embedded/16_N00_000_00_HairBack_00_nml.png",
+      "baseColorMaterials": [],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/16/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/16/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/16/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/16/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/16/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/16/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/16/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/16/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/16/night.png"
+        }
+      ]
+    },
+    "17": {
+      "label": "_17 [#17]",
+      "sourceFile": "embedded/17__17.png",
+      "baseColorMaterials": [
+        "N00_008_01_Shoes_01_CLOTH"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/17/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/17/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/17/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/17/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/17/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/17/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/17/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/17/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/17/night.png"
+        }
+      ]
+    },
+    "18": {
+      "label": "_18 [#18]",
+      "sourceFile": "embedded/18__18.png",
+      "baseColorMaterials": [
+        "N00_004_01_Shoes_01_CLOTH"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/18/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/18/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/18/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/18/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/18/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/18/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/18/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/18/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/18/night.png"
+        }
+      ]
+    },
+    "19": {
+      "label": "_20 [#19]",
+      "sourceFile": "embedded/19__20.png",
+      "baseColorMaterials": [
+        "N00_003_01_Tops_01_CLOTH"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/19/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/19/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/19/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/19/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/19/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/19/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/19/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/19/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/19/night.png"
+        }
+      ]
+    },
+    "20": {
+      "label": "_21 [#20]",
+      "sourceFile": "embedded/20__21.png",
+      "baseColorMaterials": [
+        "N00_004_01_Tops_01_CLOTH"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/20/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/20/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/20/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/20/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/20/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/20/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/20/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/20/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/20/night.png"
+        }
+      ]
+    },
+    "21": {
+      "label": "_22 [#21]",
+      "sourceFile": "embedded/21__22.png",
+      "baseColorMaterials": [
+        "N00_001_02_Tops_01_CLOTH"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/21/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/21/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/21/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/21/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/21/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/21/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/21/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/21/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/21/night.png"
+        }
+      ]
+    },
+    "22": {
+      "label": "_26 [#22]",
+      "sourceFile": "embedded/22__26.png",
+      "baseColorMaterials": [
+        "N00_010_01_Onepiece_00_CLOTH_02"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/22/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/22/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/22/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/22/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/22/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/22/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/22/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/22/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/22/night.png"
+        }
+      ]
+    },
+    "23": {
+      "label": "_27 [#23]",
+      "sourceFile": "embedded/23__27.png",
+      "baseColorMaterials": [
+        "N00_002_01_Tops_01_CLOTH_01"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/23/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/23/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/23/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/23/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/23/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/23/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/23/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/23/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/23/night.png"
+        }
+      ]
+    },
+    "24": {
+      "label": "_32 [#24]",
+      "sourceFile": "embedded/24__32.png",
+      "baseColorMaterials": [
+        "N00_003_01_Bottoms_01_CLOTH"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/24/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/24/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/24/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/24/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/24/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/24/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/24/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/24/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/24/night.png"
+        }
+      ]
+    },
+    "25": {
+      "label": "_35 [#25]",
+      "sourceFile": "embedded/25__35.png",
+      "baseColorMaterials": [
+        "N00_001_03_Bottoms_01_CLOTH"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/25/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/25/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/25/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/25/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/25/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/25/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/25/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/25/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/25/night.png"
+        }
+      ]
+    },
+    "26": {
+      "label": "_41 [#26]",
+      "sourceFile": "embedded/26__41.png",
+      "baseColorMaterials": [
+        "N00_000_Hair_00_HAIR"
+      ],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/26/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/26/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/26/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/26/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/26/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/26/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/26/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/26/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/26/night.png"
+        }
+      ]
+    },
+    "27": {
+      "label": "_42 [#27]",
+      "sourceFile": "embedded/27__42.png",
+      "baseColorMaterials": [],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/27/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/27/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/27/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/27/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/27/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/27/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/27/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/27/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/27/night.png"
+        }
+      ]
+    },
+    "28": {
+      "label": "N00_000_Hair_00_nml [#28]",
+      "sourceFile": "embedded/28_N00_000_Hair_00_nml.png",
+      "baseColorMaterials": [],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/28/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/28/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/28/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/28/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/28/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/28/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/28/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/28/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/28/night.png"
+        }
+      ]
+    },
+    "29": {
+      "label": "Thumbnail [#29]",
+      "sourceFile": "embedded/29_Thumbnail.png",
+      "baseColorMaterials": [],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/29/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/29/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/29/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/29/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/29/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/29/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/29/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/29/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/29/night.png"
+        }
+      ]
+    },
+    "31": {
+      "label": "N00_000_00_Face_00_out [#31]",
+      "sourceFile": "embedded/31_N00_000_00_Face_00_out.png",
+      "baseColorMaterials": [],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/31/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/31/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/31/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/31/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/31/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/31/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/31/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/31/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/31/night.png"
+        }
+      ]
+    },
+    "32": {
+      "label": "_13 [#32]",
+      "sourceFile": "embedded/32__13.png",
+      "baseColorMaterials": [],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/32/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/32/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/32/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/32/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/32/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/32/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/32/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/32/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/32/night.png"
+        }
+      ]
+    },
+    "33": {
+      "label": "_15 [#33]",
+      "sourceFile": "embedded/33__15.png",
+      "baseColorMaterials": [],
+      "variants": [
+        {
+          "id": "original",
+          "label": "Original",
+          "file": "variants/by_image/33/original.png"
+        },
+        {
+          "id": "vivid",
+          "label": "Vivid",
+          "file": "variants/by_image/33/vivid.png"
+        },
+        {
+          "id": "warm",
+          "label": "Warm",
+          "file": "variants/by_image/33/warm.png"
+        },
+        {
+          "id": "cool",
+          "label": "Cool",
+          "file": "variants/by_image/33/cool.png"
+        },
+        {
+          "id": "pastel",
+          "label": "Pastel",
+          "file": "variants/by_image/33/pastel.png"
+        },
+        {
+          "id": "grayscale",
+          "label": "Grayscale",
+          "file": "variants/by_image/33/grayscale.png"
+        },
+        {
+          "id": "sepia",
+          "label": "Sepia",
+          "file": "variants/by_image/33/sepia.png"
+        },
+        {
+          "id": "invert",
+          "label": "Invert",
+          "file": "variants/by_image/33/invert.png"
+        },
+        {
+          "id": "night",
+          "label": "Night",
+          "file": "variants/by_image/33/night.png"
+        }
+      ]
+    }
+  },
+  "materials": {}
+}
