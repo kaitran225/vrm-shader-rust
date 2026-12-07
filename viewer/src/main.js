@@ -4,6 +4,7 @@ import { mountRetexture } from "./mountRetexture.js";
 import { createStudio, listAnimationFiles } from "./studio.js";
 import { loadHostConfig } from "./host.js";
 import { buildUvUnwrap } from "./uvUnwrap.js";
+import { setSkinGloss } from "./skinGloss.js";
 import { formatLoadError } from "./loadError.js";
 import { failLoader, finishLoader, setLoader } from "./loader.js";
 
@@ -15,6 +16,7 @@ const playPauseBtn = document.getElementById("play-pause");
 const loopEl = document.getElementById("loop");
 const statusEl = document.getElementById("status");
 const showGridEl = document.getElementById("show-grid");
+const skinGlossEl = document.getElementById("skin-gloss");
 const sidebarEl = document.getElementById("sidebar");
 const sidebarToggle = document.getElementById("sidebar-toggle");
 
@@ -138,6 +140,10 @@ showGridEl.addEventListener("change", () => {
   grid.visible = showGridEl.checked;
 });
 
+skinGlossEl.addEventListener("change", () => {
+  if (studio) setSkinGloss(studio.vrm.scene, skinGlossEl.checked);
+});
+
 sidebarToggle.addEventListener("click", () => {
   sidebarEl.classList.toggle("collapsed");
   sidebarToggle.textContent = sidebarEl.classList.contains("collapsed") ? "⟩" : "⟨";
@@ -202,6 +208,8 @@ async function loadVrm() {
   if (audit.missing.length) {
     console.warn("Wardrobe materials not found on model:", audit.missing);
   }
+
+  setSkinGloss(studio.vrm.scene, skinGlossEl.checked);
 
   await mountRetexture({
     imagesManifest: studio.imagesManifest,
