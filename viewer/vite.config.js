@@ -13,7 +13,11 @@ export default defineConfig({
       "@textures": path.resolve(repoRoot, "textures"),
     },
   },
+  base: "./",
   server: {
+    port: 5173,
+    strictPort: true,
+    host: "127.0.0.1",
     fs: { allow: [repoRoot] },
   },
   plugins: [

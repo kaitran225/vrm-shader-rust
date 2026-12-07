@@ -1,7 +1,13 @@
 {
-  "name": "sylvia-vrm-viewer",
+  "name": "sylvia-vrm-studio",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./src/studio.js",
+    "./outfit": "./src/setOutfit.js",
+    "./textures": "./src/applyTextures.js",
+    "./retexture": "./src/retexture.js"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -14,6 +20,7 @@
   "dependencies": {
     "@pixiv/three-vrm": "^3.4.2",
     "@pixiv/three-vrm-animation": "^3.4.2",
+    "@tauri-apps/api": "^2",
     "three": "^0.180.0"
   },
   "devDependencies": {

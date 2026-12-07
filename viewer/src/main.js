@@ -1,19 +1,12 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
-import {
-  createVRMAnimationClip,
-  VRMAnimationLoaderPlugin,
-  VRMLookAtQuaternionProxy,
-} from "@pixiv/three-vrm-animation";
-import { createWardrobeController } from "./setOutfit.js";
-import { createTextureManager } from "./applyTextures.js";
-import textureManifest from "@textures/manifest.json";
 import { mountRetexture } from "./mountRetexture.js";
+import { createStudio, listAnimationFiles } from "./studio.js";
+import { loadHostConfig } from "./host.js";
+import { buildUvUnwrap } from "./uvUnwrap.js";
 import { formatLoadError } from "./loadError.js";
+import { failLoader, finishLoader, setLoader } from "./loader.js";
 
-const VRM_URL = "/model/Sylvia.vrm";
 const DEFAULT_OUTFIT = "separates_002";
 
 const canvas = document.getElementById("canvas");
@@ -63,22 +56,83 @@ scene.add(fill);
 const grid = new THREE.GridHelper(4, 16, 0x333540, 0x25262c);
 scene.add(grid);
 
-const loader = new GLTFLoader();
-loader.crossOrigin = "anonymous";
-loader.register((parser) => new VRMLoaderPlugin(parser));
-loader.register((parser) => new VRMAnimationLoaderPlugin(parser));
-
-let vrm = null;
-/** @type {ReturnType<typeof createWardrobeController> | null} */
-let wardrobeCtl = null;
-const textureMgr = createTextureManager({
-  manifest: textureManifest,
-  baseUrl: "/textures/",
-});
-let mixer = null;
-let currentAction = null;
+/** @type {Awaited<ReturnType<typeof createStudio>> | null} */
+let studio = null;
+/** @type {THREE.Group | null} */
+let unwrapView = null;
 const clock = new THREE.Clock();
-let paused = false;
+
+const uvCanvas = document.getElementById("uv-canvas");
+const uvRenderer = new THREE.WebGLRenderer({ canvas: uvCanvas, antialias: false });
+uvRenderer.setPixelRatio(1);
+const uvScene = new THREE.Scene();
+uvScene.background = new THREE.Color(0x8a8a8a);
+const uvCamera = new THREE.OrthographicCamera(-0.15, 1.15, 1.15, -0.15, 0.1, 10);
+uvCamera.position.set(0.5, 0.5, 5);
+uvCamera.lookAt(0.5, 0.5, 0);
+const uvControls = new OrbitControls(uvCamera, uvCanvas);
+uvControls.target.set(0.5, 0.5, 0);
+uvControls.enableRotate = false;
+uvControls.enableDamping = true;
+uvControls.update();
+
+function frameUvCamera() {
+  const panel = uvCanvas.parentElement;
+  const side = Math.floor(Math.min(panel.clientWidth, window.innerHeight * 0.46));
+  if (side < 2) return;
+  uvCanvas.style.width = `${side}px`;
+  uvCanvas.style.height = `${side}px`;
+  const w = side;
+  const h = side;
+  const b = unwrapView?.userData?.bounds;
+  const minX = b?.minX ?? 0;
+  const maxX = b?.maxX ?? 1;
+  const minY = b?.minY ?? 0;
+  const maxY = b?.maxY ?? 1;
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const span = Math.max(maxX - minX, maxY - minY, 0.001) * 1.06;
+  const aspect = w / h;
+  let halfW = span / 2;
+  let halfH = span / 2;
+  if (aspect >= 1) halfW = halfH * aspect;
+  else halfH = halfW / aspect;
+  uvCamera.left = -halfW;
+  uvCamera.right = halfW;
+  uvCamera.top = halfH;
+  uvCamera.bottom = -halfH;
+  uvCamera.zoom = 1;
+  uvCamera.position.set(cx, cy, 5);
+  uvControls.target.set(cx, cy, 0);
+  uvCamera.updateProjectionMatrix();
+  uvControls.update();
+  uvRenderer.setSize(w * 2, h * 2, false);
+}
+
+function clearUnwrap() {
+  if (!unwrapView) return;
+  uvScene.remove(unwrapView);
+  const seen = new Set();
+  unwrapView.traverse((obj) => {
+    if (obj.geometry && !seen.has(obj.geometry)) {
+      seen.add(obj.geometry);
+      obj.geometry.dispose();
+    }
+    if (obj.material && !seen.has(obj.material)) {
+      seen.add(obj.material);
+      obj.material.dispose();
+    }
+  });
+  unwrapView = null;
+}
+
+function showUnwrap(material) {
+  clearUnwrap();
+  if (!studio || !material) return;
+  unwrapView = buildUvUnwrap(studio.vrm.scene, material);
+  uvScene.add(unwrapView);
+  frameUvCamera();
+}
 
 showGridEl.addEventListener("change", () => {
   grid.visible = showGridEl.checked;
@@ -87,6 +141,7 @@ showGridEl.addEventListener("change", () => {
 sidebarToggle.addEventListener("click", () => {
   sidebarEl.classList.toggle("collapsed");
   sidebarToggle.textContent = sidebarEl.classList.contains("collapsed") ? "⟩" : "⟨";
+  requestAnimationFrame(() => frameUvCamera());
 });
 
 function resize() {
@@ -95,27 +150,19 @@ function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
+  frameUvCamera();
 }
 window.addEventListener("resize", resize);
 resize();
 
-async function fetchAnimationList() {
-  const res = await fetch(`/animations/index.json?v=${Date.now()}`);
-  if (res.ok) {
-    const data = await res.json();
-    if (Array.isArray(data.files) && data.files.length) return data.files;
-  }
-  return [];
-}
-
-async function setupAnimationUI() {
+async function setupAnimationUI(animationFiles) {
   selectEl.innerHTML = "";
   const none = document.createElement("option");
   none.value = "";
   none.textContent = "(T-pose / none)";
   selectEl.appendChild(none);
 
-  const files = await fetchAnimationList();
+  const files = animationFiles ?? (await listAnimationFiles());
   if (!files.length) {
     const miss = document.createElement("option");
     miss.value = "";
@@ -139,146 +186,56 @@ async function setupAnimationUI() {
   }
 }
 
-async function probeAsset(url) {
-  try {
-    const res = await fetch(url, { method: "HEAD" });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-async function fetchImagesManifest() {
-  const res = await fetch(`/textures/images-manifest.json?v=${Date.now()}`);
-  if (!res.ok) {
-    throw new Error("Missing images-manifest.json — run: npm run textures");
-  }
-  return await res.json();
-}
-
 async function loadVrm() {
-  const vrmOk = await probeAsset(VRM_URL);
-  if (!vrmOk) {
-    throw new Error(
-      `Cannot reach ${VRM_URL}. Start the viewer with: cd viewer → npm run dev (do not open index.html directly).`
-    );
-  }
-
-  let gltf;
-  try {
-    gltf = await loader.loadAsync(VRM_URL);
-  } catch (err) {
-    throw new Error(`VRM parse/load failed: ${formatLoadError(err)}`);
-  }
-
-  vrm = gltf.userData.vrm;
-  if (!vrm) throw new Error("No VRM in file");
-
-  VRMUtils.removeUnnecessaryVertices(vrm.scene);
-  VRMUtils.removeUnnecessaryJoints(vrm.scene);
-  vrm.scene.traverse((obj) => {
-    obj.frustumCulled = false;
+  const host = await loadHostConfig();
+  studio = await createStudio({
+    parent: scene,
+    vrmUrl: host.vrmUrl,
+    wardrobeUrl: host.wardrobeUrl,
+    textureBaseUrl: host.textureBaseUrl,
+    animationBaseUrl: host.animationBaseUrl,
+    defaultOutfit: DEFAULT_OUTFIT,
+    onProgress: setLoader,
   });
 
-  if (vrm.lookAt) {
-    const proxy = new VRMLookAtQuaternionProxy(vrm.lookAt);
-    proxy.name = "lookAtQuaternionProxy";
-    vrm.scene.add(proxy);
-  }
-
-  scene.add(vrm.scene);
-  mixer = new THREE.AnimationMixer(vrm.scene);
-
-  const wardrobeRes = await fetch(`/wardrobe.json?v=${Date.now()}`);
-  if (!wardrobeRes.ok) {
-    throw new Error("Cannot load /wardrobe.json — use: cd viewer → npm run dev");
-  }
-  const wardrobe = await wardrobeRes.json();
-
-  wardrobeCtl = createWardrobeController(vrm, wardrobe);
-  const audit = wardrobeCtl.audit();
+  const audit = studio.wardrobeCtl.audit();
   if (audit.missing.length) {
     console.warn("Wardrobe materials not found on model:", audit.missing);
   }
 
-  async function refreshTextures() {
-    try {
-      const v = Date.now();
-      const man = await fetch(`/textures/manifest.json?v=${v}`);
-      if (man.ok) textureMgr.setManifest(await man.json());
-      const par = await fetch(`/textures/material-params.json?v=${v}`);
-      if (par.ok) textureMgr.setMaterialParams(await par.json());
-    } catch (e) {
-      console.warn("Could not reload texture manifest/params:", e);
-    }
-    const { failed } = await textureMgr.applyAll(vrm.scene);
-    if (failed?.length) {
-      console.warn("Texture load issues:", failed);
-      return failed;
-    }
-    return [];
-  }
-
-  wardrobeCtl.applyPreset(DEFAULT_OUTFIT);
-
-  try {
-    const par = await fetch(`/textures/material-params.json?v=${Date.now()}`);
-    if (par.ok) textureMgr.setMaterialParams(await par.json());
-  } catch (e) {
-    console.warn("material-params.json not loaded:", e);
-  }
-
-  const imagesManifest = await fetchImagesManifest();
   await mountRetexture({
-    vrm,
-    textureMgr,
-    imagesManifest,
-    wardrobe,
-    setStatus,
+    imagesManifest: studio.imagesManifest,
+    textureBaseUrl: host.textureBaseUrl,
+    onUnwrap: showUnwrap,
   });
 
-  await setupAnimationUI();
+  await setupAnimationUI(host.animationFiles);
 
-  const texErrors = await refreshTextures();
-  wardrobeCtl.apply(wardrobeCtl.getSelection());
-  if (texErrors.length) {
-    setStatus(
-      `Model OK. ${texErrors.length} texture(s) failed — see console; try Reload manifest.`
-    );
+  if (studio.textureErrors.length) {
+    console.warn("Texture load issues:", studio.textureErrors);
+    setStatus(`Model OK. ${studio.textureErrors.length} texture(s) failed — see console.`);
   } else {
     setStatus("Ready.");
   }
+  finishLoader();
 }
 
 async function playAnimation(fileName) {
-  if (!vrm || !mixer) return;
-  if (currentAction) {
-    currentAction.stop();
-    currentAction = null;
-  }
+  if (!studio) return;
   if (!fileName) {
+    studio.stopAnimation();
     setStatus("T-pose (no animation).");
     return;
   }
-
   setStatus(`Loading ${fileName}…`);
-  const url = `/animations/${encodeURIComponent(fileName)}`;
-  const gltf = await loader.loadAsync(url);
-  const vrmAnimation = gltf.userData.vrmAnimations?.[0];
-  if (!vrmAnimation) {
-    setStatus(`No VRMA data in ${fileName}`, true);
-    return;
+  try {
+    studio.setPaused(false);
+    await studio.playAnimation(fileName, { loop: loopEl.checked });
+    playPauseBtn.textContent = "Pause";
+    setStatus(`Playing: ${fileName.replace(/\.vrma$/, "")}`);
+  } catch (e) {
+    setStatus(String(e.message || e), true);
   }
-
-  const clip = createVRMAnimationClip(vrmAnimation, vrm);
-  const action = mixer.clipAction(clip);
-  action.setLoop(loopEl.checked ? THREE.LoopRepeat : THREE.LoopOnce);
-  action.clampWhenFinished = !loopEl.checked;
-  action.reset().fadeIn(0.2).play();
-  currentAction = action;
-  paused = false;
-  playPauseBtn.textContent = "Pause";
-  setStatus(`Playing: ${fileName.replace(/\.vrma$/, "")}`);
 }
 
 selectEl.addEventListener("change", () => {
@@ -289,30 +246,29 @@ selectEl.addEventListener("change", () => {
 });
 
 playPauseBtn.addEventListener("click", () => {
-  if (!currentAction) return;
-  paused = !paused;
-  currentAction.paused = paused;
-  playPauseBtn.textContent = paused ? "Play" : "Pause";
+  if (!studio?.action) return;
+  studio.setPaused(!studio.paused);
+  playPauseBtn.textContent = studio.paused ? "Play" : "Pause";
 });
 
 loopEl.addEventListener("change", () => {
-  if (currentAction) {
-    currentAction.setLoop(loopEl.checked ? THREE.LoopRepeat : THREE.LoopOnce);
-    currentAction.clampWhenFinished = !loopEl.checked;
-  }
+  studio?.setLoop(loopEl.checked);
 });
 
 function animate() {
   requestAnimationFrame(animate);
   const delta = clock.getDelta();
   controls.update();
-  if (mixer && !paused) mixer.update(delta);
-  if (vrm) vrm.update(delta);
+  uvControls.update();
+  studio?.update(delta);
   renderer.render(scene, camera);
+  uvRenderer.render(uvScene, uvCamera);
 }
 animate();
 
 loadVrm().catch((e) => {
   console.error(e);
-  setStatus(`Failed to load VRM: ${formatLoadError(e)}`, true);
+  const message = formatLoadError(e);
+  failLoader(message);
+  setStatus(`Failed to load VRM: ${message}`, true);
 });

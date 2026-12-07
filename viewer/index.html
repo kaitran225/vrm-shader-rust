@@ -9,6 +9,15 @@
   <body>
     <div id="app">
       <canvas id="canvas"></canvas>
+      <div id="loader" role="status" aria-live="polite">
+        <div class="loader-card">
+          <p class="loader-mark">Sylvia</p>
+          <div class="loader-track">
+            <div id="loader-bar"></div>
+          </div>
+          <p id="loader-label">Opening model</p>
+        </div>
+      </div>
       <aside id="sidebar">
         <header class="sidebar-head">
           <h1>Sylvia</h1>
@@ -19,24 +28,16 @@
 
         <div id="sidebar-panel" class="panel-scroll">
           <section class="panel-section" id="retexture-panel">
-            <h2>Retexture</h2>
+            <h2>UV</h2>
             <label class="field">
               <span>Material</span>
               <select id="retexture-layer-select"></select>
             </label>
-            <label class="field">
-              <span>Swap texture</span>
-              <select id="retexture-swap-select" disabled></select>
-            </label>
-            <div class="retexture-preview-wrap">
-              <img id="retexture-preview" alt="Style preview" class="retexture-preview" />
-            </div>
             <div class="uv-base-links" id="uv-base-links" hidden>
               <div class="btn-row">
                 <a id="uv-link-template" class="btn-secondary" download>Template</a>
                 <a id="uv-link-paint" class="btn-secondary" download>Paint base</a>
                 <a id="uv-link-mask" class="btn-secondary" download>Mask</a>
-                <a id="uv-link-reference" class="btn-secondary" download>Reference</a>
               </div>
             </div>
           </section>
@@ -66,6 +67,9 @@
 
           <p id="status" class="status">Loading model…</p>
         </div>
+        <section id="uv-panel">
+          <canvas id="uv-canvas"></canvas>
+        </section>
       </aside>
     </div>
     <script type="module" src="/src/main.js"></script>
