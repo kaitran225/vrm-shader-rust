@@ -1,14 +1,85 @@
 # SylToon property map
 
-Source: MingToon BRP 0.1.14 `Shaders/MingToonBRP.shader` Properties block. SylToon is a fresh Three.js forward pass, not a port of the Unity passes.
+Source: MingToon BRP 0.1.14 `Shaders/MingToonBRP.shader` and lilToon 2.4.1 `Shader/lts.shader` + `Includes/lil_common_frag.hlsl`. SylToon is a fresh Three.js forward pass, not a port of either Unity pass graph.
 
-Runtime defaults come from the glTF MToon material. A `syl*` uniform overrides only when the caller sets it. Face SDF, glitter, and extra matcap layers compile only behind `#define SYL_*` and stay off unless the model supplies the map or the override.
+Runtime defaults come from the glTF MToon material. `syl*` uniforms override only when the caller sets them. Face SDF, glitter, matcap layer 2 and emission layer 2 compile only behind `#define SYL_*` and stay off unless the model supplies the map or the override.
 
-DROP is listed on purpose: camera-depth effects, VRC light volumes, performance tiers, and bake/editor packs are not sampled.
+The MingToon property inventory from line "## Base / alpha" down is the original 0.1.14 audit; it is kept as the source checklist. The v4 table below is authoritative for what the shader actually does now.
 
-Passes read: `FORWARD_BASE` is one directional light through the toon ramp. `FORWARD_ADD` is extra lights as additive N·L only. `OUTLINE_HULL_DIRECT` stays on MToon's outline pass (camera-stable width already used by hairOutline).
+## v4 uniforms
 
-## Base / alpha
+Shade ramp is lilToon's parameterisation; the MingToon midpoint/softness pair is the same curve after a half-lambert wrap, so one ramp serves both. Seeded from MToon: `border = (1 - shadingShiftFactor) / 2`, `blur = 1 - shadingToonyFactor`, shade colour from `material.shadeColor` (includes `shadeMultiplyTexture`).
+
+| Uniform | Source | Default | Notes |
+| --- | --- | --- | --- |
+| `sylShadeBorder` | lilToon `_ShadowBorder` | MToon shift | Ramp midpoint in half-lambert space |
+| `sylShadeBlur` | lilToon `_ShadowBlur` | MToon toony | Linear ramp width, `fwidth` anti-aliased |
+| `sylShadeStrength` | lilToon `_ShadowStrength` | 1 | 1 = no shadow pull |
+| `sylShadeBrightness` | MingToon `_ShadowMasterIntensity` | 1 | Scales the shade colour |
+| `sylShadeOpacity` | MingToon `_ShadowMasterTintAmount` | 1 | Blend base → shade |
+| `sylShadeColor` | MToon `shadeColorFactor` | white | Fallback when `sylShadeFromMaterial` = 0 |
+| `sylShadeFromMaterial` | MToon `material.shadeColor` | 1 | 1 = use MToon's computed shade (shadeMultiply honoured) |
+| `sylShadeBaseMix` | lilToon | 1 | 1 = shade × albedo, 0 = absolute colour |
+| `sylShade2nd*` | lilToon `_Shadow2nd*` | off | border/blur/opacity/colour |
+| `sylShade3rd*` | lilToon `_Shadow3rd*` | off | border/blur/opacity/colour |
+| `sylV0Compat` | MToon `V0_COMPAT_SHADE` | from material | `col = min(col, albedo)` |
+| `sylBorderWidth/Blur/Strength/Opacity` | MingToon `_ShadowBorder*` | off | Band around the ramp midpoint |
+| `sylBorderColor/BaseMix/Overlay/Blend` | MingToon `_ShadowBorderColor*` | orange, Color blend | Overlay = both sides of the terminator |
+| `sylPatternScale/Rotation/Softness/Strength` | MingToon `_ShadowPattern*` | off | Procedural halftone disc, UV0 |
+| `sylPatternColor/Blend/Opacity` | MingToon `_ShadowPatternColor*` | dark ink, Multiply | Painted in unlit space |
+| `sylLightMin/Max/Monochrome/AsUnlit` | lilToon `_Light*`, `_AsUnlit` | 0/8/0/0 | Clamp + desaturate the light colour |
+| `sylLightBound*` | MingToon `_LightBrightness*` | off | Peak-preserving soft knee |
+| `sylBacklight*` | lilToon `_Backlight*` | off | `pow(-V·L, directivity)` × toon ramp |
+| `sylRimMode` | lilToon 0 / MingToon 1 / lilToon dir 2 | 0 | Fresnel / edge / light-directed |
+| `sylRimBand` | lilToon `_RimColor` band | 1 | 0 = raw MToon fresnel (exact parity) |
+| `sylRimColor/Border/Blur/Fresnel/Strength` | lilToon `_Rim*` / MToon `parametricRim*` | MToon seed | |
+| `sylRimViewStrength/Directivity` | MingToon `_EdgeRim*`, lilToon `_RimDir*` | 0 | |
+| `sylRimShadowVisibility/BaseColorInfluence/SceneLightInfluence/Blend` | MingToon `_EdgeRim*` | 0.5/0/1/Add | |
+| `sylSpecColor/Strength/Smoothness/Threshold/Softness` | MingToon `_ToonSpecular*` | off | `exp2(lerp(1,11,s))` lobe + threshold band |
+| `sylSpecShadowVisibility/Blend/BaseColorInfluence` | MingToon | 0/Add/0 | |
+| `sylMatcapStrength/Rotation/Blend/EnableLighting/ShadowVisibility` | lilToon `_MatCap*` | 1/0/Add/0/1 | MToon `matcapTexture` + `matcapFactor` |
+| `sylMatcap2*` | MingToon layer 2 / lilToon 2nd | off | Needs `matcap2Map` |
+| `sylEmissionStrength/BlinkSpeed` | lilToon `_Emission*` | 1/0 | MToon `emissive` + map |
+| `sylEmission2*` | lilToon 2nd emission | off | Needs `emission2Map` |
+| `sylGlitter*` | MingToon `_Glitter*` / lilToon | off | 3×3 Voronoi, per-cell random normal |
+| `sylCastShadow` | lilToon `_ShadowReceive` | 0 | 1 = cast shadow map drives the ramp |
+| `sylIndirectStrength/AdditionalLightIntensity/LitBrightness` | MingToon | 1 | |
+| `sylBaseHsvg/Enabled` | MingToon `_BaseHSVG` | off | |
+
+### v4.1 additions
+
+| Uniform | Source | Default | Notes |
+| --- | --- | --- | --- |
+| `sylShadeNormalStrength`, `sylShade2ndNormalStrength`, `sylShade3rdNormalStrength` | lilToon `_Shadow*NormalStrength` | 1 | Blend `nonPerturbedNormal` into each ramp normal |
+| `sylPatternSpace` | MingToon `_ShadowPatternSpace` | 0 | 0 = UV0, 1 = screen (`sylResolution` filled per frame) |
+| `sylResolution` | three | canvas | Screen-space halftone divisor |
+| `sylCastBorderStrength` | MingToon cast border | 0 | Band around `1 - sylShadow`, own strength |
+| `sylRimBacklightWidthBoost`, `sylRimBacklightIntensityBoost` | MingToon `_EdgeRimBacklight*` | 0 | Scale by rear alignment `-V·L` |
+| `sylRimWidthPixels` | MingToon `_EdgeRimWidthPixels` | 0 | `fwidth` floor so thin rims stay visible |
+| `sylEmissionBlinkAmount/Mode/Duty/Floor/Phase` | lilToon `_EmissionBlink` | 0/0/0.5/0/0 | Amount 0 keeps the old behaviour inert |
+| `sylEmissionScroll` (vec2) | lilToon `_EmissionScroll` | 0 | UV scroll on `emissiveMap`, gated by non-zero vector |
+| `sylSpecMode`, `sylSpecAnisoShift` | MingToon `_ToonSpecularMode` | 0 | 1 = anisotropic lobe from a derivative tangent |
+| `sylMatcapContrast`, `sylMatcapDesaturate` (+ 2nd/3rd) | MingToon `_MatcapContrast` | 1 / 0 | Per-layer adjust before blending |
+| `sylMatcap3*` | MingToon layer 3 | off | `#define SYL_MATCAP3`, needs `matcap3Map` |
+
+## lilToon gaps
+
+| lilToon | Status | Reason |
+| --- | --- | --- |
+| `_UseShadow`, 2nd/3rd shade, `_ShadowBorderColor`, `_ShadowBorderRange` | PORT | v4 shade ramp + border band |
+| `_LightMinLimit/MaxLimit/MonochromeLighting/AsUnlit` | PORT | Light colour clamp |
+| `_UseBacklight` family | PORT | `sylBacklight*` |
+| `_UseRim`, `_RimDir*` | PORT | `sylRimMode` 0 and 2 |
+| `_UseReflection`, `_SpecularToon`, `_Reflectance`, `_Metallic`, `_Smoothness` | PORT (toon path) | GGX path dropped; VRM has no PBR inputs |
+| `_UseMatCap`, `_UseMatCap2nd` | PORT | Layers 1-2 |
+| `_UseEmission`, `_Emission2nd*`, `_EmissionBlink` | PORT | Blink = smooth only (flashing dropped) |
+| `_UseGlitter` | PORT | Voronoi sparkle |
+| `_OutlineWidth`, `_OutlineFixWidth`, `_OutlineVectorTex` | DROP | MToon outline pass already handles hull width |
+| `_OutlineLitColor` | DROP | Needs a custom outline pass |
+| Fur, gem, tessellation, audio-link, multi/transparent passes | DROP | Not expressible in one forward pass |
+| `_ShadowAOShift`, masks, gradients, `_MatCapBlendMask` | DROP | Texture masks out of scope |
+
+## MingToon inventory
 
 | Unity | syl uniform | Status |
 | --- | --- | --- |
@@ -1521,7 +1592,11 @@ Passes read: `FORWARD_BASE` is one directional light through the toon ramp. `FOR
 
 ## Counts
 
-- PORT 82
-- STUB 1120
-- DROP 254
-- Properties 1456
+v4 unions both sources into one forward pass:
+
+- 142 `syl*` uniforms (108 always on, 34 behind gates), 6 `#define` gates (`SYL_MATCAP`, `SYL_MATCAP2`, `SYL_MATCAP3`, `SYL_EMISSION2`, `SYL_GLITTER`, `SYL_FACE_SDF`)
+- lilToon: 8 of 8 phase-1 features ported (normal strength, screen halftone, matcap 3, cast border, rim boost, emission scroll/blink, anisotropic specular, outline lit colour)
+- MingToon: shade master, shadow border, shadow pattern, edge rim, toon specular, 2 matcap layers, emission, glitter, light bound PORT. Depth/SSAO, light volumes, height gradient DROP.
+- lilToon: ramp + 2nd/3rd shade, light limits, backlight, rim (+dir), specular, 2 matcaps, 2 emissions, glitter, cast-shadow receive PORT. Outline hull, fur, gem, tessellation, audio-link, masks DROP.
+
+Historical MingToon audit counts, before v4: PORT 82, STUB 1120, DROP 254 of 1456 properties.

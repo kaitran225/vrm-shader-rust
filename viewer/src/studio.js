@@ -106,6 +106,9 @@ export async function createStudio(options) {
     (options.wardrobeUrl ? await fetchJson(options.wardrobeUrl) : null);
   if (!wardrobe?.slots) throw new Error("createStudio: wardrobe object or wardrobeUrl is required");
 
+  const syltoonConfig =
+    options.syltoon ?? (await fetchJsonOptional(options.syltoonUrl ?? "/syltoon.json"));
+
   const wardrobeCtl = createWardrobeController(vrm, wardrobe);
   const textures = createTextureManager({
     manifest: options.manifest ?? { materials: {} },
@@ -152,6 +155,7 @@ export async function createStudio(options) {
     loader,
     wardrobe,
     wardrobeCtl,
+    syltoonConfig,
     textures,
     imagesManifest,
     swapsManifest,

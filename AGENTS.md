@@ -17,6 +17,7 @@ npm run dev
 ```
 
 Use Vite dev server only. After VRM or texture pipeline changes: `npm run textures` from `viewer/`.
+After shader changes: `npm run build` and `npm run shader:shots -- --check` from `viewer/` (dev server must be up).
 
 ## User preferences (do not regress)
 
@@ -35,6 +36,7 @@ Use Vite dev server only. After VRM or texture pipeline changes: `npm run textur
 | Outfit | `viewer/src/setOutfit.js`, `wardrobe.json` | Visibility + material selection |
 | Textures runtime | `viewer/src/applyTextures.js` | Manifest apply; `applyBlobToImageIndex` for glTF image-level swaps |
 | Retexture UI | `viewer/src/mountRetexture.js`, `retexture.js` | Swap dropdown; UV download links; `textures/custom/by_image/<imageIndex>.png` → “Your custom paint” |
+| Shader | `viewer/src/syltoon/` | `applySylToon` is on by default and driven entirely from the sidebar (SylToon toggle, preset, per-uniform sliders; no URL flags); config in root `syltoon.json` (defaults/materials/presets), loaded by `createStudio` as `studio.syltoonConfig`. Scene panel also owns SylToon on/off, glitter, outline, MSAA, bloom, exposure. Panel = `mountShaderPanel.js` (grouped sliders, per-material target, Copy JSON); controls are generated from the live uniforms via `listSylToonControls`, so every `syl*` uniform a material holds is editable. Property map + drops in `SylToon.map.md`, work list in `SylToon.plan.md`, headless A/B in `scripts/syltoon-shots.mjs` + `tools/syltoon-test.html`; runtime hull outline in `outlineHull.js` (config `outline`, Scene toggle). |
 | Vite | `viewer/vite.config.js` | Serves `/model`, `/textures`, `/wardrobe.json`, `/animations`, dynamic animation index. Dev URL `http://127.0.0.1:5173`. |
 | Desktop | `src-tauri/` | Tauri 2. Rust module `studio.rs` (`find_studio_root`, `resolve_asset`, `list_animation_files`). Host command `studio_layout` and `http://sylvia.localhost/` asset protocol. `npm run dev` from repo root. |
 
@@ -68,9 +70,12 @@ Core lib: `viewer/scripts/lib/vrm-editor-parser.mjs`, `listVRMEditorMaterialText
 | Re-extract after new `.vrm` | `npm run textures` |
 | Hide material | `wardrobe.json` `hiddenMaterials` |
 | Add swap pattern | `SWAP_PATTERNS` in `generate-texture-swaps.mjs`, rerun textures |
+| Tune shader look | `syltoon.json` (`defaults` / `materials` / `presets`) or `?preset=` |
+| Add shader param | uniform in `syltoon.glsl.js`, default in `SylToonMaterial.js`, slider in `sylToonControls`, shot in `syltoon-shots.mjs` |
 
 ## State at handoff
 
 - Git: `master`. `_ref/` is a local reference clone (ignored, never commit).
 - Default outfit: `separates_002` in `wardrobe.json` / `main.js`.
-- Sidebar: Retexture (material + swap + UV download links), Animation, Scene only.
+- Sidebar: Retexture (material + swap + UV download links), Animation, Shader (only with `?shader=syltoon`), Scene.
+- Shader: SylToon v4 fork of MingToon 0.1.14 + lilToon 2.4.1, `SylToon.plan.md` is the live checklist; stock parity 0.68/255 via `npm run shader:shots -- --check`.

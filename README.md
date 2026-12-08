@@ -24,7 +24,8 @@ Open the URL Vite prints (usually `http://localhost:5173`). Do **not** open `ind
 |---------|----------------|
 | **Retexture** | Pick a material → **Swap texture** (built-in pattern maps). |
 | **Animation** | Choose a `.vrma` clip; **idle** plays on load when present. |
-| **Scene** | Toggle floor grid. |
+| **Shader** | SylToon: preset, per-material target, every uniform grouped, copy JSON. |
+| **Scene** | SylToon on/off, glitter, outline, floor grid, skin gloss, second light, back rim, anti-alias (off/2x/4x), bloom, exposure. |
 
 Outfit is applied in code (`DEFAULT_OUTFIT` in `viewer/src/main.js`). Edit `wardrobe.json` for slots and `hiddenMaterials`.
 
@@ -56,6 +57,42 @@ npm run textures
 | UV paint templates | `textures/uv-bases/`, `textures/uv-bases-manifest.json` |
 
 **Custom full replacement:** paint `textures/uv-bases/by_image/<index>/paint-base.png`, export same size as PNG `textures/custom/by_image/<index>.png`, refresh — **Your custom paint** appears in the swap list when that file exists.
+
+## SylToon shader
+
+SylToon is on by default and driven entirely from the sidebar � toggle it off in Scene for plain MToon. It is one forward pass forked from MingToon BRP and lilToon. The shader itself seeds from the VRM's MToon values; the `syltoon.json` preset on top decides the look.
+
+Open `http://127.0.0.1:5173/` � everything is in the sidebar: SylToon on/off, glitter, outline, anti-alias/bloom/exposure, preset, and the full parameter list.
+
+| Preset | Look |
+|--------|------|
+| `default` | MingToon authored look: crisp ramp, white edge rim, subtle terminator border |
+| `parity` | stock MToon values (no rim, no border) |
+| `liltoon` | lilToon defaults: soft fresnel rim, backlight |
+| `mingtoon` | Edge rim, shadow border, toon specular |
+| `halftone` | Screentone shadow |
+| `glitter` | Light rim + sparkle (compile-time, set on load) |
+| `warm` | Warm fresnel rim, soft ramp — closest to the reference renders |
+| `flat` | Shading off |
+
+**Render quality:** MSAA (4x by default) on the post-processing target, ACES tone mapping, bloom, anisotropic filtering on all VRM textures. All adjustable from the Scene panel.
+
+**Outline:** a runtime inverted hull (`viewer/src/syltoon/outlineHull.js`) gives every opaque mesh a screen-constant contour. Configure it with the top-level `outline` block in `syltoon.json` (`enabled`, `widthPx`, `color`) and toggle it with **Outline** in the Scene panel.
+
+**Specular map:** `syltoon.json` → `specular: { fromAlbedo: true, strength, channel, invert }` gates the specular by each material's own baseColor map, so no extra texture is needed. For a real mask, pass `applySylToon({ specMap: texture })` (channel 0-3 via `specMapChannel`, `specMapInvert`, `specMapStrength`).
+
+Settings live in `syltoon.json` at the repo root: `defaults`, `materials` (name pattern → values), `presets`. The panel's **Copy JSON** exports the live values in the same shape, so you can paste the result back into `defaults`/`materials`.
+
+**Verify:** with the dev server running,
+
+```powershell
+cd viewer
+npm run shader:shots -- --check
+```
+
+Renders 23 headless shots (default parity, each feature, presets) and fails on any shader error or a stock-vs-SylToon delta above 1.5/255. It also compares every shot's mean colour against `viewer/scripts/syltoon-baseline.json` and fails on drift; regenerate that baseline with `npm run shader:shots -- --check --update-baseline` after an intended look change.
+
+Property map and dropped features: `viewer/src/syltoon/SylToon.map.md`.
 
 ## Production build
 

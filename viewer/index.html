@@ -27,6 +27,23 @@
         </header>
 
         <div id="sidebar-panel" class="panel-scroll">
+
+          <section class="panel-section" id="shader-panel">
+            <h2>Shader</h2>
+            <label class="field">
+              <span>Preset</span>
+              <select id="shader-preset"></select>
+            </label>
+            <label class="field">
+              <span>Material</span>
+              <select id="shader-target"></select>
+            </label>
+            <div id="shader-controls"></div>
+            <div class="row">
+              <button type="button" id="shader-reset" class="btn-secondary">Reset</button>
+              <button type="button" id="shader-export" class="btn-secondary">Copy JSON</button>
+            </div>
+          </section>
           <section class="panel-section" id="retexture-panel">
             <h2>UV</h2>
             <label class="field">
@@ -60,6 +77,14 @@
           <section class="panel-section">
             <h2>Scene</h2>
             <label class="check">
+              <input type="checkbox" id="syltoon" checked />
+              SylToon
+            </label>
+            <label class="check">
+              <input type="checkbox" id="glitter" />
+              Glitter
+            </label>
+            <label class="check">
               <input type="checkbox" id="show-grid" checked />
               Show floor grid
             </label>
@@ -67,6 +92,34 @@
               <input type="checkbox" id="skin-gloss" checked />
               Gloss
             </label>
+            <label class="check">
+              <input type="checkbox" id="second-light" checked />
+              Second light
+            </label>
+            <label class="check">
+              <input type="checkbox" id="back-light" />
+              Back rim
+            </label>
+            <label class="check">
+              <input type="checkbox" id="outline-hull" checked />
+              Outline
+            </label>
+            <label class="field">
+              <span>Anti-alias</span>
+              <select id="aa-select">
+                <option value="0">Off</option>
+                <option value="2">2x</option>
+                <option value="4" selected>4x</option>
+              </select>
+            </label>
+            <div class="slider-field">
+              <span>Bloom</span><output id="bloom-value">0.22</output>
+              <input type="range" id="bloom" min="0" max="1" step="0.01" value="0.22" />
+            </div>
+            <div class="slider-field">
+              <span>Exposure</span><output id="exposure-value">0.98</output>
+              <input type="range" id="exposure" min="0.4" max="1.8" step="0.01" value="0.98" />
+            </div>
           </section>
 
           <p id="status" class="status">Loading model…</p>

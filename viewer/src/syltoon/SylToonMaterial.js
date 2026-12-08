@@ -1,4 +1,5 @@
-import { Color, Vector3, Vector4 } from "three";
+import { Color, Vector2, Vector3, Vector4 } from "three";
+import { resolveSylToonValues } from "./syltoonConfig.js";
 import { SYL_COL, SYL_EMISSION, SYL_FUNCS, SYL_MATCAP, SYL_RIM, SYL_UNIFORMS } from "./syltoon.glsl.js";
 
 const COL_LINE = "vec3 col = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;";
@@ -6,54 +7,280 @@ const RIM_LINE = "vec3 rim = parametricRimColorFactor * pow( saturate( 1.0 - dot
 const MATCAP_LINE = "rim += matcapFactor * matcap;";
 const EMISSION_LINE = "col += totalEmissiveRadiance;";
 
+/**
+ * Demo defaults. lilToon numbers where the feature came from lilToon,
+ * MingToon numbers where it came from MingToon, MToon numbers for parity.
+ */
+export const sylToonDefaults = {
+  sylShadeBorder: 0.5,
+  sylShadeBlur: 0.1,
+  sylShadeStrength: 1,
+  sylShadeBrightness: 1,
+  sylShadeOpacity: 1,
+  sylShadeColor: [1, 1, 1],
+  sylShadeBaseMix: 1,
+  sylShadeFromMaterial: 1,
+  sylShadeMode: 0,
+  sylShadowChroma: 2,
+  sylShadowLevel: 1,
+  sylShadowGamma: 1,
+  sylShadowTint: [1, 1, 1],
+  sylShadowTintAmount: 0,
+  sylShadowMasterEnabled: 0,
+  sylShadowMasterIntensity: 1,
+  sylShadowMasterTint: [1, 1, 1],
+  sylShadowMasterX: 0,
+  sylShadowMasterY: 0,
+  sylShadowMasterValue: 1,
+  sylShadowMasterAmount: 1,
+  sylRim2Enabled: 0,
+  sylRim2Color: [2.67, 2.67, 2.67],
+  sylRim2Strength: 1,
+  sylRim2Width: 0.5,
+  sylRim2Softness: 0.2,
+  sylRim2ViewStrength: 0.8,
+  sylRim2SceneLightInfluence: 1,
+  sylRim2ShadowVisibility: 0,
+  sylRim2BaseColorInfluence: 0.5,
+  sylRim2Blend: 6,
+  sylRimShadeEnabled: 0,
+  sylRimShadeIntensity: 0,
+  sylRimShadeWidth: 0.5,
+  sylRimShadeSoftness: 0.2,
+  sylV0Compat: 0,
+  sylShade2ndBorder: 0.15,
+  sylShade2ndBlur: 0.1,
+  sylShade2ndOpacity: 0,
+  sylShade2ndColor: [0.68, 0.66, 0.79],
+  sylShade3rdBorder: 0.25,
+  sylShade3rdBlur: 0.1,
+  sylShade3rdOpacity: 0,
+  sylShade3rdColor: [0, 0, 0],
+  sylBorderWidth: 0.5,
+  sylBorderBlur: 0.5,
+  sylBorderStrength: 0,
+  sylBorderOpacity: 1,
+  sylCastBorderStrength: 0,
+  sylBorderBaseMix: 0.5,
+  sylBorderOverlay: 0,
+  sylBorderBlend: 5,
+  sylBorderColor: [1, 0.53, 0.31],
+  sylPatternScale: 120,
+  sylPatternRotation: 78,
+  sylPatternSoftness: 0.14,
+  sylPatternStrength: 0,
+  sylPatternOpacity: 1,
+  sylPatternBlend: 1,
+  sylPatternColor: [0.16, 0.13, 0.15],
+  sylLightMin: 0,
+  sylLightMax: 8,
+  sylLightMonochrome: 0,
+  sylAsUnlit: 0,
+  sylLightBoundEnabled: 0,
+  sylLightBoundMin: 0.2,
+  sylLightBoundMax: 1,
+  sylLightBoundKnee: 0.2,
+  sylBacklightStrength: 0,
+  sylBacklightBorder: 0.35,
+  sylBacklightBlur: 0.05,
+  sylBacklightDirectivity: 5,
+  sylBacklightViewStrength: 1,
+  sylBacklightMainStrength: 0,
+  sylBacklightColor: [0.85, 0.8, 0.7],
+  sylRimEnabled: 1,
+  sylRimMode: 0,
+  sylRimBand: 1,
+  sylRimStrength: 0,
+  sylRimBorder: 0.5,
+  sylRimBlur: 0.65,
+  sylRimFresnel: 3.5,
+  sylRimDirectivity: 0,
+  sylRimViewStrength: 0,
+  sylRimShadowVisibility: 0.5,
+  sylRimBaseColorInfluence: 0,
+  sylRimSceneLightInfluence: 1,
+  sylRimBlend: 2,
+  sylRimBacklightWidthBoost: 0,
+  sylRimBacklightIntensityBoost: 0,
+  sylRimWidthPixels: 0,
+  sylRimColor: [0.66, 0.5, 0.48],
+  sylSpecStrength: 0,
+  sylSpecSmoothness: 0.5,
+  sylSpecThreshold: 0.5,
+  sylSpecSoftness: 0.05,
+  sylSpecShadowVisibility: 0,
+  sylSpecBlend: 2,
+  sylSpecBaseColorInfluence: 0,
+  sylSpecMode: 0,
+  sylSpecAnisoShift: 0,
+  sylSpecColor: [1, 1, 1],
+  sylMatcapStrength: 1,
+  sylMatcapRotation: 0,
+  sylMatcapBlend: 2,
+  sylMatcapEnableLighting: 0,
+  sylMatcapShadowVisibility: 1,
+  sylMatcapBaseColorInfluence: 0,
+  sylMatcapContrast: 1,
+  sylMatcapDesaturate: 0,
+  sylEmissionStrength: 1,
+  sylEmissionBlinkSpeed: 2,
+  sylEmissionBlinkAmount: 0,
+  sylEmissionBlinkMode: 0,
+  sylEmissionBlinkDuty: 0.5,
+  sylEmissionBlinkFloor: 0,
+  sylEmissionBlinkPhase: 0,
+  sylEmissionScroll: [0, 0],
+  sylEmissionShadowVisibility: 1,
+  sylCastShadow: 0,
+  sylAdditionalLightIntensity: 1,
+  sylIndirectStrength: 1,
+  sylLitBrightness: 1,
+  sylBaseHsvg: [0, 1, 1, 1],
+  sylBaseHsvgEnabled: 0,
+  sylShadeNormalStrength: 1,
+  sylShade2ndNormalStrength: 1,
+  sylShade3rdNormalStrength: 1,
+  sylPatternSpace: 0,
+  sylResolution: [512, 512],
+  sylTime: 0,
+};
+
+const VECTOR4_KEYS = new Set(["sylBaseHsvg"]);
+const VECTOR2_KEYS = new Set(["sylResolution", "sylEmissionScroll"]);
+const VECTOR3_KEYS = new Set(["sylShadeColor", "sylShade2ndColor", "sylShade3rdColor", "sylBorderColor", "sylPatternColor", "sylBacklightColor", "sylRimColor", "sylShadowTint", "sylShadowMasterTint", "sylRim2Color", "sylSpecColor", "sylMatcap2Color", "sylMatcap3Color", "sylEmission2Color", "sylGlitterColor"]);
+
+function toUniformValue(key, value) {
+  if (VECTOR4_KEYS.has(key)) return new Vector4(value[0], value[1], value[2], value[3]);
+  if (VECTOR3_KEYS.has(key)) return new Vector3(value[0], value[1], value[2]);
+  if (VECTOR2_KEYS.has(key)) return new Vector2(value[0], value[1]);
+  return value;
+}
+
+const GROUP_ORDER = ["Shade", "Shadow", "Border", "Pattern", "Light", "Backlight", "Rim", "Rim2", "Rim shade", "Spec", "Matcap", "Emission", "Glitter", "Base", "Advanced"];
+
+const CONTROL_META = {
+  sylShadeBorder: [0, 1, 0.01],
+  sylShadeBlur: [0, 1, 0.01],
+  sylShadeBrightness: [0, 2, 0.01],
+  sylShadowChroma: [0, 4, 0.01],
+  sylShadowLevel: [0, 2, 0.01],
+  sylShadowGamma: [0.1, 3, 0.01],
+  sylBorderWidth: [0, 2, 0.01],
+  sylBorderBlur: [0, 2, 0.01],
+  sylPatternScale: [1, 300, 1],
+  sylPatternRotation: [-180, 180, 1],
+  sylRimStrength: [0, 10, 0.01],
+  sylRimBorder: [0, 1, 0.01],
+  sylRimBlur: [0, 1, 0.01],
+  sylRimFresnel: [0.1, 12, 0.01],
+  sylRimDirectivity: [0, 1, 0.01],
+  sylSpecStrength: [0, 8, 0.01],
+  sylSpecSmoothness: [0, 1, 0.01],
+  sylSpecThreshold: [0, 1, 0.01],
+  sylSpecSoftness: [0.001, 1, 0.001],
+  sylMatcapStrength: [0, 20, 0.01],
+  sylEmissionStrength: [0, 16, 0.01],
+  sylLightMin: [0, 4, 0.01],
+  sylLightMax: [0, 8, 0.01],
+  sylLightBoundMin: [0, 4, 0.01],
+  sylLightBoundMax: [0, 8, 0.01],
+};
+
+const INTEGER_KEY = /(Mode|Enabled|Space|Monochrome|AsUnlit|V0Compat|FromMaterial|Band|Blend|Overlay|Source)$/;
+
+function groupOf(key) {
+  const rest = key.replace(/^syl/, "");
+  if (/^Shade/.test(rest)) return "Shade";
+  if (/^Shadow/.test(rest)) return "Shadow";
+  if (/^Border|CastBorder/.test(rest)) return "Border";
+  if (/^Pattern|Resolution/.test(rest)) return "Pattern";
+  if (/^Backlight/.test(rest)) return "Backlight";
+  if (/^Rim2/.test(rest)) return "Rim2";
+  if (/^RimShade/.test(rest)) return "Rim shade";
+  if (/^Rim/.test(rest)) return "Rim";
+  if (/^Spec/.test(rest)) return "Spec";
+  if (/^Matcap/.test(rest)) return "Matcap";
+  if (/^Emission|Glitter|CastShadow|AdditionalLight|Indirect|LitBrightness/.test(rest)) return "Light";
+  if (/^Base/.test(rest)) return "Base";
+  return "Advanced";
+}
+
+function labelOf(key) {
+  const rest = key.replace(/^syl/, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/^(\d)(nd|rd|th)/, "$1$2");
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+}
+
+function controlFor(key, value) {
+  const group = groupOf(key);
+  if (Array.isArray(value)) {
+    return { key, label: labelOf(key), group, kind: "vector", count: value.length, value };
+  }
+  const meta = CONTROL_META[key];
+  const step = meta?.[2] ?? (INTEGER_KEY.test(key) ? 1 : 0.01);
+  const min = meta?.[0] ?? 0;
+  const max = meta?.[1] ?? (step === 1 ? 2 : 2);
+  return { key, label: labelOf(key), group, kind: "number", min, max, step, value };
+}
+
+export function listSylToonControls(root) {
+  const values = {};
+  root.traverse((obj) => {
+    const list = obj.material == null ? [] : [].concat(obj.material);
+    for (const mat of list) {
+      const state = mat.userData?.sylToon;
+      if (!state) continue;
+      for (const [key, uniform] of Object.entries(state.uniforms)) {
+        if (key === "sylTime" || key === "sylResolution" || values[key] != null) continue;
+        const value = uniform?.value;
+        if (typeof value === "number") values[key] = value;
+        else if (value?.isVector2) values[key] = [value.x, value.y];
+        else if (value?.isVector3) values[key] = [value.x, value.y, value.z];
+        else if (value?.isVector4) values[key] = [value.x, value.y, value.z, value.w];
+      }
+    }
+  });
+
+  const controls = Object.entries(values)
+    .map(([key, value]) => controlFor(key, value))
+    .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
+  return controls;
+}
+
+function seedFromMToon(mat) {
+  const shift = Number.isFinite(mat.shadingShiftFactor) ? mat.shadingShiftFactor : 0;
+  const toony = Number.isFinite(mat.shadingToonyFactor) ? mat.shadingToonyFactor : 0.9;
+  const shade = mat.shadeColorFactor ?? new Color(0, 0, 0);
+  const rim = mat.parametricRimColorFactor ?? new Color(0, 0, 0);
+  const seeded = {
+    sylShadeBorder: Math.min(Math.max((1 - shift) * 0.5, 0), 1),
+    sylShadeBlur: Math.min(Math.max(1 - toony, 0), 1),
+    sylShadeColor: [shade.r, shade.g, shade.b],
+    sylShadeBaseMix: 0,
+    sylV0Compat: mat.v0CompatShade ? 1 : 0,
+  };
+  if (rim.r + rim.g + rim.b > 0) {
+    seeded.sylRimStrength = 1;
+    seeded.sylRimBand = 0;
+    seeded.sylRimBorder = 0;
+    seeded.sylRimBlur = 1;
+    seeded.sylRimFresnel = mat.parametricRimFresnelPowerFactor ?? 5;
+    seeded.sylRimColor = [rim.r, rim.g, rim.b];
+  }
+  return seeded;
+}
+
 function buildUniforms(mat, options) {
   const face = options.faceSdfMap ?? mat.userData?.sylFaceSdfMap ?? null;
+  const specMap = options.specMap === "albedo" ? (mat.map ?? null) : (options.specMap ?? null);
   const glitter = options.glitter === true || mat.userData?.sylGlitter === true;
-  const uniforms = {
-    sylFormShadowEnabled: { value: 1 },
-    sylFormShadowColor: { value: new Vector3(1, 1, 1) },
-    sylFormShadowBrightness: { value: 0.8 },
-    sylFormShadowBlendOpacity: { value: 1 },
-    sylFormShadowMidPoint: { value: 0 },
-    sylFormShadowSoftness: { value: 0.3 },
-    sylFormShadowFrontLightShift: { value: 0.5 },
-    sylFormShadowBackLightShift: { value: 0.5 },
-    sylFormShadow2ndEnabled: { value: 0 },
-    sylFormShadow2ndColor: { value: new Vector3(1, 1, 1) },
-    sylFormShadow2ndBrightness: { value: 0.6 },
-    sylFormShadow2ndMidPoint: { value: -0.6 },
-    sylFormShadow2ndSoftness: { value: 0.8 },
-    sylShadowBorderEnabled: { value: 1 },
-    sylShadowBorderColor: { value: new Vector3(1, 0.53, 0.31) },
-    sylShadowBorderWidth: { value: 0.5 },
-    sylShadowBorderBlur: { value: 0.5 },
-    sylShadowBorderStrength: { value: 0.3 },
-    sylShadowBorderOpacity: { value: 1 },
-    sylShadowBorderBaseMix: { value: 0.5 },
-    sylIndirectStrength: { value: 1 },
-    sylAdditionalLightIntensity: { value: 1 },
-    sylLitBrightness: { value: 1 },
-    sylBaseHsvg: { value: new Vector4(0, 1, 1, 1) },
-    sylBaseHsvgEnabled: { value: 0 },
-    sylEdgeRimEnabled: { value: 1 },
-    sylEdgeRimColor: { value: new Color(2, 2, 2) },
-    sylEdgeRimStrength: { value: 2 },
-    sylEdgeRimBorder: { value: 0.5 },
-    sylEdgeRimSoftness: { value: 0.3 },
-    sylEdgeRimBlendOpacity: { value: 1 },
-    sylEdgeRimViewStrength: { value: 0 },
-    sylEdgeRimShadowVisibility: { value: 0.5 },
-    sylEdgeRimBaseColorInfluence: { value: 0.5 },
-    sylEdgeRimSceneLightInfluence: { value: 1 },
-    sylToonSpecularColor: { value: new Color(1, 1, 1) },
-    sylToonSpecularStrength: { value: 0 },
-    sylToonSpecularSmoothness: { value: 0.5 },
-    sylToonSpecularThreshold: { value: 0.5 },
-    sylToonSpecularSoftness: { value: 0.05 },
-    sylMatcapStrength: { value: 1 },
-    sylEmissionIntensity: { value: 1 },
-    sylDepthAvailability: { value: 0 },
-  };
+  const uniforms = {};
+
+  for (const [key, value] of Object.entries({ ...sylToonDefaults, ...seedFromMToon(mat), ...options.values })) {
+    if (key === "sylTime") continue;
+    uniforms[key] = { value: toUniformValue(key, value) };
+  }
+  uniforms.sylTime = { value: 0 };
+
   if (face) {
     Object.assign(uniforms, {
       sylFaceSdfMap: { value: face },
@@ -68,22 +295,66 @@ function buildUniforms(mat, options) {
   }
   if (glitter) {
     Object.assign(uniforms, {
-      sylGlitterColor: { value: new Color(1, 1, 1) },
-      sylGlitterStrength: { value: 0 },
-      sylGlitterDensity: { value: 48 },
-      sylGlitterSize: { value: 0.08 },
-      sylGlitterSpeed: { value: 0 },
-      sylGlitterTime: { value: 0 },
+      sylGlitterColor: { value: new Vector3(1, 1, 1) },
+      sylGlitterStrength: { value: 8 },
+      sylGlitterDensity: { value: 379 },
+      sylGlitterSize: { value: 0.39 },
+      sylGlitterContrast: { value: 50 },
+      sylGlitterSensitivity: { value: 0.25 },
+      sylGlitterSpeed: { value: 0.3 },
+      sylGlitterScaleRandomize: { value: 1 },
+      sylGlitterShadowVisibility: { value: 0.54 },
     });
   }
-  return { uniforms, face: Boolean(face), glitter };
+  if (options.matcap2Map) {
+    Object.assign(uniforms, {
+      sylMatcap2Map: { value: options.matcap2Map },
+      sylMatcap2Color: { value: new Vector3(...(options.matcap2Color ?? [1, 1, 1])) },
+      sylMatcap2Strength: { value: options.matcap2Strength ?? 1 },
+      sylMatcap2Rotation: { value: 0 },
+      sylMatcap2Blend: { value: options.matcap2Blend ?? 2 },
+      sylMatcap2ShadowVisibility: { value: 1 },
+      sylMatcap2BaseColorInfluence: { value: 0 },
+      sylMatcap2Contrast: { value: 1 },
+      sylMatcap2Desaturate: { value: 0 },
+    });
+  }
+  if (options.matcap3Map) {
+    Object.assign(uniforms, {
+      sylMatcap3Map: { value: options.matcap3Map },
+      sylMatcap3Color: { value: new Vector3(...(options.matcap3Color ?? [1, 1, 1])) },
+      sylMatcap3Strength: { value: options.matcap3Strength ?? 1 },
+      sylMatcap3Rotation: { value: 0 },
+      sylMatcap3Blend: { value: options.matcap3Blend ?? 2 },
+      sylMatcap3ShadowVisibility: { value: 1 },
+      sylMatcap3BaseColorInfluence: { value: 0 },
+      sylMatcap3Contrast: { value: 1 },
+      sylMatcap3Desaturate: { value: 0 },
+    });
+  }
+  if (specMap) {
+    Object.assign(uniforms, {
+      sylSpecMap: { value: specMap },
+      sylSpecMapStrength: { value: options.specMapStrength ?? 1 },
+      sylSpecMapChannel: { value: options.specMapChannel ?? 0 },
+      sylSpecMapInvert: { value: options.specMapInvert ?? 0 },
+    });
+  }
+  if (options.emission2Map) {
+    Object.assign(uniforms, {
+      sylEmission2Map: { value: options.emission2Map },
+      sylEmission2Color: { value: new Vector3(...(options.emission2Color ?? [1, 1, 1])) },
+      sylEmission2Strength: { value: options.emission2Strength ?? 1 },
+    });
+  }
+  return { uniforms, face, glitter, specMap: Boolean(specMap) };
 }
 
 /**
  * Patch an MToon material with the SylToon forward pass.
- * Lighting defaults are MingToon BRP's authored defaults. Maps still come from the VRM.
+ * Shade ramp, rim and matcap seed from the glTF MToon values, so an untouched VRM matches stock MToon.
  * @param {import("three").Material} mtoonMaterial
- * @param {{ faceSdfMap?: import("three").Texture, glitter?: boolean, outlineWidth?: number }} [options]
+ * @param {object} [options]
  */
 export function createSylToonMaterial(mtoonMaterial, options = {}) {
   if (!mtoonMaterial?.isMToonMaterial || mtoonMaterial.userData?.sylToon) return mtoonMaterial;
@@ -93,18 +364,26 @@ export function createSylToonMaterial(mtoonMaterial, options = {}) {
     customProgramCacheKey: mtoonMaterial.customProgramCacheKey,
     onBeforeRender: mtoonMaterial.onBeforeRender,
   };
-  const { uniforms, face, glitter } = buildUniforms(mtoonMaterial, options);
+  const { uniforms, face, glitter, specMap } = buildUniforms(mtoonMaterial, options);
   const defines = [
+    "#define SYL_MATCAP 1",
     face ? "#define SYL_FACE_SDF 1" : "",
     glitter ? "#define SYL_GLITTER 1" : "",
+    options.matcap2Map ? "#define SYL_MATCAP2 1" : "",
+    options.matcap3Map ? "#define SYL_MATCAP3 1" : "",
+    specMap ? "#define SYL_SPECMAP 1" : "",
+    options.emission2Map ? "#define SYL_EMISSION2 1" : "",
   ].filter(Boolean).join("\n");
 
-  mtoonMaterial.userData.sylToon = { uniforms, defines };
-  mtoonMaterial.customProgramCacheKey = () => `${saved.customProgramCacheKey.call(mtoonMaterial)}|syltoon3|${defines}`;
+  mtoonMaterial.userData.sylToon = { uniforms, defines, saved };
+  mtoonMaterial.customProgramCacheKey = () => `${saved.customProgramCacheKey.call(mtoonMaterial)}|syltoon4|${defines}`;
   mtoonMaterial.onBeforeCompile = (shader, renderer) => {
     saved.onBeforeCompile.call(mtoonMaterial, shader, renderer);
     Object.assign(shader.uniforms, uniforms);
-    if (defines) shader.fragmentShader = `${defines}\n${shader.fragmentShader}`;
+    if (defines) {
+      shader.fragmentShader = `${defines}\n${shader.fragmentShader}`;
+      shader.vertexShader = `${defines}\n${shader.vertexShader}`;
+    }
     shader.fragmentShader = shader.fragmentShader
       .replace("uniform float shadingToonyFactor;", `uniform float shadingToonyFactor;\n${SYL_UNIFORMS}`)
       .replace("void main() {", `${SYL_FUNCS}\nvoid main() {`)
@@ -114,12 +393,13 @@ export function createSylToonMaterial(mtoonMaterial, options = {}) {
       .replace(EMISSION_LINE, SYL_EMISSION);
   };
 
-  if (glitter) {
-    mtoonMaterial.onBeforeRender = (renderer, scene, camera, geometry, object, group) => {
-      saved.onBeforeRender?.call(mtoonMaterial, renderer, scene, camera, geometry, object, group);
-      uniforms.sylGlitterTime.value = performance.now() * 0.001;
-    };
-  }
+  mtoonMaterial.onBeforeRender = function sylToonBeforeRender(renderer, ...rest) {
+    saved.onBeforeRender?.apply(mtoonMaterial, [renderer, ...rest]);
+    uniforms.sylTime.value = performance.now() * 0.001;
+    if (renderer?.domElement) {
+      uniforms.sylResolution.value.set(renderer.domElement.width, renderer.domElement.height);
+    }
+  };
 
   if (typeof options.outlineWidth === "number" && options.outlineWidth >= 0 && mtoonMaterial.outlineWidthMode && mtoonMaterial.outlineWidthMode !== "none") {
     mtoonMaterial.outlineWidthFactor = options.outlineWidth;
@@ -129,9 +409,186 @@ export function createSylToonMaterial(mtoonMaterial, options = {}) {
   return mtoonMaterial;
 }
 
-export function applySylToon(root, options) {
+const OUTLINE_NAME = /\(outline\)/i;
+
+/**
+ * lilToon's `_OutlineLitColor` look, reached through MToon's outline pass:
+ * outline color + how much of the lit surface shows through.
+ * @param {import("three").Object3D} root
+ * @param {{ color?: number[], lightingMix?: number, widthPx?: number, referenceHeight?: number, rules?: Array<{ match: RegExp|string, color?: number[], lightingMix?: number, widthPx?: number }> }} [options]
+ */
+export function applySylToonOutline(root, options = {}) {
+  const referenceHeight = options.referenceHeight ?? 1080;
+  let touched = 0;
+
   root.traverse((obj) => {
     const list = obj.material == null ? [] : [].concat(obj.material);
-    for (const mat of list) createSylToonMaterial(mat, options);
+    for (const mat of list) {
+      if (!mat?.isMToonMaterial || !OUTLINE_NAME.test(mat.name ?? "")) continue;
+      const rules = (options.rules ?? []).filter((rule) =>
+        typeof rule.match === "string" ? mat.name.includes(rule.match) : rule.match.test(mat.name)
+      );
+      const settings = rules.reduce((acc, rule) => ({ ...acc, ...rule }), options);
+      if (Array.isArray(settings.color)) mat.outlineColorFactor.setRGB(settings.color[0], settings.color[1], settings.color[2]);
+      if (typeof settings.lightingMix === "number") mat.outlineLightingMixFactor = settings.lightingMix;
+      if (typeof settings.widthPx === "number" && mat.outlineWidthMode && mat.outlineWidthMode !== "none") {
+        mat.outlineWidthFactor = (2 * settings.widthPx) / referenceHeight;
+      }
+      mat.needsUpdate = true;
+      touched += 1;
+    }
   });
+
+  return touched;
+}
+
+export function removeSylToon(root) {
+  let restored = 0;
+  root.traverse((obj) => {
+    const list = obj.material == null ? [] : [].concat(obj.material);
+    for (const mat of list) {
+      const state = mat.userData?.sylToon;
+      if (!state?.saved) continue;
+      mat.onBeforeCompile = state.saved.onBeforeCompile;
+      mat.customProgramCacheKey = state.saved.customProgramCacheKey;
+      mat.onBeforeRender = state.saved.onBeforeRender;
+      delete mat.userData.sylToon;
+      mat.needsUpdate = true;
+      restored += 1;
+    }
+  });
+  return restored;
+}
+
+export function applySylToon(root, options) {
+  const { config, preset, ...shared } = options ?? {};
+  const resolved = config ? shared : null;
+  root.traverse((obj) => {
+    const list = obj.material == null ? [] : [].concat(obj.material);
+    for (const mat of list) {
+      if (!config) {
+        createSylToonMaterial(mat, shared);
+        continue;
+      }
+      const values = {
+        ...(shared.values ?? {}),
+        ...resolveSylToonValues(config, { preset, materialName: mat?.name }),
+      };
+      createSylToonMaterial(mat, { ...resolved, values });
+    }
+  });
+  if (shared.outline) applySylToonOutline(root, shared.outline);
+}
+
+function setValue(uniform, value) {
+  if (!uniform) return;
+  if (uniform.value?.isVector2) {
+    uniform.value.set(value[0], value[1]);
+  } else if (uniform.value?.isColor || uniform.value?.isVector3) {
+    uniform.value.set(value[0], value[1], value[2]);
+  } else if (uniform.value?.isVector4) {
+    uniform.value.set(value[0], value[1], value[2], value[3]);
+  } else {
+    uniform.value = value;
+  }
+}
+
+export function listSylToonMaterials(root) {
+  const names = [];
+  root.traverse((obj) => {
+    const list = obj.material == null ? [] : [].concat(obj.material);
+    for (const mat of list) {
+      if (!mat?.userData?.sylToon || !mat.name || names.includes(mat.name)) continue;
+      names.push(mat.name);
+    }
+  });
+  return names;
+}
+
+export function setSylToonValues(root, values, options = {}) {
+  const target = options.target ?? null;
+  root.traverse((obj) => {
+    const list = obj.material == null ? [] : [].concat(obj.material);
+    for (const mat of list) {
+      const state = mat.userData?.sylToon;
+      if (!state) continue;
+      if (target && mat.name !== target) continue;
+      for (const [key, value] of Object.entries(values)) setValue(state.uniforms[key], value);
+    }
+  });
+}
+
+function valuesOf(uniforms) {
+  const out = {};
+  for (const [key, uniform] of Object.entries(uniforms)) {
+    if (key === "sylTime" || key === "sylResolution") continue;
+    const value = uniform?.value;
+    if (typeof value === "number") out[key] = Number(value.toFixed(4));
+    else if (value?.isVector2) out[key] = [value.x, value.y];
+    else if (value?.isVector3) out[key] = [value.x, value.y, value.z];
+    else if (value?.isVector4) out[key] = [value.x, value.y, value.z, value.w];
+  }
+  return out;
+}
+
+function sameValue(a, b) {
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((item, i) => Math.abs(item - b[i]) < 1e-4);
+  return a === b;
+}
+
+/** Export the live material values in the same shape `syltoon.json` accepts. */
+export function exportSylToonValues(root) {
+  const materials = [];
+  root.traverse((obj) => {
+    const list = obj.material == null ? [] : [].concat(obj.material);
+    for (const mat of list) {
+      const state = mat.userData?.sylToon;
+      if (!state || !mat.name) continue;
+      materials.push({ name: mat.name, values: valuesOf(state.uniforms) });
+    }
+  });
+  if (!materials.length) return null;
+
+  const defaults = materials[0].values;
+  const overrides = materials
+    .filter((entry) => Object.keys(defaults).some((key) => !sameValue(entry.values[key], defaults[key])))
+    .map((entry) => ({ match: entry.name, values: entry.values }));
+
+  return { version: 1, defaults, materials: overrides };
+}
+
+export function applySylToonPreset(root, config, preset) {  if (!config) return 0;
+  let touched = 0;
+  root.traverse((obj) => {
+    const list = obj.material == null ? [] : [].concat(obj.material);
+    for (const mat of list) {
+      const state = mat.userData?.sylToon;
+      if (!state) continue;
+      const values = resolveSylToonValues(config, { preset, materialName: mat.name });
+      for (const [key, value] of Object.entries(values)) setValue(state.uniforms[key], value);
+      touched += 1;
+    }
+  });
+  return touched;
+}
+
+export function readSylToonValues(root, keys, options = {}) {
+  const target = options.target ?? null;
+  const out = {};
+  root.traverse((obj) => {
+    if (Object.keys(out).length === keys.length) return;
+    const list = obj.material == null ? [] : [].concat(obj.material);
+    for (const mat of list) {
+      if (target && mat.name !== target) continue;
+      const state = mat.userData?.sylToon;
+      if (!state) continue;
+      for (const key of keys) {
+        if (out[key] != null) continue;
+        const value = state.uniforms[key]?.value;
+        if (value == null) continue;
+        out[key] = Array.isArray(value) ? [...value] : (value.toArray ? value.toArray() : value);
+      }
+    }
+  });
+  return out;
 }

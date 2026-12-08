@@ -72,6 +72,7 @@ function attachAssetMiddleware(middlewares) {
     }
     if (
       raw !== "/wardrobe.json" &&
+      raw !== "/syltoon.json" &&
       !raw.startsWith("/model/") &&
       !raw.startsWith("/animations/") &&
       !raw.startsWith("/textures/")

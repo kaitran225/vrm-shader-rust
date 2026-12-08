@@ -1,11 +1,18 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { mountRetexture } from "./mountRetexture.js";
 import { createStudio, listAnimationFiles } from "./studio.js";
 import { loadHostConfig } from "./host.js";
 import { buildUvUnwrap } from "./uvUnwrap.js";
 import { setSkinGloss } from "./skinGloss.js";
-import { applySylToon } from "./syltoon/SylToonMaterial.js";
+import { applySylToon, applySylToonPreset, exportSylToonValues, listSylToonControls, listSylToonMaterials, readSylToonValues, removeSylToon, setSylToonValues } from "./syltoon/SylToonMaterial.js";
+import { listSylToonPresets } from "./syltoon/syltoonConfig.js";
+import { mountShaderPanel } from "./syltoon/mountShaderPanel.js";
+import { setOutlineHull } from "./syltoon/outlineHull.js";
 import { formatLoadError } from "./loadError.js";
 import { failLoader, finishLoader, setLoader } from "./loader.js";
 
@@ -20,6 +27,23 @@ const showGridEl = document.getElementById("show-grid");
 const skinGlossEl = document.getElementById("skin-gloss");
 const sidebarEl = document.getElementById("sidebar");
 const sidebarToggle = document.getElementById("sidebar-toggle");
+const shaderPanelEl = document.getElementById("shader-panel");
+const shaderControlsEl = document.getElementById("shader-controls");
+const shaderResetEl = document.getElementById("shader-reset");
+const shaderPresetEl = document.getElementById("shader-preset");
+const shaderExportEl = document.getElementById("shader-export");
+const shaderTargetEl = document.getElementById("shader-target");
+const outlineEl = document.getElementById("outline-hull");
+const syltoonEl = document.getElementById("syltoon");
+const aaEl = document.getElementById("aa-select");
+const bloomEl = document.getElementById("bloom");
+const bloomValueEl = document.getElementById("bloom-value");
+const exposureEl = document.getElementById("exposure");
+const exposureValueEl = document.getElementById("exposure-value");
+const glitterEl = document.getElementById("glitter");
+const secondLightEl = document.getElementById("second-light");
+const backLightEl = document.getElementById("back-light");
+let outlineHull = null;
 
 function setStatus(text, isError = false) {
   statusEl.textContent = text;
@@ -33,6 +57,8 @@ const renderer = new THREE.WebGLRenderer({
 });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.98;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x121316);
@@ -47,14 +73,39 @@ controls.minDistance = 0.8;
 controls.maxDistance = 8;
 controls.update();
 
-const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+const ambient = new THREE.AmbientLight(0xdfe6ff, 0.42);
 scene.add(ambient);
-const key = new THREE.DirectionalLight(0xffffff, Math.PI * 0.85);
+const key = new THREE.DirectionalLight(0xfff1e2, Math.PI * 0.8);
 key.position.set(1.2, 2, 1.5);
 scene.add(key);
-const fill = new THREE.DirectionalLight(0xb8c8ff, Math.PI * 0.35);
+const fill = new THREE.DirectionalLight(0x9db8ff, Math.PI * 0.28);
 fill.position.set(-2, 0.5, -1);
 scene.add(fill);
+const backLight = new THREE.DirectionalLight(0xffd2b0, Math.PI * 0.6);
+backLight.position.set(-0.8, 1.7, -2.4);
+backLight.visible = false;
+scene.add(backLight);
+
+let composer = null;
+let bloom = null;
+let msaaSamples = 4;
+
+function buildComposer(samples = msaaSamples) {
+  msaaSamples = samples;
+  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+  const target = new THREE.WebGLRenderTarget(Math.max(1, size.x), Math.max(1, size.y), {
+    type: THREE.HalfFloatType,
+    samples,
+  });
+  composer = new EffectComposer(renderer, target);
+  composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.35, 1.15);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+}
+
+buildComposer();
 
 const grid = new THREE.GridHelper(4, 16, 0x333540, 0x25262c);
 scene.add(grid);
@@ -142,6 +193,51 @@ showGridEl.addEventListener("change", () => {
   grid.visible = showGridEl.checked;
 });
 
+secondLightEl.addEventListener("change", () => {
+  fill.visible = secondLightEl.checked;
+});
+
+backLightEl.addEventListener("change", () => {
+  backLight.visible = backLightEl.checked;
+});
+
+syltoonEl?.addEventListener("change", () => {
+  applyShader();
+  shaderPanelEl?.classList.toggle("disabled", syltoonEl.checked === false);
+  if (syltoonEl.checked) mountSylToonPanel(studio.vrm.scene);
+});
+
+glitterEl?.addEventListener("change", () => {
+  applyShader();
+  mountSylToonPanel(studio.vrm.scene);
+});
+
+aaEl?.addEventListener("change", () => {
+  buildComposer(Number(aaEl.value));
+  composer.setSize(canvas.clientWidth, canvas.clientHeight);
+});
+
+bloomEl?.addEventListener("input", () => {
+  const value = Number(bloomEl.value);
+  if (bloomValueEl) bloomValueEl.textContent = value.toFixed(2);
+  if (bloom) bloom.strength = value;
+});
+
+exposureEl?.addEventListener("input", () => {
+  const value = Number(exposureEl.value);
+  if (exposureValueEl) exposureValueEl.textContent = value.toFixed(2);
+  renderer.toneMappingExposure = value;
+});
+
+outlineEl?.addEventListener("change", () => {
+  if (!studio) return;
+  outlineHull?.dispose?.();
+  outlineHull = setOutlineHull(studio.vrm.scene, {
+    ...(studio.syltoonConfig?.outline ?? {}),
+    enabled: outlineEl.checked,
+  });
+});
+
 skinGlossEl.addEventListener("change", () => {
   if (studio) setSkinGloss(studio.vrm.scene, skinGlossEl.checked, textureBaseUrl);
 });
@@ -158,6 +254,7 @@ function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
+  composer.setSize(w, h);
   frameUvCamera();
 }
 window.addEventListener("resize", resize);
@@ -194,6 +291,104 @@ async function setupAnimationUI(animationFiles) {
   }
 }
 
+function shaderOptions() {
+  const specular = studio?.syltoonConfig?.specular;
+  return {
+    config: studio?.syltoonConfig,
+    preset: shaderPresetEl?.value || "default",
+    glitter: glitterEl?.checked === true,
+    specMap: specular?.fromAlbedo ? "albedo" : undefined,
+    specMapStrength: specular?.strength,
+    specMapChannel: specular?.channel,
+    specMapInvert: specular?.invert,
+  };
+}
+
+function applyShader() {
+  if (!studio) return;
+  removeSylToon(studio.vrm.scene);
+  if (syltoonEl && !syltoonEl.checked) return;
+  applySylToon(studio.vrm.scene, shaderOptions());
+}
+
+function mountSylToonPanel(root) {
+  if (!shaderPanelEl || !shaderControlsEl) return;
+  shaderPanelEl.hidden = false;
+  const controls = listSylToonControls(root);
+  const keys = controls.map((control) => control.key);
+  let target = null;
+  const initial = readSylToonValues(root, keys);
+  for (const control of controls) control.value = initial[control.key] ?? control.value;
+  const panel = mountShaderPanel({
+    container: shaderControlsEl,
+    resetButton: shaderResetEl,
+    controls,
+    onChange: (key, value) => setSylToonValues(root, { [key]: value }, { target }),
+    onReset: () => {
+      setSylToonValues(root, initial, { target });
+      panel?.syncAll(readSylToonValues(root, keys, { target }));
+      if (shaderPresetEl) shaderPresetEl.value = "default";
+    },
+  });
+
+  if (shaderTargetEl) {
+    shaderTargetEl.textContent = "";
+    const all = document.createElement("option");
+    all.value = "";
+    all.textContent = "All";
+    shaderTargetEl.appendChild(all);
+    for (const name of listSylToonMaterials(root)) {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name.replace(/\s*\(Instance\)\s*/i, "");
+      shaderTargetEl.appendChild(option);
+    }
+    shaderTargetEl.addEventListener("change", () => {
+      target = shaderTargetEl.value || null;
+      panel?.syncAll(readSylToonValues(root, keys, { target }));
+    });
+  }
+
+  const config = studio?.syltoonConfig;
+  if (!shaderPresetEl || !config) return;
+  const presets = listSylToonPresets(config);
+  shaderPresetEl.textContent = "";
+  for (const name of presets) {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    shaderPresetEl.appendChild(option);
+  }
+  shaderPresetEl.value = "default";
+  shaderPresetEl.addEventListener("change", () => {
+    applySylToonPreset(root, config, shaderPresetEl.value);
+    panel?.syncAll(readSylToonValues(root, keys));
+  });
+
+  if (shaderExportEl) {
+    shaderExportEl.addEventListener("click", async () => {
+      const data = exportSylToonValues(root);
+      if (!data) return;
+      const text = JSON.stringify(data, null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        shaderExportEl.textContent = "Copied";
+      } catch {
+        const blob = new Blob([text], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "syltoon.json";
+        link.click();
+        URL.revokeObjectURL(link.href);
+        shaderExportEl.textContent = "Saved";
+      }
+      setTimeout(() => {
+        shaderExportEl.textContent = "Copy JSON";
+      }, 1200);
+    });
+  }
+}
+
 async function loadVrm() {
   const host = await loadHostConfig();
   textureBaseUrl = host.textureBaseUrl;
@@ -212,9 +407,23 @@ async function loadVrm() {
     console.warn("Wardrobe materials not found on model:", audit.missing);
   }
 
-  if (new URLSearchParams(location.search).get("shader") === "syltoon") {
-    applySylToon(studio.vrm.scene);
-  }
+  applyShader();
+  mountSylToonPanel(studio.vrm.scene);
+
+  const outlineConfig = studio.syltoonConfig?.outline ?? {};
+  outlineEl.checked = outlineConfig.enabled !== false;
+  outlineHull = setOutlineHull(studio.vrm.scene, { ...outlineConfig, enabled: outlineEl.checked });
+
+  const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+  studio.vrm.scene.traverse((obj) => {
+    for (const mat of [].concat(obj.material ?? [])) {
+      for (const value of Object.values(mat)) {
+        if (!value?.isTexture) continue;
+        value.anisotropy = maxAnisotropy;
+        value.needsUpdate = true;
+      }
+    }
+  });
 
   await setSkinGloss(studio.vrm.scene, skinGlossEl.checked, textureBaseUrl);
 
@@ -276,7 +485,8 @@ function animate() {
   controls.update();
   uvControls.update();
   studio?.update(delta);
-  renderer.render(scene, camera);
+  outlineHull?.sync(renderer);
+  composer.render();
   uvRenderer.render(uvScene, uvCamera);
 }
 animate();

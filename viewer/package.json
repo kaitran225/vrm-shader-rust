@@ -15,7 +15,8 @@
     "animations:index": "node scripts/list-animations.mjs",
     "textures": "node scripts/build-textures.mjs",
     "textures:all": "node scripts/build-textures.mjs",
-    "wardrobe:sync-tops": "node scripts/sync-wardrobe-tops.mjs"
+    "wardrobe:sync-tops": "node scripts/sync-wardrobe-tops.mjs",
+    "shader:shots": "node scripts/syltoon-shots.mjs"
   },
   "dependencies": {
     "@pixiv/three-vrm": "^3.4.2",
@@ -24,6 +25,7 @@
     "three": "^0.180.0"
   },
   "devDependencies": {
+    "puppeteer-core": "^26.0.0",
     "sharp": "^0.35.6",
     "vite": "^6.0.0"
   }

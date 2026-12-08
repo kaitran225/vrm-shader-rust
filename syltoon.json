@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "defaults": {
+    "sylBorderStrength": 0,
+    "sylRimStrength": 0,
+    "sylSpecStrength": 0,
+    "sylMatcapStrength": 1,
+    "sylEmissionStrength": 1
+  },
+  "materials": [
+    {
+      "match": "hair",
+      "values": {
+        "sylShadeNormalStrength": 0.6
+      }
+    },
+    {
+      "match": "face|skin",
+      "values": {
+        "sylShadeNormalStrength": 0.35
+      }
+    }
+  ],
+  "presets": {
+    "default": {
+      "sylShadeMode": 0,
+      "sylShadeBorder": 0.5,
+      "sylShadeBlur": 0.05,
+      "sylShadeBrightness": 0.6,
+      "sylBorderStrength": 0.15,
+      "sylBorderWidth": 0.15,
+      "sylBorderBlur": 0.2,
+      "sylBorderColor": [
+        1,
+        0.53,
+        0.31
+      ],
+      "sylBorderBaseMix": 0.5,
+      "sylBorderBlend": 1,
+      "sylRimMode": 1,
+      "sylRimStrength": 1,
+      "sylRimColor": [
+        1.2,
+        1.2,
+        1.2
+      ],
+      "sylRimBorder": 0.5,
+      "sylRimBlur": 0.25,
+      "sylRimShadowVisibility": 0.5,
+      "sylRimBaseColorInfluence": 0.5,
+      "sylRimSceneLightInfluence": 1,
+      "sylRim2Enabled": 0,
+      "sylSpecStrength": 0.35,
+      "sylSpecThreshold": 0.65,
+      "sylSpecSoftness": 0.1
+    },
+    "parity": {
+      "sylShadeMode": 0,
+      "sylShadeBorder": 0.55,
+      "sylShadeBlur": 0.1,
+      "sylShadeBrightness": 1,
+      "sylShadowTintAmount": 0,
+      "sylBorderStrength": 0,
+      "sylRimStrength": 0,
+      "sylRim2Enabled": 0,
+      "sylSpecStrength": 0,
+      "sylPatternStrength": 0,
+      "sylBacklightStrength": 0,
+      "sylShade2ndOpacity": 0
+    },
+    "liltoon": {
+      "sylShadeMode": 0,
+      "sylShadeFromMaterial": 0,
+      "sylShadeColor": [
+        0.7,
+        0.72,
+        0.77
+      ],
+      "sylShadeBaseMix": 1,
+      "sylShadeBorder": 0.5,
+      "sylShadeBlur": 0.05,
+      "sylShadeBrightness": 1,
+      "sylBorderStrength": 0,
+      "sylRim2Enabled": 0,
+      "sylRimMode": 0,
+      "sylRimBand": 1,
+      "sylRimStrength": 1.2,
+      "sylRimColor": [
+        0.66,
+        0.5,
+        0.48
+      ],
+      "sylRimBorder": 0.5,
+      "sylRimBlur": 0.65,
+      "sylRimShadowVisibility": 0.5,
+      "sylBacklightStrength": 0.4,
+      "sylSpecStrength": 0.25,
+      "sylSpecThreshold": 0.7,
+      "sylSpecSoftness": 0.1,
+      "sylShade2ndOpacity": 0
+    },
+    "mingtoon": {
+      "sylShadeMode": 0,
+      "sylShadeBorder": 0.5,
+      "sylShadeBlur": 0.3,
+      "sylShadeBrightness": 0.85,
+      "sylBorderStrength": 0,
+      "sylRimStrength": 0,
+      "sylRim2Enabled": 1,
+      "sylRim2Color": [
+        2.67,
+        2.67,
+        2.67
+      ],
+      "sylRim2Strength": 0.3,
+      "sylRim2Width": 0.5,
+      "sylRim2Softness": 0,
+      "sylRim2ViewStrength": 0.8,
+      "sylRim2ShadowVisibility": 0,
+      "sylRim2BaseColorInfluence": 0.5,
+      "sylRim2Blend": 6,
+      "sylSpecStrength": 0
+    },
+    "halftone": {
+      "sylShadeMode": 1,
+      "sylShadeBorder": 0.5,
+      "sylShadeBlur": 0.15,
+      "sylPatternStrength": 0.85,
+      "sylPatternScale": 110,
+      "sylPatternRotation": 78,
+      "sylPatternSoftness": 0.14,
+      "sylPatternSpace": 0,
+      "sylBorderStrength": 0.2,
+      "sylRimStrength": 1.2,
+      "sylRimMode": 1,
+      "sylRimColor": [
+        1.4,
+        1.4,
+        1.4
+      ]
+    },
+    "glitter": {
+      "sylShadeMode": 1,
+      "sylPatternStrength": 0,
+      "sylShadeBorder": 0.5,
+      "sylShadeBlur": 0.2,
+      "sylRimStrength": 0.6,
+      "sylRimMode": 0,
+      "sylRimColor": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    },
+    "flat": {
+      "sylShadeStrength": 0,
+      "sylBorderStrength": 0,
+      "sylPatternStrength": 0,
+      "sylRimStrength": 0,
+      "sylRim2Enabled": 0,
+      "sylSpecStrength": 0
+    },
+    "warm": {
+      "sylShadeMode": 0,
+      "sylShadeBorder": 0.5,
+      "sylShadeBlur": 0.12,
+      "sylShadeBrightness": 0.8,
+      "sylBorderStrength": 0,
+      "sylRimMode": 1,
+      "sylRimStrength": 0,
+      "sylRim2Enabled": 1,
+      "sylRim2Color": [
+        2.2,
+        1.5,
+        0.8
+      ],
+      "sylRim2Strength": 0.7,
+      "sylRim2Width": 0.5,
+      "sylRim2Softness": 0.45,
+      "sylRim2ViewStrength": 0.8,
+      "sylRim2ShadowVisibility": 0,
+      "sylRim2BaseColorInfluence": 0.4,
+      "sylRim2Blend": 2,
+      "sylSpecStrength": 0.25,
+      "sylSpecThreshold": 0.7,
+      "sylSpecSoftness": 0.1
+    }
+  },
+  "outline": {
+    "enabled": true,
+    "widthPx": 1.4,
+    "color": [
+      0.05,
+      0.04,
+      0.06
+    ]
+  },
+  "specular": {
+    "fromAlbedo": true,
+    "strength": 0.7,
+    "channel": 0,
+    "invert": 0
+  }
+}
