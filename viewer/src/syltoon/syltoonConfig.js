@@ -19,7 +19,14 @@ export function resolveSylToonValues(config, selection = {}) {
   const values = { ...(config?.defaults ?? {}) };
 
   const presetValues = preset ? config?.presets?.[preset] : null;
-  if (presetValues) Object.assign(values, presetValues);
+  if (presetValues) {
+    const { materials: presetRules, ...presetUniforms } = presetValues;
+    Object.assign(values, presetUniforms);
+    for (const rule of presetRules ?? []) {
+      if (!matches(rule?.match, materialName)) continue;
+      Object.assign(values, rule.values ?? {});
+    }
+  }
 
   for (const rule of config?.materials ?? []) {
     if (!matches(rule?.match, materialName)) continue;

@@ -14,6 +14,7 @@
       import * as THREE from "three";
       import { createStudio } from "/src/studio.js";
       import { applySylToon } from "/src/syltoon/SylToonMaterial.js";
+      import { setOutlineHull } from "/src/syltoon/outlineHull.js";
 
       const params = new URLSearchParams(location.search);
       const mode = params.get("mode") ?? "syl";
@@ -205,6 +206,8 @@
             preset: params.get("preset") ?? "default",
             matcap2Map: params.get("matcap2") === "1" ? makeMatcap() : undefined,
             matcap3Map: params.get("matcap3") === "1" ? makeMatcap() : undefined,
+            matcap4Map: params.get("matcap4") === "1" ? makeMatcap() : undefined,
+            matcap5Map: params.get("matcap5") === "1" ? makeMatcap() : undefined,
             specMap: params.get("specmap") === "1" ? makeSpecMask() : undefined,
             outline: params.get("outline") === "1" ? { color: [0.2, 0.06, 0.5], lightingMix: 1, widthPx: 3 } : undefined,
           });
@@ -233,6 +236,14 @@
         }
         renderer.render(scene, camera);
 
+        if (params.get("smoke") === "1") {
+          const hull = setOutlineHull(studio.vrm.scene, { enabled: true, widthPx: 1.2, color: [0.05, 0.04, 0.06] });
+          hull.sync(renderer);
+          renderer.render(scene, camera);
+          log.push("HULLS " + hull.count);
+          log.push("SAMPLES " + renderer.getContext().getParameter(renderer.getContext().SAMPLES));
+          log.push("ANISO " + renderer.capabilities.getMaxAnisotropy());
+        }
         log.push("GL " + renderer.getContext().getParameter(renderer.getContext().VERSION));
         log.push("PROGRAMS " + renderer.info.programs.length);
         log.push("DONE");

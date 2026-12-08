@@ -42,6 +42,24 @@ uniform float sylRimShadeEnabled;
 uniform float sylRimShadeIntensity;
 uniform float sylRimShadeWidth;
 uniform float sylRimShadeSoftness;
+uniform float sylFrontLightEnabled;
+uniform vec3 sylFrontLightColor;
+uniform float sylFrontLightStrength;
+uniform float sylFrontLightSize;
+uniform float sylFrontLightSoftness;
+uniform float sylFrontLightBlend;
+uniform float sylFrontLightOpacity;
+uniform float sylFrontLightBaseColorInfluence;
+uniform float sylShadowReflEnabled;
+uniform vec3 sylShadowReflColor;
+uniform float sylShadowReflIntensity;
+uniform float sylShadowReflWidth;
+uniform float sylShadowReflSoftness;
+uniform float sylShadowReflShadowThreshold;
+uniform float sylShadowReflShadowSoftness;
+uniform float sylShadowReflBlend;
+uniform float sylShadowReflOpacity;
+uniform float sylShadowReflBaseColorInfluence;
 uniform float sylV0Compat;
 uniform vec3 sylShadeColor;
 uniform float sylShade2ndBorder;
@@ -114,10 +132,11 @@ uniform float sylSpecAnisoShift;
 uniform vec3 sylSpecColor;
 #ifdef SYL_SPECMAP
 uniform sampler2D sylSpecMap;
+#endif
 uniform float sylSpecMapStrength;
 uniform float sylSpecMapChannel;
 uniform float sylSpecMapInvert;
-#endif
+uniform float sylSpecFromAlbedo;
 uniform float sylMatcapStrength;
 uniform float sylMatcapRotation;
 uniform float sylMatcapBlend;
@@ -163,6 +182,28 @@ uniform float sylMatcap3ShadowVisibility;
 uniform float sylMatcap3BaseColorInfluence;
 uniform float sylMatcap3Contrast;
 uniform float sylMatcap3Desaturate;
+#endif
+#ifdef SYL_MATCAP4
+uniform sampler2D sylMatcap4Map;
+uniform vec3 sylMatcap4Color;
+uniform float sylMatcap4Strength;
+uniform float sylMatcap4Rotation;
+uniform float sylMatcap4Blend;
+uniform float sylMatcap4ShadowVisibility;
+uniform float sylMatcap4BaseColorInfluence;
+uniform float sylMatcap4Contrast;
+uniform float sylMatcap4Desaturate;
+#endif
+#ifdef SYL_MATCAP5
+uniform sampler2D sylMatcap5Map;
+uniform vec3 sylMatcap5Color;
+uniform float sylMatcap5Strength;
+uniform float sylMatcap5Rotation;
+uniform float sylMatcap5Blend;
+uniform float sylMatcap5ShadowVisibility;
+uniform float sylMatcap5BaseColorInfluence;
+uniform float sylMatcap5Contrast;
+uniform float sylMatcap5Desaturate;
 #endif
 #ifdef SYL_EMISSION2
 uniform sampler2D sylEmission2Map;
@@ -546,6 +587,14 @@ export const SYL_COL = `vec3 sylN = normalize(normal);
     sylFormMask * clamp(sylBorderStrength, 0.0, 1.0),
     sylCastMask * clamp(sylCastBorderStrength, 0.0, 1.0)
   );
+  if (sylShadowReflEnabled > 0.5) {
+    float sylReflShape = sylAreaShape(1.0 - abs(dot(sylN, sylV)), 1.0 - clamp(sylShadowReflWidth, 0.0, 1.0), sylShadowReflSoftness, 0.0);
+    float sylReflCoverage = clamp(1.0 - sylLitMask, 0.0, 1.0);
+    float sylReflHalf = max(sylShadowReflShadowSoftness, 0.001) * 0.5;
+    float sylReflInterior = smoothstep(sylShadowReflShadowThreshold - sylReflHalf, sylShadowReflShadowThreshold + sylReflHalf, sylReflCoverage);
+    vec3 sylReflLayer = sylShadowReflColor * mix(vec3(1.0), sylBase, clamp(sylShadowReflBaseColorInfluence, 0.0, 1.0));
+    col = sylBlendColor(col, sylReflLayer * max(sylShadowReflIntensity, 0.0), sylShadowReflBlend, sylReflShape * sylReflInterior * clamp(sylShadowReflOpacity, 0.0, 1.0));
+  }
   float sylBorderAmount = clamp(sylBorderMask * sylBorderOpacity, 0.0, 1.0);
   vec3 sylShadowUnlitCol = col / max(sylResponse, vec3(1.0e-4));
   vec3 sylBorderTint = mix(sylBorderColor, sylBorderColor * sylBase, clamp(sylBorderBaseMix, 0.0, 1.0));
@@ -603,6 +652,12 @@ export const SYL_COL = `vec3 sylN = normalize(normal);
   sylRim2Layer *= mix(vec3(1.0), max(sylResponse, vec3(0.0)), clamp(sylRim2SceneLightInfluence, 0.0, 1.0));
   float sylRim2Opacity = sylRim2Shape * sylRim2Strength * sylRim2Vis * step(0.5, sylRim2Enabled);
   col = sylBlendColor(col, sylRim2Layer, sylRim2Blend, sylRim2Opacity);
+  if (sylFrontLightEnabled > 0.5) {
+    float sylFrontSignal = clamp(dot(sylN, sylL) * 0.5 + 0.5, 0.0, 1.0);
+    float sylFrontShape = sylToon(sylFrontSignal, 1.0 - clamp(sylFrontLightSize, 0.0, 1.0), sylFrontLightSoftness);
+    vec3 sylFrontLayer = sylFrontLightColor * mix(vec3(1.0), sylBase, clamp(sylFrontLightBaseColorInfluence, 0.0, 1.0));
+    col = sylBlendColor(col, sylFrontLayer, sylFrontLightBlend, sylFrontShape * sylFrontLightStrength * clamp(sylFrontLightOpacity, 0.0, 1.0));
+  }
   vec3 sylH = normalize(sylL + sylV);
   float sylSpecExp = exp2(mix(1.0, 11.0, clamp(sylSpecSmoothness, 0.0, 1.0)));
   float sylLobe = pow(clamp(dot(sylN, sylH), 0.0, 1.0), sylSpecExp);
@@ -615,6 +670,11 @@ export const SYL_COL = `vec3 sylN = normalize(normal);
   float sylSpecBand = smoothstep(sylSpecThreshold - sylSpecSoftness, sylSpecThreshold + sylSpecSoftness, sylLobe);
   float sylSpecVis = mix(1.0, clamp(sylSpecShadowVisibility, 0.0, 1.0), 1.0 - sylVisLit);
   float sylSpecWeight = 1.0;
+  if (sylSpecFromAlbedo > 0.5) {
+    float sylAlbedoMask = clamp(sylLuma(sylBase), 0.0, 1.0);
+    sylAlbedoMask = mix(sylAlbedoMask, 1.0 - sylAlbedoMask, clamp(sylSpecMapInvert, 0.0, 1.0));
+    sylSpecWeight = mix(1.0, sylAlbedoMask, clamp(sylSpecMapStrength, 0.0, 1.0));
+  }
   #ifdef SYL_SPECMAP
     vec4 sylSpecSample = texture2D(sylSpecMap, uv);
     float sylSpecValue = sylSpecMapChannel < 0.5
@@ -654,6 +714,24 @@ export const SYL_COL = `vec3 sylN = normalize(normal);
     sylMatcap3Col *= mix(vec3(1.0), sylBase, clamp(sylMatcap3BaseColorInfluence, 0.0, 1.0));
     float sylMatcap3Vis = mix(1.0, sylMatcap3ShadowVisibility, 1.0 - sylVisLit);
     col = sylBlendColor(col, sylMatcap3Col, sylMatcap3Blend, sylMatcap3Strength * sylMatcap3Vis);
+  #endif
+  #ifdef SYL_MATCAP4
+    vec2 sylMatcap4Coord = sylMatcapProject(normal, sylV, sylMatcap4Rotation);
+    vec3 sylMatcap4Col = texture2D(sylMatcap4Map, sylMatcap4Coord).rgb * sylMatcap4Color;
+    sylMatcap4Col = mix(sylMatcap4Col, vec3(sylLuma(sylMatcap4Col)), clamp(sylMatcap4Desaturate, 0.0, 1.0));
+    sylMatcap4Col = max((sylMatcap4Col - 0.5) * sylMatcap4Contrast + 0.5, 0.0);
+    sylMatcap4Col *= mix(vec3(1.0), sylBase, clamp(sylMatcap4BaseColorInfluence, 0.0, 1.0));
+    float sylMatcap4Vis = mix(1.0, sylMatcap4ShadowVisibility, 1.0 - sylVisLit);
+    col = sylBlendColor(col, sylMatcap4Col, sylMatcap4Blend, sylMatcap4Strength * sylMatcap4Vis);
+  #endif
+  #ifdef SYL_MATCAP5
+    vec2 sylMatcap5Coord = sylMatcapProject(normal, sylV, sylMatcap5Rotation);
+    vec3 sylMatcap5Col = texture2D(sylMatcap5Map, sylMatcap5Coord).rgb * sylMatcap5Color;
+    sylMatcap5Col = mix(sylMatcap5Col, vec3(sylLuma(sylMatcap5Col)), clamp(sylMatcap5Desaturate, 0.0, 1.0));
+    sylMatcap5Col = max((sylMatcap5Col - 0.5) * sylMatcap5Contrast + 0.5, 0.0);
+    sylMatcap5Col *= mix(vec3(1.0), sylBase, clamp(sylMatcap5BaseColorInfluence, 0.0, 1.0));
+    float sylMatcap5Vis = mix(1.0, sylMatcap5ShadowVisibility, 1.0 - sylVisLit);
+    col = sylBlendColor(col, sylMatcap5Col, sylMatcap5Blend, sylMatcap5Strength * sylMatcap5Vis);
   #endif
   #ifdef SYL_GLITTER
     float sylGlitterVis = mix(1.0, sylGlitterShadowVisibility, 1.0 - sylVisLit);

@@ -33,8 +33,11 @@ const SHOTS = [
   { name: "spec-map", query: "mode=syl&specmap=1&set=sylSpecStrength:1,sylSpecThreshold:0.3,sylSpecSoftness:0.1" },
   { name: "spec-aniso", query: "mode=syl&set=sylSpecStrength:0.5,sylSpecThreshold:0.6,sylSpecSoftness:0.15,sylSpecMode:1,sylSpecAnisoShift:0.35" },
   { name: "matcap3", query: "mode=syl&matcap3=1" },
+  { name: "matcap4", query: "mode=syl&matcap4=1" },
+  { name: "matcap5", query: "mode=syl&matcap5=1" },
   { name: "outline-lit", query: "mode=syl&outline=1" },
   { name: "config-default", query: "mode=syl&config=1" },
+  { name: "preset-hard-toon", query: "mode=syl&config=1&preset=hard-toon" },
   { name: "preset-mingtoon", query: "mode=syl&config=1&preset=mingtoon" },
   { name: "preset-flat", query: "mode=syl&config=1&preset=flat" },
   { name: "emission", query: "mode=syl&emissive=1" },
@@ -43,6 +46,7 @@ const SHOTS = [
   { name: "cast-shadow", query: "mode=syl&shadows=1" },
   { name: "cast-blocker", query: "mode=syl&shadows=1&blocker=1&set=sylCastShadow:1" },
   { name: "cast-border", query: "mode=syl&shadows=1&blocker=1&set=sylCastShadow:1,sylCastBorderStrength:1,sylBorderStrength:0" },
+  { name: "smoke", query: "mode=syl&smoke=1" },
   { name: "glitter", query: "mode=syl&glitter=1" },
 ];
 
@@ -91,6 +95,10 @@ async function capture(puppeteer, browser, shot) {
   await page.close();
 
   const thrown = state.split("\n").filter((line) => /^(THROWN|WINDOW\.ERROR|REJECTION|CONSOLE\.ERROR)/.test(line));
+  if (shot.name === "smoke") {
+    const hulls = Number((state.match(/HULLS (\d+)/) ?? [])[1] ?? 0);
+    if (!(hulls > 0)) thrown.push(`smoke: outline hull count ${hulls}`);
+  }
   return { file, state, errors: [...errors, ...thrown] };
 }
 

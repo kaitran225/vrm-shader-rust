@@ -47,6 +47,24 @@ export const sylToonDefaults = {
   sylRimShadeIntensity: 0,
   sylRimShadeWidth: 0.5,
   sylRimShadeSoftness: 0.2,
+  sylFrontLightEnabled: 0,
+  sylFrontLightColor: [1, 1, 1],
+  sylFrontLightStrength: 0.3,
+  sylFrontLightSize: 0.5,
+  sylFrontLightSoftness: 0.2,
+  sylFrontLightBlend: 6,
+  sylFrontLightOpacity: 0.2,
+  sylFrontLightBaseColorInfluence: 0,
+  sylShadowReflEnabled: 0,
+  sylShadowReflColor: [1.5, 1.5, 1.5],
+  sylShadowReflIntensity: 0.5,
+  sylShadowReflWidth: 0.8,
+  sylShadowReflSoftness: 0.8,
+  sylShadowReflShadowThreshold: 0.8,
+  sylShadowReflShadowSoftness: 1,
+  sylShadowReflBlend: 2,
+  sylShadowReflOpacity: 1,
+  sylShadowReflBaseColorInfluence: 0.7,
   sylV0Compat: 0,
   sylShade2ndBorder: 0.15,
   sylShade2ndBlur: 0.1,
@@ -111,6 +129,7 @@ export const sylToonDefaults = {
   sylSpecShadowVisibility: 0,
   sylSpecBlend: 2,
   sylSpecBaseColorInfluence: 0,
+  sylSpecFromAlbedo: 0,
   sylSpecMode: 0,
   sylSpecAnisoShift: 0,
   sylSpecColor: [1, 1, 1],
@@ -147,7 +166,7 @@ export const sylToonDefaults = {
 
 const VECTOR4_KEYS = new Set(["sylBaseHsvg"]);
 const VECTOR2_KEYS = new Set(["sylResolution", "sylEmissionScroll"]);
-const VECTOR3_KEYS = new Set(["sylShadeColor", "sylShade2ndColor", "sylShade3rdColor", "sylBorderColor", "sylPatternColor", "sylBacklightColor", "sylRimColor", "sylShadowTint", "sylShadowMasterTint", "sylRim2Color", "sylSpecColor", "sylMatcap2Color", "sylMatcap3Color", "sylEmission2Color", "sylGlitterColor"]);
+const VECTOR3_KEYS = new Set(["sylShadeColor", "sylShade2ndColor", "sylShade3rdColor", "sylBorderColor", "sylPatternColor", "sylBacklightColor", "sylRimColor", "sylShadowTint", "sylShadowMasterTint", "sylRim2Color", "sylFrontLightColor", "sylShadowReflColor", "sylSpecColor", "sylMatcap2Color", "sylMatcap3Color", "sylMatcap4Color", "sylMatcap5Color", "sylEmission2Color", "sylGlitterColor"]);
 
 function toUniformValue(key, value) {
   if (VECTOR4_KEYS.has(key)) return new Vector4(value[0], value[1], value[2], value[3]);
@@ -271,7 +290,8 @@ function seedFromMToon(mat) {
 
 function buildUniforms(mat, options) {
   const face = options.faceSdfMap ?? mat.userData?.sylFaceSdfMap ?? null;
-  const specMap = options.specMap === "albedo" ? (mat.map ?? null) : (options.specMap ?? null);
+  const specFromAlbedo = options.specMap === "albedo";
+  const specMap = specFromAlbedo ? null : (options.specMap ?? null);
   const glitter = options.glitter === true || mat.userData?.sylGlitter === true;
   const uniforms = {};
 
@@ -334,6 +354,7 @@ function buildUniforms(mat, options) {
   }
   if (specMap) {
     Object.assign(uniforms, {
+      sylSpecFromAlbedo: { value: specFromAlbedo ? 1 : 0 },
       sylSpecMap: { value: specMap },
       sylSpecMapStrength: { value: options.specMapStrength ?? 1 },
       sylSpecMapChannel: { value: options.specMapChannel ?? 0 },
@@ -371,6 +392,10 @@ export function createSylToonMaterial(mtoonMaterial, options = {}) {
     glitter ? "#define SYL_GLITTER 1" : "",
     options.matcap2Map ? "#define SYL_MATCAP2 1" : "",
     options.matcap3Map ? "#define SYL_MATCAP3 1" : "",
+    options.matcap4Map ? "#define SYL_MATCAP4 1" : "",
+    options.matcap5Map ? "#define SYL_MATCAP5 1" : "",
+    options.matcap4Map ? "#define SYL_MATCAP4 1" : "",
+    options.matcap5Map ? "#define SYL_MATCAP5 1" : "",
     specMap ? "#define SYL_SPECMAP 1" : "",
     options.emission2Map ? "#define SYL_EMISSION2 1" : "",
   ].filter(Boolean).join("\n");

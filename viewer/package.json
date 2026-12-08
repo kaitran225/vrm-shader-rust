@@ -16,7 +16,8 @@
     "textures": "node scripts/build-textures.mjs",
     "textures:all": "node scripts/build-textures.mjs",
     "wardrobe:sync-tops": "node scripts/sync-wardrobe-tops.mjs",
-    "shader:shots": "node scripts/syltoon-shots.mjs"
+    "shader:shots": "node scripts/syltoon-shots.mjs",
+    "presets:import": "node scripts/import-mingtoon-presets.mjs --write"
   },
   "dependencies": {
     "@pixiv/three-vrm": "^3.4.2",

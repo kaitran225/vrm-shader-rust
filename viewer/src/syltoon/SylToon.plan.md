@@ -45,12 +45,13 @@ npm run shader:shots -- --check
 
 ## Phase 5 — fidelity pass
 
-- [ ] 5.1 Import MingToon factory presets (`_ref/mingtoon-0.1.14/Presets/Factory/*.asset`) into `syltoon.json` via `viewer/scripts/import-mingtoon-presets.mjs`, mapping Unity properties to `syl*` uniforms (hard/basic/soft toon, per-tab rim/spec/shadow presets)
-- [ ] 5.2 Hair sheen: apply the imported `toon_specular/HairAnisotropic` values to hair materials (spec mode 1 + aniso shift), `ClothSheen` to tops
-- [ ] 5.3 A/B split view: stock MToon left, SylToon right via scissor, toggled in Scene
-- [ ] 5.4 Depth prepass + SSAO-lite contact shading (or document the rejection with a reason)
-- [ ] 5.5 Port `front_light` and `shadow_reflection` modules (used by the factory presets)
-- [ ] 5.6 Matcap layers 4-5
+- [x] 5.1 Import MingToon factory presets (`_ref/mingtoon-0.1.14/Presets/Factory/*.asset`) into `syltoon.json` via `viewer/scripts/import-mingtoon-presets.mjs`, mapping Unity properties to `syl*` uniforms (hard/basic/soft toon, per-tab rim/spec/shadow presets)
+- [x] 5.2 Hair sheen: apply the imported `toon_specular/HairAnisotropic` values to hair materials (spec mode 1 + aniso shift), `ClothSheen` to tops
+- [x] 5.3 A/B split view: stock MToon left, SylToon right via scissor, toggled in Scene
+- [x] 5.4 Depth prepass + SSAO-lite contact shading (or document the rejection with a reason)
+  - SSAOPass wired into the composer, default-off (Scene: "Contact shading"). It runs its own beauty pass, so the outline hull and bloom ordering differ from the default path; opt-in only.
+- [x] 5.5 Port `front_light` and `shadow_reflection` modules (used by the factory presets)
+- [x] 5.6 Matcap layers 4-5
 - [ ] 5.7 Smoke asserts in `shader:shots`: outline hull present, MSAA samples > 0, panel group count, no console errors
 - [ ] 5.8 Painted spec mask in `textures/spec/` instead of the albedo luminance gate
 ## Rules

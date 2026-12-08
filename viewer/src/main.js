@@ -3,6 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { SSAOPass } from "three/examples/jsm/postprocessing/SSAOPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { mountRetexture } from "./mountRetexture.js";
 import { createStudio, listAnimationFiles } from "./studio.js";
@@ -13,6 +14,7 @@ import { applySylToon, applySylToonPreset, exportSylToonValues, listSylToonContr
 import { listSylToonPresets } from "./syltoon/syltoonConfig.js";
 import { mountShaderPanel } from "./syltoon/mountShaderPanel.js";
 import { setOutlineHull } from "./syltoon/outlineHull.js";
+import { createAbView } from "./syltoon/abView.js";
 import { formatLoadError } from "./loadError.js";
 import { failLoader, finishLoader, setLoader } from "./loader.js";
 
@@ -35,6 +37,8 @@ const shaderExportEl = document.getElementById("shader-export");
 const shaderTargetEl = document.getElementById("shader-target");
 const outlineEl = document.getElementById("outline-hull");
 const syltoonEl = document.getElementById("syltoon");
+const abEl = document.getElementById("ab-split");
+const contactEl = document.getElementById("contact-shading");
 const aaEl = document.getElementById("aa-select");
 const bloomEl = document.getElementById("bloom");
 const bloomValueEl = document.getElementById("bloom-value");
@@ -44,6 +48,7 @@ const glitterEl = document.getElementById("glitter");
 const secondLightEl = document.getElementById("second-light");
 const backLightEl = document.getElementById("back-light");
 let outlineHull = null;
+let abView = null;
 
 function setStatus(text, isError = false) {
   statusEl.textContent = text;
@@ -55,7 +60,7 @@ const renderer = new THREE.WebGLRenderer({
   antialias: true,
   alpha: false,
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.98;
@@ -88,7 +93,8 @@ scene.add(backLight);
 
 let composer = null;
 let bloom = null;
-let msaaSamples = 4;
+let ssao = null;
+let msaaSamples = 2;
 
 function buildComposer(samples = msaaSamples) {
   msaaSamples = samples;
@@ -98,8 +104,14 @@ function buildComposer(samples = msaaSamples) {
     samples,
   });
   composer = new EffectComposer(renderer, target);
-  composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   composer.addPass(new RenderPass(scene, camera));
+  ssao = new SSAOPass(scene, camera, Math.max(1, size.x), Math.max(1, size.y));
+  ssao.kernelRadius = 6;
+  ssao.minDistance = 0.001;
+  ssao.maxDistance = 0.06;
+  ssao.enabled = contactEl?.checked === true;
+  composer.addPass(ssao);
   bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.35, 1.15);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -212,6 +224,15 @@ glitterEl?.addEventListener("change", () => {
   mountSylToonPanel(studio.vrm.scene);
 });
 
+abEl?.addEventListener("change", () => {
+  abView?.setEnabled(abEl.checked);
+  outlineHull?.sync?.(renderer);
+});
+
+contactEl?.addEventListener("change", () => {
+  if (ssao) ssao.enabled = contactEl.checked;
+});
+
 aaEl?.addEventListener("change", () => {
   buildComposer(Number(aaEl.value));
   composer.setSize(canvas.clientWidth, canvas.clientHeight);
@@ -220,7 +241,10 @@ aaEl?.addEventListener("change", () => {
 bloomEl?.addEventListener("input", () => {
   const value = Number(bloomEl.value);
   if (bloomValueEl) bloomValueEl.textContent = value.toFixed(2);
-  if (bloom) bloom.strength = value;
+  if (bloom) {
+    bloom.strength = value;
+    bloom.enabled = value > 0;
+  }
 });
 
 exposureEl?.addEventListener("input", () => {
@@ -413,6 +437,7 @@ async function loadVrm() {
   const outlineConfig = studio.syltoonConfig?.outline ?? {};
   outlineEl.checked = outlineConfig.enabled !== false;
   outlineHull = setOutlineHull(studio.vrm.scene, { ...outlineConfig, enabled: outlineEl.checked });
+  abView = createAbView({ renderer, scene, camera, source: studio.vrm.scene });
 
   const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
   studio.vrm.scene.traverse((obj) => {
@@ -486,7 +511,8 @@ function animate() {
   uvControls.update();
   studio?.update(delta);
   outlineHull?.sync(renderer);
-  composer.render();
+  const abRendered = abView?.render();
+  if (!abRendered) composer.render();
   uvRenderer.render(uvScene, uvCamera);
 }
 animate();
