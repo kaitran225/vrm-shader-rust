@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Sylvia",
+  "version": "0.1.0",
+  "identifier": "studio.sylvia.app",
+  "build": {
+    "frontendDist": "../viewer/dist",
+    "devUrl": "http://127.0.0.1:5173",
+    "beforeDevCommand": "npm run dev --prefix ../viewer",
+    "beforeBuildCommand": "npm run build --prefix ../viewer"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Sylvia",
+        "width": 1280,
+        "height": 800,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": {
+          "allow": ["$RESOURCE/**"]
+        }
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "resources": {
+      "../model/": "model/",
+      "../textures/": "textures/",
+      "../animations/": "animations/",
+      "../wardrobe.json": "wardrobe.json"
+    }
+  }
+}

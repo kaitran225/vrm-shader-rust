@@ -17,8 +17,11 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    host: "127.0.0.1",
-    fs: { allow: [repoRoot] },
+    host: true,
+    fs: {
+      allow: [repoRoot],
+      deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/_ref/**"],
+    },
   },
   plugins: [
     {

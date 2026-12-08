@@ -6,36 +6,45 @@ const RIM_LINE = "vec3 rim = parametricRimColorFactor * pow( saturate( 1.0 - dot
 const MATCAP_LINE = "rim += matcapFactor * matcap;";
 const EMISSION_LINE = "col += totalEmissiveRadiance;";
 
-function colorOf(value, fallback) {
-  const color = new Color();
-  if (value?.isColor) return color.copy(value);
-  if (Array.isArray(value)) return color.fromArray(value);
-  return color.copy(fallback);
-}
-
 function buildUniforms(mat, options) {
-  const shift = Number(mat.shadingShiftFactor) || 0;
-  const toony = mat.shadingToonyFactor ?? 0.9;
-  const rim = colorOf(mat.parametricRimColorFactor, new Color(0, 0, 0));
   const face = options.faceSdfMap ?? mat.userData?.sylFaceSdfMap ?? null;
   const glitter = options.glitter === true || mat.userData?.sylGlitter === true;
   const uniforms = {
-    sylFormShadowOverride: { value: 0 },
-    sylFormShadowMidPoint: { value: -shift },
-    sylFormShadowSoftness: { value: Math.max(1 - toony, 0.001) * 2 },
+    sylFormShadowEnabled: { value: 1 },
+    sylFormShadowColor: { value: new Vector3(1, 1, 1) },
+    sylFormShadowBrightness: { value: 0.8 },
+    sylFormShadowBlendOpacity: { value: 1 },
+    sylFormShadowMidPoint: { value: 0 },
+    sylFormShadowSoftness: { value: 0.3 },
+    sylFormShadowFrontLightShift: { value: 0.5 },
+    sylFormShadowBackLightShift: { value: 0.5 },
     sylFormShadow2ndEnabled: { value: 0 },
     sylFormShadow2ndColor: { value: new Vector3(1, 1, 1) },
+    sylFormShadow2ndBrightness: { value: 0.6 },
     sylFormShadow2ndMidPoint: { value: -0.6 },
     sylFormShadow2ndSoftness: { value: 0.8 },
+    sylShadowBorderEnabled: { value: 1 },
+    sylShadowBorderColor: { value: new Vector3(1, 0.53, 0.31) },
+    sylShadowBorderWidth: { value: 0.5 },
+    sylShadowBorderBlur: { value: 0.5 },
+    sylShadowBorderStrength: { value: 0.3 },
+    sylShadowBorderOpacity: { value: 1 },
+    sylShadowBorderBaseMix: { value: 0.5 },
     sylIndirectStrength: { value: 1 },
     sylAdditionalLightIntensity: { value: 1 },
     sylLitBrightness: { value: 1 },
     sylBaseHsvg: { value: new Vector4(0, 1, 1, 1) },
     sylBaseHsvgEnabled: { value: 0 },
-    sylEdgeRimColor: { value: rim.clone() },
-    sylEdgeRimStrength: { value: 0 },
+    sylEdgeRimEnabled: { value: 1 },
+    sylEdgeRimColor: { value: new Color(2, 2, 2) },
+    sylEdgeRimStrength: { value: 2 },
     sylEdgeRimBorder: { value: 0.5 },
     sylEdgeRimSoftness: { value: 0.3 },
+    sylEdgeRimBlendOpacity: { value: 1 },
+    sylEdgeRimViewStrength: { value: 0 },
+    sylEdgeRimShadowVisibility: { value: 0.5 },
+    sylEdgeRimBaseColorInfluence: { value: 0.5 },
+    sylEdgeRimSceneLightInfluence: { value: 1 },
     sylToonSpecularColor: { value: new Color(1, 1, 1) },
     sylToonSpecularStrength: { value: 0 },
     sylToonSpecularSmoothness: { value: 0.5 },
@@ -72,7 +81,7 @@ function buildUniforms(mat, options) {
 
 /**
  * Patch an MToon material with the SylToon forward pass.
- * Defaults stay on the glTF MToon values. syl* uniforms override.
+ * Lighting defaults are MingToon BRP's authored defaults. Maps still come from the VRM.
  * @param {import("three").Material} mtoonMaterial
  * @param {{ faceSdfMap?: import("three").Texture, glitter?: boolean, outlineWidth?: number }} [options]
  */
@@ -91,7 +100,7 @@ export function createSylToonMaterial(mtoonMaterial, options = {}) {
   ].filter(Boolean).join("\n");
 
   mtoonMaterial.userData.sylToon = { uniforms, defines };
-  mtoonMaterial.customProgramCacheKey = () => `${saved.customProgramCacheKey.call(mtoonMaterial)}|syltoon|${defines}`;
+  mtoonMaterial.customProgramCacheKey = () => `${saved.customProgramCacheKey.call(mtoonMaterial)}|syltoon3|${defines}`;
   mtoonMaterial.onBeforeCompile = (shader, renderer) => {
     saved.onBeforeCompile.call(mtoonMaterial, shader, renderer);
     Object.assign(shader.uniforms, uniforms);

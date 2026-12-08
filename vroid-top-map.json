@@ -1,0 +1,66 @@
+{
+  "source": "model/Sylvia.vrm",
+  "inspectedAt": "2026-12-07",
+  "vroidStudio": {
+    "topsTemplateSlots": 5,
+    "topsUiNames": [
+      "Top_1",
+      "Top_2",
+      "Top_3",
+      "Top_4",
+      "Top_5"
+    ],
+    "perTopTextureLayers": [
+      "Mask",
+      "Color",
+      "Line",
+      "Layer"
+    ],
+    "note": "Mask/Color/Line/Layer are baked into one map PNG on VRM export. Top_1…Top_5 labels are not stored in the VRM file."
+  },
+  "exportedTopMaterials": [
+    {
+      "material": "N00_003_01_Tops_01_CLOTH",
+      "catalogCode": "003",
+      "type": "outerTop",
+      "wardrobeItem": "top_003",
+      "mapVroidTopSlot": "Fill in: Top_? (duplicate of Top_1)"
+    },
+    {
+      "material": "N00_004_01_Tops_01_CLOTH",
+      "catalogCode": "004",
+      "type": "outerTop",
+      "wardrobeItem": "top_004",
+      "mapVroidTopSlot": "Fill in: Top_? (duplicate of Top_1)"
+    },
+    {
+      "material": "N00_001_02_Tops_01_CLOTH",
+      "catalogCode": "001",
+      "type": "innerTop",
+      "wardrobeItem": "inner_top",
+      "mapVroidTopSlot": null
+    },
+    {
+      "material": "N00_002_01_Tops_01_CLOTH_01",
+      "catalogCode": "002",
+      "type": "outerTop",
+      "wardrobeItem": "top_002",
+      "mapVroidTopSlot": "Fill in: Top_? (duplicate of Top_1)"
+    }
+  ],
+  "missingFromVrm": {
+    "outerTopSlots": 2,
+    "explanation": "VRoid has 5 Top_* slots; VRM has 3 outer top mesh(es). Duplicate Top_1 in Studio, re-export with all tops included, then run npm run wardrobe:sync-tops and npm run textures."
+  },
+  "testingWorkflow": {
+    "summary": "Duplicate Top_1 to Top_2…Top_5, tint each differently in VRoid to tell them apart, export VRM, sync wardrobe.",
+    "steps": [
+      "VRoid: Outfit → Tops → duplicate Top_1 up to Top_5",
+      "Give each copy a different Base color so swaps are obvious in the viewer",
+      "Export VRM (include hidden / alternate outfit meshes)",
+      "npm run wardrobe:sync-tops",
+      "npm run textures",
+      "npm run dev → Outer top dropdown"
+    ]
+  }
+}

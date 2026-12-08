@@ -9,10 +9,12 @@ import {
 import { createWardrobeController } from "./setOutfit.js";
 import { createTextureManager } from "./applyTextures.js";
 import { applyRetextureLayer, listRetextureLayerOptions } from "./retexture.js";
+import { createHairOutlinePlugin, setHairOutline } from "./hairOutline.js";
 
 export { createWardrobeController, setOutfit, normalizeMaterialBase } from "./setOutfit.js";
 export { createTextureManager } from "./applyTextures.js";
 export { applyRetextureLayer, listRetextureLayerOptions, resetRetextureLayer } from "./retexture.js";
+export { setHairOutline, hairOutlineDefaults } from "./hairOutline.js";
 
 function joinUrl(base, file) {
   return `${String(base).replace(/\/$/, "")}/${String(file).replace(/^\//, "")}`;
@@ -32,10 +34,19 @@ async function fetchJsonOptional(url) {
   }
 }
 
-export function createVrmLoader() {
+/**
+ * @param {object} [options]
+ * @param {object} [options.hairOutline] - overrides for hairOutlineDefaults
+ */
+export function createVrmLoader(options = {}) {
   const loader = new GLTFLoader();
   loader.crossOrigin = "anonymous";
-  loader.register((parser) => new VRMLoaderPlugin(parser));
+  loader.register(
+    (parser) =>
+      new VRMLoaderPlugin(parser, {
+        mtoonMaterialPlugin: createHairOutlinePlugin(parser, options.hairOutline),
+      })
+  );
   loader.register((parser) => new VRMAnimationLoaderPlugin(parser));
   return loader;
 }

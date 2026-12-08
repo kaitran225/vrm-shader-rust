@@ -1,6 +1,5 @@
 {
   "version": 3,
-  "note": "layers[] = retexture UI (baseColor per material). images[] = VRMEditor Images tab. Normal/shade/matcap stay on the loaded VRM.",
   "imageCount": 34,
   "layerCount": 22,
   "layers": [

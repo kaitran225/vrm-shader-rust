@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { parseGlb } from "./lib/vrm-editor-parser.mjs";
+import { bakeUvBendMap } from "./lib/gltf-mesh-bake.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const texDir = path.join(root, "textures");
@@ -111,6 +113,7 @@ if (!fs.existsSync(imagesManifestPath)) {
 }
 
 const imagesManifest = JSON.parse(fs.readFileSync(imagesManifestPath, "utf8"));
+const { json: gltfJson, binChunk } = parseGlb(fs.readFileSync(path.join(root, "model/Sylvia.vrm")));
 
 /** @type {Record<string, string[]>} */
 const materialsByImage = {};
@@ -154,6 +157,14 @@ for (const img of imagesManifest.images ?? []) {
       .toFile(outPath);
     files[mode === "paint" ? "paintBase" : mode] = path.relative(texDir, outPath).replace(/\\/g, "/");
   }
+
+  const bend = bakeUvBendMap(gltfJson, binChunk, img.imageIndex, width, height);
+  for (let i = 0; i < width * height; i++) {
+    if ((data[i * channels + 3] ?? 255) < ALPHA_CUT) bend[i * 4 + 3] = 0;
+  }
+  const bendPath = path.join(dir, "bend.png");
+  await sharp(bend, { raw: { width, height, channels: 4 } }).png({ compressionLevel: 6 }).toFile(bendPath);
+  files.bend = path.relative(texDir, bendPath).replace(/\\/g, "/");
 
   const entry = {
     imageIndex: img.imageIndex,

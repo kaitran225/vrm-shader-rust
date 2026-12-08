@@ -13,7 +13,8 @@
       ],
       "template": "uv-bases/by_image/0/template.png",
       "mask": "uv-bases/by_image/0/mask.png",
-      "paintBase": "uv-bases/by_image/0/paint-base.png"
+      "paintBase": "uv-bases/by_image/0/paint-base.png",
+      "bend": "uv-bases/by_image/0/bend.png"
     },
     "3": {
       "imageIndex": 3,
@@ -26,7 +27,8 @@
       ],
       "template": "uv-bases/by_image/3/template.png",
       "mask": "uv-bases/by_image/3/mask.png",
-      "paintBase": "uv-bases/by_image/3/paint-base.png"
+      "paintBase": "uv-bases/by_image/3/paint-base.png",
+      "bend": "uv-bases/by_image/3/bend.png"
     },
     "4": {
       "imageIndex": 4,
@@ -39,7 +41,8 @@
       ],
       "template": "uv-bases/by_image/4/template.png",
       "mask": "uv-bases/by_image/4/mask.png",
-      "paintBase": "uv-bases/by_image/4/paint-base.png"
+      "paintBase": "uv-bases/by_image/4/paint-base.png",
+      "bend": "uv-bases/by_image/4/bend.png"
     },
     "5": {
       "imageIndex": 5,
@@ -52,7 +55,8 @@
       ],
       "template": "uv-bases/by_image/5/template.png",
       "mask": "uv-bases/by_image/5/mask.png",
-      "paintBase": "uv-bases/by_image/5/paint-base.png"
+      "paintBase": "uv-bases/by_image/5/paint-base.png",
+      "bend": "uv-bases/by_image/5/bend.png"
     },
     "7": {
       "imageIndex": 7,
@@ -65,7 +69,8 @@
       ],
       "template": "uv-bases/by_image/7/template.png",
       "mask": "uv-bases/by_image/7/mask.png",
-      "paintBase": "uv-bases/by_image/7/paint-base.png"
+      "paintBase": "uv-bases/by_image/7/paint-base.png",
+      "bend": "uv-bases/by_image/7/bend.png"
     },
     "8": {
       "imageIndex": 8,
@@ -78,7 +83,8 @@
       ],
       "template": "uv-bases/by_image/8/template.png",
       "mask": "uv-bases/by_image/8/mask.png",
-      "paintBase": "uv-bases/by_image/8/paint-base.png"
+      "paintBase": "uv-bases/by_image/8/paint-base.png",
+      "bend": "uv-bases/by_image/8/bend.png"
     },
     "9": {
       "imageIndex": 9,
@@ -91,7 +97,8 @@
       ],
       "template": "uv-bases/by_image/9/template.png",
       "mask": "uv-bases/by_image/9/mask.png",
-      "paintBase": "uv-bases/by_image/9/paint-base.png"
+      "paintBase": "uv-bases/by_image/9/paint-base.png",
+      "bend": "uv-bases/by_image/9/bend.png"
     },
     "10": {
       "imageIndex": 10,
@@ -104,7 +111,8 @@
       ],
       "template": "uv-bases/by_image/10/template.png",
       "mask": "uv-bases/by_image/10/mask.png",
-      "paintBase": "uv-bases/by_image/10/paint-base.png"
+      "paintBase": "uv-bases/by_image/10/paint-base.png",
+      "bend": "uv-bases/by_image/10/bend.png"
     },
     "11": {
       "imageIndex": 11,
@@ -117,7 +125,8 @@
       ],
       "template": "uv-bases/by_image/11/template.png",
       "mask": "uv-bases/by_image/11/mask.png",
-      "paintBase": "uv-bases/by_image/11/paint-base.png"
+      "paintBase": "uv-bases/by_image/11/paint-base.png",
+      "bend": "uv-bases/by_image/11/bend.png"
     },
     "13": {
       "imageIndex": 13,
@@ -130,7 +139,8 @@
       ],
       "template": "uv-bases/by_image/13/template.png",
       "mask": "uv-bases/by_image/13/mask.png",
-      "paintBase": "uv-bases/by_image/13/paint-base.png"
+      "paintBase": "uv-bases/by_image/13/paint-base.png",
+      "bend": "uv-bases/by_image/13/bend.png"
     },
     "14": {
       "imageIndex": 14,
@@ -143,7 +153,8 @@
       ],
       "template": "uv-bases/by_image/14/template.png",
       "mask": "uv-bases/by_image/14/mask.png",
-      "paintBase": "uv-bases/by_image/14/paint-base.png"
+      "paintBase": "uv-bases/by_image/14/paint-base.png",
+      "bend": "uv-bases/by_image/14/bend.png"
     },
     "15": {
       "imageIndex": 15,
@@ -156,7 +167,8 @@
       ],
       "template": "uv-bases/by_image/15/template.png",
       "mask": "uv-bases/by_image/15/mask.png",
-      "paintBase": "uv-bases/by_image/15/paint-base.png"
+      "paintBase": "uv-bases/by_image/15/paint-base.png",
+      "bend": "uv-bases/by_image/15/bend.png"
     },
     "17": {
       "imageIndex": 17,
@@ -169,7 +181,8 @@
       ],
       "template": "uv-bases/by_image/17/template.png",
       "mask": "uv-bases/by_image/17/mask.png",
-      "paintBase": "uv-bases/by_image/17/paint-base.png"
+      "paintBase": "uv-bases/by_image/17/paint-base.png",
+      "bend": "uv-bases/by_image/17/bend.png"
     },
     "18": {
       "imageIndex": 18,
@@ -182,7 +195,8 @@
       ],
       "template": "uv-bases/by_image/18/template.png",
       "mask": "uv-bases/by_image/18/mask.png",
-      "paintBase": "uv-bases/by_image/18/paint-base.png"
+      "paintBase": "uv-bases/by_image/18/paint-base.png",
+      "bend": "uv-bases/by_image/18/bend.png"
     },
     "19": {
       "imageIndex": 19,
@@ -195,7 +209,8 @@
       ],
       "template": "uv-bases/by_image/19/template.png",
       "mask": "uv-bases/by_image/19/mask.png",
-      "paintBase": "uv-bases/by_image/19/paint-base.png"
+      "paintBase": "uv-bases/by_image/19/paint-base.png",
+      "bend": "uv-bases/by_image/19/bend.png"
     },
     "20": {
       "imageIndex": 20,
@@ -208,7 +223,8 @@
       ],
       "template": "uv-bases/by_image/20/template.png",
       "mask": "uv-bases/by_image/20/mask.png",
-      "paintBase": "uv-bases/by_image/20/paint-base.png"
+      "paintBase": "uv-bases/by_image/20/paint-base.png",
+      "bend": "uv-bases/by_image/20/bend.png"
     },
     "21": {
       "imageIndex": 21,
@@ -221,7 +237,8 @@
       ],
       "template": "uv-bases/by_image/21/template.png",
       "mask": "uv-bases/by_image/21/mask.png",
-      "paintBase": "uv-bases/by_image/21/paint-base.png"
+      "paintBase": "uv-bases/by_image/21/paint-base.png",
+      "bend": "uv-bases/by_image/21/bend.png"
     },
     "22": {
       "imageIndex": 22,
@@ -234,7 +251,8 @@
       ],
       "template": "uv-bases/by_image/22/template.png",
       "mask": "uv-bases/by_image/22/mask.png",
-      "paintBase": "uv-bases/by_image/22/paint-base.png"
+      "paintBase": "uv-bases/by_image/22/paint-base.png",
+      "bend": "uv-bases/by_image/22/bend.png"
     },
     "23": {
       "imageIndex": 23,
@@ -247,7 +265,8 @@
       ],
       "template": "uv-bases/by_image/23/template.png",
       "mask": "uv-bases/by_image/23/mask.png",
-      "paintBase": "uv-bases/by_image/23/paint-base.png"
+      "paintBase": "uv-bases/by_image/23/paint-base.png",
+      "bend": "uv-bases/by_image/23/bend.png"
     },
     "24": {
       "imageIndex": 24,
@@ -260,7 +279,8 @@
       ],
       "template": "uv-bases/by_image/24/template.png",
       "mask": "uv-bases/by_image/24/mask.png",
-      "paintBase": "uv-bases/by_image/24/paint-base.png"
+      "paintBase": "uv-bases/by_image/24/paint-base.png",
+      "bend": "uv-bases/by_image/24/bend.png"
     },
     "25": {
       "imageIndex": 25,
@@ -273,7 +293,8 @@
       ],
       "template": "uv-bases/by_image/25/template.png",
       "mask": "uv-bases/by_image/25/mask.png",
-      "paintBase": "uv-bases/by_image/25/paint-base.png"
+      "paintBase": "uv-bases/by_image/25/paint-base.png",
+      "bend": "uv-bases/by_image/25/bend.png"
     },
     "26": {
       "imageIndex": 26,
@@ -286,7 +307,8 @@
       ],
       "template": "uv-bases/by_image/26/template.png",
       "mask": "uv-bases/by_image/26/mask.png",
-      "paintBase": "uv-bases/by_image/26/paint-base.png"
+      "paintBase": "uv-bases/by_image/26/paint-base.png",
+      "bend": "uv-bases/by_image/26/bend.png"
     }
   },
   "byMaterial": {
@@ -301,7 +323,8 @@
       ],
       "template": "uv-bases/by_image/0/template.png",
       "mask": "uv-bases/by_image/0/mask.png",
-      "paintBase": "uv-bases/by_image/0/paint-base.png"
+      "paintBase": "uv-bases/by_image/0/paint-base.png",
+      "bend": "uv-bases/by_image/0/bend.png"
     },
     "N00_000_00_EyeIris_00_EYE": {
       "imageIndex": 3,
@@ -314,7 +337,8 @@
       ],
       "template": "uv-bases/by_image/3/template.png",
       "mask": "uv-bases/by_image/3/mask.png",
-      "paintBase": "uv-bases/by_image/3/paint-base.png"
+      "paintBase": "uv-bases/by_image/3/paint-base.png",
+      "bend": "uv-bases/by_image/3/bend.png"
     },
     "N00_000_00_EyeHighlight_00_EYE": {
       "imageIndex": 4,
@@ -327,7 +351,8 @@
       ],
       "template": "uv-bases/by_image/4/template.png",
       "mask": "uv-bases/by_image/4/mask.png",
-      "paintBase": "uv-bases/by_image/4/paint-base.png"
+      "paintBase": "uv-bases/by_image/4/paint-base.png",
+      "bend": "uv-bases/by_image/4/bend.png"
     },
     "N00_000_00_Face_00_SKIN": {
       "imageIndex": 5,
@@ -340,7 +365,8 @@
       ],
       "template": "uv-bases/by_image/5/template.png",
       "mask": "uv-bases/by_image/5/mask.png",
-      "paintBase": "uv-bases/by_image/5/paint-base.png"
+      "paintBase": "uv-bases/by_image/5/paint-base.png",
+      "bend": "uv-bases/by_image/5/bend.png"
     },
     "N00_000_00_EyeWhite_00_EYE": {
       "imageIndex": 7,
@@ -353,7 +379,8 @@
       ],
       "template": "uv-bases/by_image/7/template.png",
       "mask": "uv-bases/by_image/7/mask.png",
-      "paintBase": "uv-bases/by_image/7/paint-base.png"
+      "paintBase": "uv-bases/by_image/7/paint-base.png",
+      "bend": "uv-bases/by_image/7/bend.png"
     },
     "N00_000_00_FaceBrow_00_FACE": {
       "imageIndex": 8,
@@ -366,7 +393,8 @@
       ],
       "template": "uv-bases/by_image/8/template.png",
       "mask": "uv-bases/by_image/8/mask.png",
-      "paintBase": "uv-bases/by_image/8/paint-base.png"
+      "paintBase": "uv-bases/by_image/8/paint-base.png",
+      "bend": "uv-bases/by_image/8/bend.png"
     },
     "N00_000_00_FaceEyelash_00_FACE": {
       "imageIndex": 9,
@@ -379,7 +407,8 @@
       ],
       "template": "uv-bases/by_image/9/template.png",
       "mask": "uv-bases/by_image/9/mask.png",
-      "paintBase": "uv-bases/by_image/9/paint-base.png"
+      "paintBase": "uv-bases/by_image/9/paint-base.png",
+      "bend": "uv-bases/by_image/9/bend.png"
     },
     "N00_000_00_FaceEyeline_00_FACE": {
       "imageIndex": 10,
@@ -392,7 +421,8 @@
       ],
       "template": "uv-bases/by_image/10/template.png",
       "mask": "uv-bases/by_image/10/mask.png",
-      "paintBase": "uv-bases/by_image/10/paint-base.png"
+      "paintBase": "uv-bases/by_image/10/paint-base.png",
+      "bend": "uv-bases/by_image/10/bend.png"
     },
     "N00_000_00_Body_00_SKIN": {
       "imageIndex": 11,
@@ -405,7 +435,8 @@
       ],
       "template": "uv-bases/by_image/11/template.png",
       "mask": "uv-bases/by_image/11/mask.png",
-      "paintBase": "uv-bases/by_image/11/paint-base.png"
+      "paintBase": "uv-bases/by_image/11/paint-base.png",
+      "bend": "uv-bases/by_image/11/bend.png"
     },
     "Accessory_GlassesLowFrame_01_MATCAP": {
       "imageIndex": 13,
@@ -418,7 +449,8 @@
       ],
       "template": "uv-bases/by_image/13/template.png",
       "mask": "uv-bases/by_image/13/mask.png",
-      "paintBase": "uv-bases/by_image/13/paint-base.png"
+      "paintBase": "uv-bases/by_image/13/paint-base.png",
+      "bend": "uv-bases/by_image/13/bend.png"
     },
     "Accessory_GlassesLowLens_01_MATCAP": {
       "imageIndex": 14,
@@ -431,7 +463,8 @@
       ],
       "template": "uv-bases/by_image/14/template.png",
       "mask": "uv-bases/by_image/14/mask.png",
-      "paintBase": "uv-bases/by_image/14/paint-base.png"
+      "paintBase": "uv-bases/by_image/14/paint-base.png",
+      "bend": "uv-bases/by_image/14/bend.png"
     },
     "N00_000_00_HairBack_00_HAIR": {
       "imageIndex": 15,
@@ -444,7 +477,8 @@
       ],
       "template": "uv-bases/by_image/15/template.png",
       "mask": "uv-bases/by_image/15/mask.png",
-      "paintBase": "uv-bases/by_image/15/paint-base.png"
+      "paintBase": "uv-bases/by_image/15/paint-base.png",
+      "bend": "uv-bases/by_image/15/bend.png"
     },
     "N00_008_01_Shoes_01_CLOTH": {
       "imageIndex": 17,
@@ -457,7 +491,8 @@
       ],
       "template": "uv-bases/by_image/17/template.png",
       "mask": "uv-bases/by_image/17/mask.png",
-      "paintBase": "uv-bases/by_image/17/paint-base.png"
+      "paintBase": "uv-bases/by_image/17/paint-base.png",
+      "bend": "uv-bases/by_image/17/bend.png"
     },
     "N00_004_01_Shoes_01_CLOTH": {
       "imageIndex": 18,
@@ -470,7 +505,8 @@
       ],
       "template": "uv-bases/by_image/18/template.png",
       "mask": "uv-bases/by_image/18/mask.png",
-      "paintBase": "uv-bases/by_image/18/paint-base.png"
+      "paintBase": "uv-bases/by_image/18/paint-base.png",
+      "bend": "uv-bases/by_image/18/bend.png"
     },
     "N00_003_01_Tops_01_CLOTH": {
       "imageIndex": 19,
@@ -483,7 +519,8 @@
       ],
       "template": "uv-bases/by_image/19/template.png",
       "mask": "uv-bases/by_image/19/mask.png",
-      "paintBase": "uv-bases/by_image/19/paint-base.png"
+      "paintBase": "uv-bases/by_image/19/paint-base.png",
+      "bend": "uv-bases/by_image/19/bend.png"
     },
     "N00_004_01_Tops_01_CLOTH": {
       "imageIndex": 20,
@@ -496,7 +533,8 @@
       ],
       "template": "uv-bases/by_image/20/template.png",
       "mask": "uv-bases/by_image/20/mask.png",
-      "paintBase": "uv-bases/by_image/20/paint-base.png"
+      "paintBase": "uv-bases/by_image/20/paint-base.png",
+      "bend": "uv-bases/by_image/20/bend.png"
     },
     "N00_001_02_Tops_01_CLOTH": {
       "imageIndex": 21,
@@ -509,7 +547,8 @@
       ],
       "template": "uv-bases/by_image/21/template.png",
       "mask": "uv-bases/by_image/21/mask.png",
-      "paintBase": "uv-bases/by_image/21/paint-base.png"
+      "paintBase": "uv-bases/by_image/21/paint-base.png",
+      "bend": "uv-bases/by_image/21/bend.png"
     },
     "N00_010_01_Onepiece_00_CLOTH_02": {
       "imageIndex": 22,
@@ -522,7 +561,8 @@
       ],
       "template": "uv-bases/by_image/22/template.png",
       "mask": "uv-bases/by_image/22/mask.png",
-      "paintBase": "uv-bases/by_image/22/paint-base.png"
+      "paintBase": "uv-bases/by_image/22/paint-base.png",
+      "bend": "uv-bases/by_image/22/bend.png"
     },
     "N00_002_01_Tops_01_CLOTH_01": {
       "imageIndex": 23,
@@ -535,7 +575,8 @@
       ],
       "template": "uv-bases/by_image/23/template.png",
       "mask": "uv-bases/by_image/23/mask.png",
-      "paintBase": "uv-bases/by_image/23/paint-base.png"
+      "paintBase": "uv-bases/by_image/23/paint-base.png",
+      "bend": "uv-bases/by_image/23/bend.png"
     },
     "N00_003_01_Bottoms_01_CLOTH": {
       "imageIndex": 24,
@@ -548,7 +589,8 @@
       ],
       "template": "uv-bases/by_image/24/template.png",
       "mask": "uv-bases/by_image/24/mask.png",
-      "paintBase": "uv-bases/by_image/24/paint-base.png"
+      "paintBase": "uv-bases/by_image/24/paint-base.png",
+      "bend": "uv-bases/by_image/24/bend.png"
     },
     "N00_001_03_Bottoms_01_CLOTH": {
       "imageIndex": 25,
@@ -561,7 +603,8 @@
       ],
       "template": "uv-bases/by_image/25/template.png",
       "mask": "uv-bases/by_image/25/mask.png",
-      "paintBase": "uv-bases/by_image/25/paint-base.png"
+      "paintBase": "uv-bases/by_image/25/paint-base.png",
+      "bend": "uv-bases/by_image/25/bend.png"
     },
     "N00_000_Hair_00_HAIR": {
       "imageIndex": 26,
@@ -574,7 +617,8 @@
       ],
       "template": "uv-bases/by_image/26/template.png",
       "mask": "uv-bases/by_image/26/mask.png",
-      "paintBase": "uv-bases/by_image/26/paint-base.png"
+      "paintBase": "uv-bases/by_image/26/paint-base.png",
+      "bend": "uv-bases/by_image/26/bend.png"
     }
   }
 }

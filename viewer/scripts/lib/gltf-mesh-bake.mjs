@@ -125,6 +125,125 @@ export function bakeSurfaceMapsForImage(json, bin, imageIndex, width, height) {
   return { position: posOut, normal: nrmOut };
 }
 
+function sub3(a, b) {
+  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+}
+
+function len3(a) {
+  return Math.hypot(a[0], a[1], a[2]);
+}
+
+function uvStretch(p0, p1, p2, u0, u1, u2) {
+  const e1 = sub3(p1, p0);
+  const e2 = sub3(p2, p0);
+  const du1 = u1[0] - u0[0];
+  const dv1 = u1[1] - u0[1];
+  const du2 = u2[0] - u0[0];
+  const dv2 = u2[1] - u0[1];
+  const det = du1 * dv2 - du2 * dv1;
+  if (Math.abs(det) < 1e-12) return 1;
+  const inv = 1 / det;
+  const pu = [
+    (e1[0] * dv2 - e2[0] * dv1) * inv,
+    (e1[1] * dv2 - e2[1] * dv1) * inv,
+    (e1[2] * dv2 - e2[2] * dv1) * inv,
+  ];
+  const pv = [
+    (e2[0] * du1 - e1[0] * du2) * inv,
+    (e2[1] * du1 - e1[1] * du2) * inv,
+    (e2[2] * du1 - e1[2] * du2) * inv,
+  ];
+  const su = len3(pu);
+  const sv = len3(pv);
+  const lo = Math.min(su, sv);
+  const hi = Math.max(su, sv);
+  if (lo < 1e-8) return 8;
+  return hi / lo;
+}
+
+function bendColor(ratio) {
+  const t = Math.min(1, Math.max(0, (ratio - 1) / 3));
+  const r = Math.round(40 + t * 215);
+  const g = Math.round(180 - t * 140);
+  const b = Math.round(70 - t * 40);
+  return [r, g, b];
+}
+
+export function bakeUvBendMap(json, bin, imageIndex, width, height) {
+  const textureIndices = new Set();
+  for (let t = 0; t < (json.textures ?? []).length; t++) {
+    if (json.textures[t]?.source === imageIndex) textureIndices.add(t);
+  }
+  const materialIndices = [];
+  json.materials?.forEach((mat, mi) => {
+    const idx = mat.pbrMetallicRoughness?.baseColorTexture?.index;
+    if (typeof idx === "number" && textureIndices.has(idx)) materialIndices.push(mi);
+  });
+
+  const out = Buffer.alloc(width * height * 4);
+  const grid = 48;
+
+  for (const mesh of json.meshes ?? []) {
+    for (const prim of mesh.primitives ?? []) {
+      if (!materialIndices.includes(prim.material)) continue;
+      const pos = readAccessor(json, bin, prim.attributes.POSITION);
+      const uv = readAccessor(json, bin, prim.attributes.TEXCOORD_0);
+      const tris = [];
+      if (prim.indices != null) {
+        const idx = readAccessor(json, bin, prim.indices);
+        for (let i = 0; i < idx.length; i += 3) {
+          tris.push([idx[i][0], idx[i + 1][0], idx[i + 2][0]]);
+        }
+      } else {
+        for (let i = 0; i < pos.length; i += 3) tris.push([i, i + 1, i + 2]);
+      }
+
+      for (const [i0, i1, i2] of tris) {
+        const u0 = uv[i0];
+        const u1 = uv[i1];
+        const u2 = uv[i2];
+        const ratio = uvStretch(pos[i0], pos[i1], pos[i2], u0, u1, u2);
+        const [cr, cg, cb] = bendColor(ratio);
+        const minU = Math.min(u0[0], u1[0], u2[0]);
+        const maxU = Math.max(u0[0], u1[0], u2[0]);
+        const minV = Math.min(u0[1], u1[1], u2[1]);
+        const maxV = Math.max(u0[1], u1[1], u2[1]);
+        const x0 = Math.max(0, Math.floor(minU * width));
+        const x1 = Math.min(width - 1, Math.ceil(maxU * width));
+        const y0 = Math.max(0, Math.floor((1 - maxV) * height));
+        const y1 = Math.min(height - 1, Math.ceil((1 - minV) * height));
+
+        for (let py = y0; py <= y1; py++) {
+          for (let px = x0; px <= x1; px++) {
+            const u = (px + 0.5) / width;
+            const v = 1 - (py + 0.5) / height;
+            const w = barycentric(u, v, u0, u1, u2);
+            if (!w) continue;
+            const p = interp3(pos[i0], pos[i1], pos[i2], w);
+            const fx = Math.abs((p[0] * grid) % 1);
+            const fy = Math.abs((p[1] * grid) % 1);
+            const fz = Math.abs((p[2] * grid) % 1);
+            const line = fx < 0.08 || fy < 0.08 || fz < 0.08 || fx > 0.92 || fy > 0.92 || fz > 0.92;
+            const o = (py * width + px) * 4;
+            if (line) {
+              out[o] = 16;
+              out[o + 1] = 16;
+              out[o + 2] = 20;
+            } else {
+              out[o] = cr;
+              out[o + 1] = cg;
+              out[o + 2] = cb;
+            }
+            out[o + 3] = 255;
+          }
+        }
+      }
+    }
+  }
+
+  return out;
+}
+
 export function triplanarCheckerRgb(position, normal, width, x, y, scale = 36) {
   const o = (y * width + x) * 3;
   const px = position[o];

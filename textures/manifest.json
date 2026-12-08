@@ -2,7 +2,6 @@
   "version": 4,
   "model": "model/Sylvia.vrm",
   "extractor": "VRMEditorTools-style (BIN chunk bufferView slice)",
-  "note": "Raw PNGs in embedded/ (by glTF image index). Per-material *_map.png aliases for the viewer manifest.",
   "categories": {
     "face": [
       "N00_000_00_FaceMouth_00_FACE",
