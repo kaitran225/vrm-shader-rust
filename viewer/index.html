@@ -21,6 +21,7 @@
       <aside id="sidebar">
         <header class="sidebar-head">
           <h1>Sylvia</h1>
+          <button type="button" id="shader-config-toggle" class="btn-secondary">Shader settings</button>
           <button type="button" id="sidebar-toggle" class="btn-ghost" title="Collapse panel">
             ⟨
           </button>
@@ -28,45 +29,20 @@
 
         <div id="sidebar-panel" class="panel-scroll">
 
-          <section class="panel-section" id="shader-panel">
-            <h2>Shader</h2>
-            <label class="field">
-              <span>Preset</span>
-              <select id="shader-preset"></select>
-            </label>
-            <label class="field">
-              <span>Material</span>
-              <select id="shader-target"></select>
-            </label>
-            <div id="shader-controls"></div>
-            <div class="row">
-              <button type="button" id="shader-reset" class="btn-secondary">Reset</button>
-              <button type="button" id="shader-export" class="btn-secondary">Copy JSON</button>
-            </div>
-          </section>
           <section class="panel-section" id="retexture-panel">
             <h2>UV</h2>
             <label class="field">
-              <span>Material</span>
+              <span>Layer</span>
               <select id="retexture-layer-select"></select>
             </label>
             <label class="field">
               <span>Texture</span>
               <select id="retexture-texture-select"></select>
             </label>
-            <div class="row">
-              <button type="button" id="texture-import-btn" class="btn-secondary">Import PNG</button>
-              <button type="button" id="texture-clear-btn" class="btn-secondary">Clear</button>
+            <div class="texture-preview-wrap" id="texture-preview-wrap" hidden>
+              <img id="texture-preview" class="texture-preview" alt="Selected texture preview" />
             </div>
-            <input type="file" id="texture-import-input" accept="image/png,image/webp" hidden />
             <p id="texture-status" class="hint"></p>
-            <div class="uv-base-links" id="uv-base-links" hidden>
-              <div class="btn-row">
-                <a id="uv-link-template" class="btn-secondary" download>Template</a>
-                <a id="uv-link-paint" class="btn-secondary" download>Paint base</a>
-                <a id="uv-link-mask" class="btn-secondary" download>Mask</a>
-              </div>
-            </div>
           </section>
 
           <section class="panel-section">
@@ -150,6 +126,27 @@
           </section>
 
           <p id="status" class="status">Loading model…</p>
+        </div>
+      </aside>
+      <aside id="shader-panel" class="shader-config-panel" aria-label="Shader settings" hidden>
+        <header class="shader-config-head">
+          <h2>Shader settings</h2>
+          <button type="button" id="shader-config-close" class="btn-ghost" title="Close shader settings">×</button>
+        </header>
+        <div class="shader-config-scroll">
+          <label class="field">
+            <span>Preset</span>
+            <select id="shader-preset"></select>
+          </label>
+          <label class="field">
+            <span>Material</span>
+            <select id="shader-target"></select>
+          </label>
+          <div id="shader-controls"></div>
+          <div class="row">
+            <button type="button" id="shader-reset" class="btn-secondary">Reset</button>
+            <button type="button" id="shader-export" class="btn-secondary">Copy JSON</button>
+          </div>
         </div>
       </aside>
     </div>

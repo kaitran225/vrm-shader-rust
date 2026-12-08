@@ -29,6 +29,8 @@ const skinGlossEl = document.getElementById("skin-gloss");
 const sidebarEl = document.getElementById("sidebar");
 const sidebarToggle = document.getElementById("sidebar-toggle");
 const shaderPanelEl = document.getElementById("shader-panel");
+const shaderConfigToggle = document.getElementById("shader-config-toggle");
+const shaderConfigClose = document.getElementById("shader-config-close");
 const shaderControlsEl = document.getElementById("shader-controls");
 const shaderResetEl = document.getElementById("shader-reset");
 const shaderPresetEl = document.getElementById("shader-preset");
@@ -49,6 +51,8 @@ const secondLightEl = document.getElementById("second-light");
 const backLightEl = document.getElementById("back-light");
 let outlineHull = null;
 let abView = null;
+let shaderPanelListeners = null;
+let shaderPanelMounted = false;
 
 function setStatus(text, isError = false) {
   statusEl.textContent = text;
@@ -141,13 +145,24 @@ backLightEl.addEventListener("change", () => {
 
 syltoonEl?.addEventListener("change", () => {
   applyShader();
-  if (shaderPanelEl) shaderPanelEl.hidden = !syltoonEl.checked;
-  if (syltoonEl.checked) mountSylToonPanel(studio.vrm.scene);
+  if (syltoonEl.checked && shaderPanelMounted && studio) mountSylToonPanel(studio.vrm.scene);
+});
+
+shaderConfigToggle?.addEventListener("click", () => {
+  if (!shaderPanelEl || !studio) return;
+  shaderPanelEl.hidden = !shaderPanelEl.hidden;
+  if (!shaderPanelEl.hidden && !shaderPanelMounted) {
+    mountSylToonPanel(studio.vrm.scene);
+    shaderPanelMounted = true;
+  }
+});
+shaderConfigClose?.addEventListener("click", () => {
+  if (shaderPanelEl) shaderPanelEl.hidden = true;
 });
 
 glitterEl?.addEventListener("change", () => {
   applyShader();
-  mountSylToonPanel(studio.vrm.scene);
+  if (shaderPanelMounted && studio) mountSylToonPanel(studio.vrm.scene);
 });
 
 function applyQuality(level) {
@@ -279,7 +294,9 @@ function applyShader() {
 
 function mountSylToonPanel(root) {
   if (!shaderPanelEl || !shaderControlsEl) return;
-  shaderPanelEl.hidden = false;
+  shaderPanelListeners?.abort();
+  shaderPanelListeners = new AbortController();
+  const { signal } = shaderPanelListeners;
   const controls = listSylToonControls(root);
   const keys = controls.map((control) => control.key);
   let target = null;
@@ -312,7 +329,7 @@ function mountSylToonPanel(root) {
     shaderTargetEl.addEventListener("change", () => {
       target = shaderTargetEl.value || null;
       panel?.syncAll(readSylToonValues(root, keys, { target }));
-    });
+    }, { signal });
   }
 
   const config = studio?.syltoonConfig;
@@ -329,7 +346,7 @@ function mountSylToonPanel(root) {
   shaderPresetEl.addEventListener("change", () => {
     applySylToonPreset(root, config, shaderPresetEl.value);
     panel?.syncAll(readSylToonValues(root, keys));
-  });
+  }, { signal });
 
   if (shaderExportEl) {
     shaderExportEl.addEventListener("click", async () => {
@@ -351,7 +368,7 @@ function mountSylToonPanel(root) {
       setTimeout(() => {
         shaderExportEl.textContent = "Copy JSON";
       }, 1200);
-    });
+    }, { signal });
   }
 }
 
@@ -374,8 +391,6 @@ async function loadVrm() {
   }
 
   applyShader();
-  mountSylToonPanel(studio.vrm.scene);
-
   const outlineConfig = studio.syltoonConfig?.outline ?? {};
   outlineEl.checked = outlineConfig.enabled !== false;
   outlineHull = setOutlineHull(studio.vrm.scene, { ...outlineConfig, enabled: outlineEl.checked });

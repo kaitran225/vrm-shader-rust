@@ -129,7 +129,7 @@ export function mountShaderPanel({ container, resetButton, controls, onChange, o
 
   if (resetButton) {
     resetButton.hidden = false;
-    resetButton.addEventListener("click", () => onReset?.());
+    resetButton.onclick = () => onReset?.();
   }
 
   return { sync, syncAll, count: fields.size };

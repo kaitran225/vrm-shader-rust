@@ -66,7 +66,7 @@ export function createTextureManager(config) {
   async function loadFile(relativePath) {
     const key = `${revision}:${relativePath}`;
     if (cache.has(key)) return cache.get(key);
-    const url = `${baseUrl}${encodeURI(relativePath)}`.replace(/\/+/g, "/") + `?v=${revision}`;
+    const url = `${String(baseUrl).replace(/\/?$/, "/")}${encodeURI(relativePath)}?v=${revision}`;
     try {
       const tex = await loader.loadAsync(url);
       configureClothTexture(tex);
