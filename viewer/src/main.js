@@ -44,6 +44,7 @@ const bloomEl = document.getElementById("bloom");
 const bloomValueEl = document.getElementById("bloom-value");
 const exposureEl = document.getElementById("exposure");
 const exposureValueEl = document.getElementById("exposure-value");
+const qualityEl = document.getElementById("quality-select");
 const glitterEl = document.getElementById("glitter");
 const secondLightEl = document.getElementById("second-light");
 const backLightEl = document.getElementById("back-light");
@@ -223,6 +224,23 @@ glitterEl?.addEventListener("change", () => {
   applyShader();
   mountSylToonPanel(studio.vrm.scene);
 });
+
+function applyQuality(level) {
+  if (!aaEl || !bloomEl || !outlineEl) return;
+  const preset = level === "fast"
+    ? { aa: "0", bloom: "0", outline: false }
+    : level === "quality"
+      ? { aa: "4", bloom: "0.28", outline: true }
+      : { aa: "2", bloom: "0.22", outline: false };
+  aaEl.value = preset.aa;
+  bloomEl.value = preset.bloom;
+  outlineEl.checked = preset.outline;
+  aaEl.dispatchEvent(new Event("change"));
+  bloomEl.dispatchEvent(new Event("input"));
+  outlineEl.dispatchEvent(new Event("change"));
+}
+
+qualityEl?.addEventListener("change", () => applyQuality(qualityEl.value));
 
 abEl?.addEventListener("change", () => {
   abView?.setEnabled(abEl.checked);
