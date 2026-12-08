@@ -21,25 +21,6 @@ body,
   height: 100%;
 }
 
-#uv-panel {
-  flex: 0 0 auto;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #121316;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-#sidebar.collapsed #uv-panel {
-  display: none;
-}
-
-#uv-canvas {
-  display: block;
-  background: #8a8a8a;
-}
-
 #sidebar {
   position: fixed;
   top: 0;
@@ -497,8 +478,4 @@ button:disabled {
   #sidebar.collapsed {
     transform: translateY(calc(100% - 48px));
   }
-}
-.panel-section.disabled {
-  opacity: 0.4;
-  pointer-events: none;
 }

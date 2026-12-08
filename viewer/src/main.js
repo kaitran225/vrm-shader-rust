@@ -8,7 +8,6 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { mountRetexture } from "./mountRetexture.js";
 import { createStudio, listAnimationFiles } from "./studio.js";
 import { loadHostConfig } from "./host.js";
-import { buildUvUnwrap } from "./uvUnwrap.js";
 import { setSkinGloss } from "./skinGloss.js";
 import { applySylToon, applySylToonPreset, exportSylToonValues, listSylToonControls, listSylToonMaterials, readSylToonValues, removeSylToon, setSylToonValues } from "./syltoon/SylToonMaterial.js";
 import { listSylToonPresets } from "./syltoon/syltoonConfig.js";
@@ -126,81 +125,7 @@ scene.add(grid);
 /** @type {Awaited<ReturnType<typeof createStudio>> | null} */
 let studio = null;
 let textureBaseUrl = "/textures/";
-/** @type {THREE.Group | null} */
-let unwrapView = null;
 const clock = new THREE.Clock();
-
-const uvCanvas = document.getElementById("uv-canvas");
-const uvRenderer = new THREE.WebGLRenderer({ canvas: uvCanvas, antialias: false });
-uvRenderer.setPixelRatio(1);
-const uvScene = new THREE.Scene();
-uvScene.background = new THREE.Color(0x8a8a8a);
-const uvCamera = new THREE.OrthographicCamera(-0.15, 1.15, 1.15, -0.15, 0.1, 10);
-uvCamera.position.set(0.5, 0.5, 5);
-uvCamera.lookAt(0.5, 0.5, 0);
-const uvControls = new OrbitControls(uvCamera, uvCanvas);
-uvControls.target.set(0.5, 0.5, 0);
-uvControls.enableRotate = false;
-uvControls.enableDamping = true;
-uvControls.update();
-
-function frameUvCamera() {
-  const panel = uvCanvas.parentElement;
-  const side = Math.floor(Math.min(panel.clientWidth, window.innerHeight * 0.46));
-  if (side < 2) return;
-  uvCanvas.style.width = `${side}px`;
-  uvCanvas.style.height = `${side}px`;
-  const w = side;
-  const h = side;
-  const b = unwrapView?.userData?.bounds;
-  const minX = b?.minX ?? 0;
-  const maxX = b?.maxX ?? 1;
-  const minY = b?.minY ?? 0;
-  const maxY = b?.maxY ?? 1;
-  const cx = (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2;
-  const span = Math.max(maxX - minX, maxY - minY, 0.001) * 1.06;
-  const aspect = w / h;
-  let halfW = span / 2;
-  let halfH = span / 2;
-  if (aspect >= 1) halfW = halfH * aspect;
-  else halfH = halfW / aspect;
-  uvCamera.left = -halfW;
-  uvCamera.right = halfW;
-  uvCamera.top = halfH;
-  uvCamera.bottom = -halfH;
-  uvCamera.zoom = 1;
-  uvCamera.position.set(cx, cy, 5);
-  uvControls.target.set(cx, cy, 0);
-  uvCamera.updateProjectionMatrix();
-  uvControls.update();
-  uvRenderer.setSize(w * 2, h * 2, false);
-}
-
-function clearUnwrap() {
-  if (!unwrapView) return;
-  uvScene.remove(unwrapView);
-  const seen = new Set();
-  unwrapView.traverse((obj) => {
-    if (obj.geometry && !seen.has(obj.geometry)) {
-      seen.add(obj.geometry);
-      obj.geometry.dispose();
-    }
-    if (obj.material && !seen.has(obj.material)) {
-      seen.add(obj.material);
-      obj.material.dispose();
-    }
-  });
-  unwrapView = null;
-}
-
-function showUnwrap(material) {
-  clearUnwrap();
-  if (!studio || !material) return;
-  unwrapView = buildUvUnwrap(studio.vrm.scene, material);
-  uvScene.add(unwrapView);
-  frameUvCamera();
-}
 
 showGridEl.addEventListener("change", () => {
   grid.visible = showGridEl.checked;
@@ -216,7 +141,7 @@ backLightEl.addEventListener("change", () => {
 
 syltoonEl?.addEventListener("change", () => {
   applyShader();
-  shaderPanelEl?.classList.toggle("disabled", syltoonEl.checked === false);
+  if (shaderPanelEl) shaderPanelEl.hidden = !syltoonEl.checked;
   if (syltoonEl.checked) mountSylToonPanel(studio.vrm.scene);
 });
 
@@ -287,7 +212,7 @@ skinGlossEl.addEventListener("change", () => {
 sidebarToggle.addEventListener("click", () => {
   sidebarEl.classList.toggle("collapsed");
   sidebarToggle.textContent = sidebarEl.classList.contains("collapsed") ? "⟩" : "⟨";
-  requestAnimationFrame(() => frameUvCamera());
+
 });
 
 function resize() {
@@ -297,7 +222,6 @@ function resize() {
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
   composer.setSize(w, h);
-  frameUvCamera();
 }
 window.addEventListener("resize", resize);
 resize();
@@ -473,7 +397,7 @@ async function loadVrm() {
   await mountRetexture({
     imagesManifest: studio.imagesManifest,
     textureBaseUrl: host.textureBaseUrl,
-    onUnwrap: showUnwrap,
+
   });
 
   await setupAnimationUI(host.animationFiles);
@@ -526,12 +450,11 @@ function animate() {
   requestAnimationFrame(animate);
   const delta = clock.getDelta();
   controls.update();
-  uvControls.update();
   studio?.update(delta);
   outlineHull?.sync(renderer);
   const abRendered = abView?.render();
   if (!abRendered) composer.render();
-  uvRenderer.render(uvScene, uvCamera);
+
 }
 animate();
 
