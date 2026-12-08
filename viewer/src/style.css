@@ -479,3 +479,6 @@ button:disabled {
     transform: translateY(calc(100% - 48px));
   }
 }
+.hint.error {
+  color: #f87171;
+}

@@ -395,9 +395,9 @@ async function loadVrm() {
   await setSkinGloss(studio.vrm.scene, skinGlossEl.checked, textureBaseUrl);
 
   await mountRetexture({
+    studio,
     imagesManifest: studio.imagesManifest,
     textureBaseUrl: host.textureBaseUrl,
-
   });
 
   await setupAnimationUI(host.animationFiles);

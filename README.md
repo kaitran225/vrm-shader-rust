@@ -94,6 +94,19 @@ Renders 23 headless shots (default parity, each feature, presets) and fails on a
 
 Property map and dropped features: `viewer/src/syltoon/SylToon.map.md`.
 
+## Texture exchange
+
+A variant is a complete garment design painted on an existing UV layout, so one mesh can read as a coat, a dress or a jacket without new geometry. Full contract: [docs/TEXTURE_EXCHANGE.md](./docs/TEXTURE_EXCHANGE.md).
+
+| Command | What |
+|---------|------|
+| `npm run texture:exchange -- --list` | list baseColor images, their materials and variants |
+| `npm run texture:prompt -- --material <name> --style "�"` | write a Codex-ready pack to `textures/exchange/<index>/prompt.md` |
+| `npm run texture:exchange -- --material <name> --in out.png --variant <id> --style "�"` | validate, copy, thumbnail and register |
+| `npm run texture:check` | round-trip the CLI and a wrong-size rejection |
+
+In the app: **UV ? Material ? Texture** lists Embedded, Custom paint, swaps and exchange variants (labelled by style). **Import PNG** previews a local file; **Clear** restores the embedded texture.
+
 ## Production build
 
 ```powershell

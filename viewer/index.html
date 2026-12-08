@@ -50,6 +50,16 @@
               <span>Material</span>
               <select id="retexture-layer-select"></select>
             </label>
+            <label class="field">
+              <span>Texture</span>
+              <select id="retexture-texture-select"></select>
+            </label>
+            <div class="row">
+              <button type="button" id="texture-import-btn" class="btn-secondary">Import PNG</button>
+              <button type="button" id="texture-clear-btn" class="btn-secondary">Clear</button>
+            </div>
+            <input type="file" id="texture-import-input" accept="image/png,image/webp" hidden />
+            <p id="texture-status" class="hint"></p>
             <div class="uv-base-links" id="uv-base-links" hidden>
               <div class="btn-row">
                 <a id="uv-link-template" class="btn-secondary" download>Template</a>
