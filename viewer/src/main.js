@@ -60,6 +60,7 @@ scene.add(grid);
 
 /** @type {Awaited<ReturnType<typeof createStudio>> | null} */
 let studio = null;
+let textureBaseUrl = "/textures/";
 /** @type {THREE.Group | null} */
 let unwrapView = null;
 const clock = new THREE.Clock();
@@ -141,7 +142,7 @@ showGridEl.addEventListener("change", () => {
 });
 
 skinGlossEl.addEventListener("change", () => {
-  if (studio) setSkinGloss(studio.vrm.scene, skinGlossEl.checked);
+  if (studio) setSkinGloss(studio.vrm.scene, skinGlossEl.checked, textureBaseUrl);
 });
 
 sidebarToggle.addEventListener("click", () => {
@@ -194,6 +195,7 @@ async function setupAnimationUI(animationFiles) {
 
 async function loadVrm() {
   const host = await loadHostConfig();
+  textureBaseUrl = host.textureBaseUrl;
   studio = await createStudio({
     parent: scene,
     vrmUrl: host.vrmUrl,
@@ -209,7 +211,7 @@ async function loadVrm() {
     console.warn("Wardrobe materials not found on model:", audit.missing);
   }
 
-  setSkinGloss(studio.vrm.scene, skinGlossEl.checked);
+  await setSkinGloss(studio.vrm.scene, skinGlossEl.checked, textureBaseUrl);
 
   await mountRetexture({
     imagesManifest: studio.imagesManifest,
