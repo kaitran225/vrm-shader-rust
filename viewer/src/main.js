@@ -5,6 +5,7 @@ import { createStudio, listAnimationFiles } from "./studio.js";
 import { loadHostConfig } from "./host.js";
 import { buildUvUnwrap } from "./uvUnwrap.js";
 import { setSkinGloss } from "./skinGloss.js";
+import { applySylToon } from "./syltoon/SylToonMaterial.js";
 import { formatLoadError } from "./loadError.js";
 import { failLoader, finishLoader, setLoader } from "./loader.js";
 
@@ -209,6 +210,10 @@ async function loadVrm() {
   const audit = studio.wardrobeCtl.audit();
   if (audit.missing.length) {
     console.warn("Wardrobe materials not found on model:", audit.missing);
+  }
+
+  if (new URLSearchParams(location.search).get("shader") === "syltoon") {
+    applySylToon(studio.vrm.scene);
   }
 
   await setSkinGloss(studio.vrm.scene, skinGlossEl.checked, textureBaseUrl);
