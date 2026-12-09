@@ -73,7 +73,8 @@ const renderer = new THREE.WebGLRenderer({
   antialias: false,
   alpha: false,
 });
-renderer.setPixelRatio(1);
+const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+renderer.setPixelRatio(pixelRatio);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.98;
@@ -120,7 +121,7 @@ function buildComposer(samples = msaaSamples) {
     samples,
   });
   composer = new EffectComposer(renderer, target);
-  composer.setPixelRatio(1);
+  composer.setPixelRatio(pixelRatio);
   composer.addPass(new RenderPass(scene, camera));
   ssao = new SSAOPass(scene, camera, Math.max(1, size.x), Math.max(1, size.y));
   ssao.kernelRadius = 6;
@@ -135,6 +136,7 @@ function buildComposer(samples = msaaSamples) {
   composer.addPass(new OutputPass());
   if (asciiState.config) {
     asciiPass = new AsciiPass(asciiState.config);
+    asciiPass.setPixelRatio(pixelRatio);
     asciiPass.enabled = asciiState.enabled;
     if (asciiState.controls) {
       asciiPass.setCellSize(asciiState.controls.cellSize);

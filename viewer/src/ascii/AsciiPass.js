@@ -23,6 +23,7 @@ uniform sampler2D uFill;
 uniform sampler2D uEdges;
 uniform vec2 uResolution;
 uniform float uCell;
+uniform float uRatio;
 uniform float uBlackPoint;
 uniform float uExposure;
 uniform float uAttenuation;
@@ -41,7 +42,7 @@ float lumaAt(vec2 uv) {
 }
 
 void main() {
-  float cellPx = uCell;
+  float cellPx = uCell * uRatio;
   vec2 px = vUv * uResolution;
   vec2 cell = floor(px / cellPx);
   vec2 local = fract(px / cellPx);
@@ -113,6 +114,7 @@ export class AsciiPass extends Pass {
     super();
     this.config = {
       cellSize: 6,
+      pixelRatio: 1,
       blackPoint: 0.05,
       exposure: 1,
       attenuation: 1,
@@ -130,6 +132,7 @@ export class AsciiPass extends Pass {
       uEdges: { value: loadAtlas(edgesAtlasUrl) },
       uResolution: { value: new THREE.Vector2(1, 1) },
       uCell: { value: this.config.cellSize },
+      uRatio: { value: this.config.pixelRatio ?? 1 },
       uBlackPoint: { value: this.config.blackPoint },
       uExposure: { value: this.config.exposure },
       uAttenuation: { value: this.config.attenuation },
@@ -150,8 +153,12 @@ export class AsciiPass extends Pass {
     this.quad = new FullScreenQuad(this.material);
   }
 
+  setPixelRatio(ratio) {
+    this.uniforms.uRatio.value = Math.max(1, Math.min(3, Number(ratio) || 1));
+  }
+
   setCellSize(size) {
-    this.uniforms.uCell.value = Math.max(4, Math.min(16, Number(size) || 8));
+    this.uniforms.uCell.value = Math.max(2, Math.min(16, Number(size) || 6));
   }
 
   setColor(on) {
