@@ -24,6 +24,7 @@ uniform sampler2D uEdges;
 uniform vec2 uResolution;
 uniform float uCell;
 uniform float uRatio;
+uniform float uCellAspect;
 uniform float uBlackPoint;
 uniform float uExposure;
 uniform float uAttenuation;
@@ -42,7 +43,7 @@ float lumaAt(vec2 uv) {
 }
 
 void main() {
-  float cellPx = uCell * uRatio;
+  vec2 cellPx = vec2(uCell * uRatio, uCell * uRatio * uCellAspect);
   vec2 px = vUv * uResolution;
   vec2 cell = floor(px / cellPx);
   vec2 local = fract(px / cellPx);
@@ -56,7 +57,7 @@ void main() {
   bool inkable = luma > uBlackPoint;
 
   if (inkable && uUseEdges > 0.5) {
-    vec2 s = vec2(cellPx) / uResolution;
+    vec2 s = cellPx / uResolution;
     float tl = lumaAt(center + vec2(-s.x, -s.y));
     float tc = lumaAt(center + vec2(0.0, -s.y));
     float tr = lumaAt(center + vec2(s.x, -s.y));
@@ -115,6 +116,7 @@ export class AsciiPass extends Pass {
     this.config = {
       cellSize: 6,
       pixelRatio: 1,
+      cellAspect: 1,
       blackPoint: 0.05,
       exposure: 1,
       attenuation: 1,
@@ -133,6 +135,7 @@ export class AsciiPass extends Pass {
       uResolution: { value: new THREE.Vector2(1, 1) },
       uCell: { value: this.config.cellSize },
       uRatio: { value: this.config.pixelRatio ?? 1 },
+      uCellAspect: { value: this.config.cellAspect ?? 1 },
       uBlackPoint: { value: this.config.blackPoint },
       uExposure: { value: this.config.exposure },
       uAttenuation: { value: this.config.attenuation },
@@ -155,6 +158,10 @@ export class AsciiPass extends Pass {
 
   setPixelRatio(ratio) {
     this.uniforms.uRatio.value = Math.max(1, Math.min(3, Number(ratio) || 1));
+  }
+
+  setCellAspect(aspect) {
+    this.uniforms.uCellAspect.value = Math.max(1, Math.min(2, Number(aspect) || 1));
   }
 
   setCellSize(size) {

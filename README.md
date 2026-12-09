@@ -70,7 +70,7 @@ Open `http://127.0.0.1:5173/` � everything is in the sidebar: SylToon on/off, 
 | `warm` | Warm fresnel rim, soft ramp — closest to the reference renders |
 | `flat` | Shading off |
 
-**Render quality:** MSAA (4x by default) on the post-processing target, ACES tone mapping, bloom, anisotropic filtering on all VRM textures. All adjustable from the Scene panel.
+**Post:** a colour-grade pass (Saturation, Contrast, vibrance) and an unsharp pass (Sharpen) run after tone mapping; both have sliders under Render. **Render quality:** MSAA (4x by default) on the post-processing target, ACES tone mapping, bloom, anisotropic filtering on all VRM textures. All adjustable from the Scene panel.
 
 **Outline:** a runtime inverted hull (`viewer/src/syltoon/outlineHull.js`) gives every opaque mesh a screen-constant contour. Configure it with the top-level `outline` block in `syltoon.json` (`enabled`, `widthPx`, `color`) and toggle it with **Outline** in the Scene panel.
 

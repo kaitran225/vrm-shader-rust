@@ -10,5 +10,6 @@
   "exposure": 1.2,
   "attenuation": 1,
   "asciiColor": "#dfe7ff",
-  "background": "#07080b"
+  "background": "#07080b",
+  "cellAspect": 1
 }

@@ -72,6 +72,7 @@
               <label class="switch-row"><span>Colour</span><input type="checkbox" id="ascii-color" class="switch" /></label>
               <label class="switch-row"><span>Edges</span><input type="checkbox" id="ascii-edges" class="switch" /></label>
               <label class="switch-row"><span>Invert</span><input type="checkbox" id="ascii-invert" class="switch" /></label>
+              <label class="switch-row"><span>Tall cells</span><input type="checkbox" id="ascii-tall" class="switch" /></label>
               <div class="slider-field">
                 <span>Cell</span><output id="ascii-columns-value">6 px</output>
                 <input type="range" id="ascii-columns" min="2" max="16" step="1" value="6" />
@@ -95,6 +96,18 @@
               <div class="slider-field">
                 <span>Exposure</span><output id="exposure-value">0.98</output>
                 <input type="range" id="exposure" min="0.4" max="1.8" step="0.01" value="0.98" />
+              </div>
+              <div class="slider-field">
+                <span>Saturation</span><output id="grade-saturation-value">1.12</output>
+                <input type="range" id="grade-saturation" min="0.6" max="1.8" step="0.01" value="1.12" />
+              </div>
+              <div class="slider-field">
+                <span>Contrast</span><output id="grade-contrast-value">1.04</output>
+                <input type="range" id="grade-contrast" min="0.8" max="1.4" step="0.01" value="1.04" />
+              </div>
+              <div class="slider-field">
+                <span>Sharpen</span><output id="sharpen-value">0.25</output>
+                <input type="range" id="sharpen" min="0" max="1" step="0.05" value="0.25" />
               </div>
               <label class="field">
                 <span>Quality</span>

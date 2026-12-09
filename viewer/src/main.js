@@ -8,6 +8,8 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { createStudio, listAnimationFiles } from "./studio.js";
 import { mountDebugHandle } from "./debugHandle.js";
 import { AsciiPass } from "./ascii/AsciiPass.js";
+import { ColorGradePass } from "./post/ColorGradePass.js";
+import { SharpenPass } from "./post/SharpenPass.js";
 import { loadHostConfig } from "./host.js";
 import { setSkinGloss } from "./skinGloss.js";
 import { applySylToon, applySylToonPreset, exportSylToonValues, listSylToonControls, listSylToonMaterials, readSylToonValues, removeSylToon, setSylToonValues } from "./syltoon/SylToonMaterial.js";
@@ -35,6 +37,13 @@ const asciiEdgesEl = document.getElementById("ascii-edges");
 const asciiInvertEl = document.getElementById("ascii-invert");
 const asciiColumnsEl = document.getElementById("ascii-columns");
 const asciiColumnsValueEl = document.getElementById("ascii-columns-value");
+const asciiTallEl = document.getElementById("ascii-tall");
+const gradeSaturationEl = document.getElementById("grade-saturation");
+const gradeContrastEl = document.getElementById("grade-contrast");
+const gradeSaturationValueEl = document.getElementById("grade-saturation-value");
+const gradeContrastValueEl = document.getElementById("grade-contrast-value");
+const sharpenEl = document.getElementById("sharpen");
+const sharpenValueEl = document.getElementById("sharpen-value");
 const shaderPanelEl = document.getElementById("shader-panel");
 const shaderConfigToggle = document.getElementById("shader-config-toggle");
 const shaderConfigClose = document.getElementById("shader-config-close");
@@ -58,6 +67,8 @@ const secondLightEl = document.getElementById("second-light");
 const backLightEl = document.getElementById("back-light");
 let outlineHull = null;
 let asciiPass = null;
+let gradePass = null;
+let sharpenPass = null;
 const asciiState = { config: null, enabled: false };
 let abView = null;
 let shaderPanelListeners = null;
@@ -114,6 +125,10 @@ function buildComposer(samples = msaaSamples) {
   msaaSamples = samples;
   asciiPass?.dispose();
   asciiPass = null;
+  gradePass?.dispose();
+  gradePass = null;
+  sharpenPass?.dispose();
+  sharpenPass = null;
   composer?.dispose();
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   const target = new THREE.WebGLRenderTarget(Math.max(1, size.x), Math.max(1, size.y), {
@@ -134,6 +149,11 @@ function buildComposer(samples = msaaSamples) {
   bloom.enabled = bloom.strength > 0;
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  gradePass = new ColorGradePass({
+    saturation: Number(gradeSaturationEl?.value ?? 1.12),
+    contrast: Number(gradeContrastEl?.value ?? 1.04),
+  });
+  composer.addPass(gradePass);
   if (asciiState.config) {
     asciiPass = new AsciiPass(asciiState.config);
     asciiPass.setPixelRatio(pixelRatio);
@@ -146,6 +166,8 @@ function buildComposer(samples = msaaSamples) {
     }
     composer.addPass(asciiPass);
   }
+  sharpenPass = new SharpenPass({ amount: Number(sharpenEl?.value ?? 0.25) });
+  composer.addPass(sharpenPass);
 }
 
 function syncComposer(rebuild = false) {
@@ -223,6 +245,19 @@ function applyQuality(level) {
 }
 
 qualityEl?.addEventListener("change", () => applyQuality(qualityEl.value));
+
+gradeSaturationEl?.addEventListener("input", () => {
+  gradeSaturationValueEl.textContent = Number(gradeSaturationEl.value).toFixed(2);
+  gradePass?.setSaturation(gradeSaturationEl.value);
+});
+gradeContrastEl?.addEventListener("input", () => {
+  gradeContrastValueEl.textContent = Number(gradeContrastEl.value).toFixed(2);
+  gradePass?.setContrast(gradeContrastEl.value);
+});
+sharpenEl?.addEventListener("input", () => {
+  sharpenValueEl.textContent = Number(sharpenEl.value).toFixed(2);
+  sharpenPass?.setAmount(sharpenEl.value);
+});
 
 abEl?.addEventListener("change", () => {
   abView?.setEnabled(abEl.checked);
