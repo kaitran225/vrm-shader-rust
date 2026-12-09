@@ -5,8 +5,9 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { SSAOPass } from "three/examples/jsm/postprocessing/SSAOPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { mountRetexture } from "./mountRetexture.js";
 import { createStudio, listAnimationFiles } from "./studio.js";
+import { mountDebugHandle } from "./debugHandle.js";
+import { AsciiPass } from "./ascii/AsciiPass.js";
 import { loadHostConfig } from "./host.js";
 import { setSkinGloss } from "./skinGloss.js";
 import { applySylToon, applySylToonPreset, exportSylToonValues, listSylToonControls, listSylToonMaterials, readSylToonValues, removeSylToon, setSylToonValues } from "./syltoon/SylToonMaterial.js";
@@ -28,6 +29,12 @@ const showGridEl = document.getElementById("show-grid");
 const skinGlossEl = document.getElementById("skin-gloss");
 const sidebarEl = document.getElementById("sidebar");
 const sidebarToggle = document.getElementById("sidebar-toggle");
+const asciiModeEl = document.getElementById("ascii-mode");
+const asciiColorEl = document.getElementById("ascii-color");
+const asciiEdgesEl = document.getElementById("ascii-edges");
+const asciiInvertEl = document.getElementById("ascii-invert");
+const asciiColumnsEl = document.getElementById("ascii-columns");
+const asciiColumnsValueEl = document.getElementById("ascii-columns-value");
 const shaderPanelEl = document.getElementById("shader-panel");
 const shaderConfigToggle = document.getElementById("shader-config-toggle");
 const shaderConfigClose = document.getElementById("shader-config-close");
@@ -50,6 +57,8 @@ const glitterEl = document.getElementById("glitter");
 const secondLightEl = document.getElementById("second-light");
 const backLightEl = document.getElementById("back-light");
 let outlineHull = null;
+let asciiPass = null;
+const asciiState = { config: null, enabled: false };
 let abView = null;
 let shaderPanelListeners = null;
 let shaderPanelMounted = false;
@@ -61,10 +70,10 @@ function setStatus(text, isError = false) {
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
-  antialias: true,
+  antialias: false,
   alpha: false,
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setPixelRatio(1);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.98;
@@ -98,17 +107,20 @@ scene.add(backLight);
 let composer = null;
 let bloom = null;
 let ssao = null;
-let msaaSamples = 2;
+let msaaSamples = 0;
 
 function buildComposer(samples = msaaSamples) {
   msaaSamples = samples;
+  asciiPass?.dispose();
+  asciiPass = null;
+  composer?.dispose();
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   const target = new THREE.WebGLRenderTarget(Math.max(1, size.x), Math.max(1, size.y), {
     type: THREE.HalfFloatType,
     samples,
   });
   composer = new EffectComposer(renderer, target);
-  composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  composer.setPixelRatio(1);
   composer.addPass(new RenderPass(scene, camera));
   ssao = new SSAOPass(scene, camera, Math.max(1, size.x), Math.max(1, size.y));
   ssao.kernelRadius = 6;
@@ -117,11 +129,39 @@ function buildComposer(samples = msaaSamples) {
   ssao.enabled = contactEl?.checked === true;
   composer.addPass(ssao);
   bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.35, 1.15);
+  bloom.strength = Number(bloomEl?.value ?? 0);
+  bloom.enabled = bloom.strength > 0;
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  if (asciiState.config) {
+    asciiPass = new AsciiPass(asciiState.config);
+    asciiPass.enabled = asciiState.enabled;
+    if (asciiState.controls) {
+      asciiPass.setCellSize(asciiState.controls.cellSize);
+      asciiPass.setColor(asciiState.controls.color);
+      asciiPass.setEdges(asciiState.controls.edges);
+      asciiPass.setInvert(asciiState.controls.invert);
+    }
+    composer.addPass(asciiPass);
+  }
 }
 
-buildComposer();
+function syncComposer(rebuild = false) {
+  msaaSamples = Number(aaEl?.value ?? 0);
+  const needed =
+    asciiState.enabled || msaaSamples > 0 || contactEl?.checked || Number(bloomEl?.value ?? 0) > 0;
+  if (!needed) {
+    asciiPass?.dispose();
+    asciiPass = null;
+    composer?.dispose();
+    composer = null;
+    ssao = null;
+    bloom = null;
+    return;
+  }
+  if (rebuild || !composer) buildComposer(msaaSamples);
+  composer?.setSize(canvas.clientWidth, canvas.clientHeight);
+}
 
 const grid = new THREE.GridHelper(4, 16, 0x333540, 0x25262c);
 scene.add(grid);
@@ -170,8 +210,8 @@ function applyQuality(level) {
   const preset = level === "fast"
     ? { aa: "0", bloom: "0", outline: false }
     : level === "quality"
-      ? { aa: "4", bloom: "0.28", outline: true }
-      : { aa: "2", bloom: "0.22", outline: false };
+      ? { aa: "2", bloom: "0.22", outline: true }
+      : { aa: "0", bloom: "0.08", outline: false };
   aaEl.value = preset.aa;
   bloomEl.value = preset.bloom;
   outlineEl.checked = preset.outline;
@@ -189,11 +229,11 @@ abEl?.addEventListener("change", () => {
 
 contactEl?.addEventListener("change", () => {
   if (ssao) ssao.enabled = contactEl.checked;
+  syncComposer();
 });
 
 aaEl?.addEventListener("change", () => {
-  buildComposer(Number(aaEl.value));
-  composer.setSize(canvas.clientWidth, canvas.clientHeight);
+  syncComposer(true);
 });
 
 bloomEl?.addEventListener("input", () => {
@@ -203,6 +243,7 @@ bloomEl?.addEventListener("input", () => {
     bloom.strength = value;
     bloom.enabled = value > 0;
   }
+  syncComposer();
 });
 
 exposureEl?.addEventListener("input", () => {
@@ -224,11 +265,19 @@ skinGlossEl.addEventListener("change", () => {
   if (studio) setSkinGloss(studio.vrm.scene, skinGlossEl.checked, textureBaseUrl);
 });
 
-sidebarToggle.addEventListener("click", () => {
-  sidebarEl.classList.toggle("collapsed");
-  sidebarToggle.textContent = sidebarEl.classList.contains("collapsed") ? "⟩" : "⟨";
+const sidebarTab = document.getElementById("sidebar-tab");
 
+function setSidebarCollapsed(collapsed) {
+  sidebarEl.classList.toggle("collapsed", collapsed);
+  sidebarToggle.textContent = collapsed ? "›" : "‹";
+  if (sidebarTab) sidebarTab.hidden = !collapsed;
+}
+
+sidebarToggle.addEventListener("click", () => {
+  setSidebarCollapsed(!sidebarEl.classList.contains("collapsed"));
 });
+
+sidebarTab?.addEventListener("click", () => setSidebarCollapsed(false));
 
 function resize() {
   const w = canvas.clientWidth;
@@ -236,7 +285,7 @@ function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
-  composer.setSize(w, h);
+  composer?.setSize(w, h);
 }
 window.addEventListener("resize", resize);
 resize();
@@ -310,7 +359,7 @@ function mountSylToonPanel(root) {
     onReset: () => {
       setSylToonValues(root, initial, { target });
       panel?.syncAll(readSylToonValues(root, keys, { target }));
-      if (shaderPresetEl) shaderPresetEl.value = "default";
+      if (shaderPresetEl) shaderPresetEl.value = studio?.syltoonConfig?.startPreset ?? "default";
     },
   });
 
@@ -342,7 +391,7 @@ function mountSylToonPanel(root) {
     option.textContent = name;
     shaderPresetEl.appendChild(option);
   }
-  shaderPresetEl.value = "default";
+  shaderPresetEl.value = config.startPreset ?? "default";
   shaderPresetEl.addEventListener("change", () => {
     applySylToonPreset(root, config, shaderPresetEl.value);
     panel?.syncAll(readSylToonValues(root, keys));
@@ -392,7 +441,7 @@ async function loadVrm() {
 
   applyShader();
   const outlineConfig = studio.syltoonConfig?.outline ?? {};
-  outlineEl.checked = outlineConfig.enabled !== false;
+  outlineEl.checked = false;
   outlineHull = setOutlineHull(studio.vrm.scene, { ...outlineConfig, enabled: outlineEl.checked });
   abView = createAbView({ renderer, scene, camera, source: studio.vrm.scene });
 
@@ -409,13 +458,9 @@ async function loadVrm() {
 
   await setSkinGloss(studio.vrm.scene, skinGlossEl.checked, textureBaseUrl);
 
-  await mountRetexture({
-    studio,
-    imagesManifest: studio.imagesManifest,
-    textureBaseUrl: host.textureBaseUrl,
-  });
-
   await setupAnimationUI(host.animationFiles);
+
+  mountDebugHandle({ studio });
 
   if (studio.textureErrors.length) {
     console.warn("Texture load issues:", studio.textureErrors);
@@ -461,6 +506,56 @@ loopEl.addEventListener("change", () => {
   studio?.setLoop(loopEl.checked);
 });
 
+async function setupAscii() {
+  let config = null;
+  try {
+    const response = await fetch("/ascii.json");
+    if (response.ok) config = await response.json();
+  } catch {
+    config = null;
+  }
+  if (!config) return;
+  asciiState.config = config;
+  asciiState.enabled = Boolean(config.enabled);
+
+  asciiModeEl.checked = asciiState.enabled;
+  asciiColorEl.checked = config.color !== false;
+  asciiEdgesEl.checked = config.edges !== false;
+  asciiInvertEl.checked = Boolean(config.invert);
+  asciiColumnsEl.value = String(config.cellSize ?? 8);
+  asciiColumnsValueEl.textContent = `${asciiColumnsEl.value} px`;
+
+  const apply = () => {
+    asciiState.controls = {
+      cellSize: Number(asciiColumnsEl.value),
+      color: asciiColorEl.checked,
+      edges: asciiEdgesEl.checked,
+      invert: asciiInvertEl.checked,
+    };
+    if (!asciiPass) return;
+    asciiPass.setCellSize(asciiState.controls.cellSize);
+    asciiPass.setColor(asciiState.controls.color);
+    asciiPass.setEdges(asciiState.controls.edges);
+    asciiPass.setInvert(asciiState.controls.invert);
+  };
+
+  asciiModeEl.addEventListener("change", () => {
+    asciiState.enabled = asciiModeEl.checked;
+    apply();
+    syncComposer(true);
+  });
+  asciiColorEl.addEventListener("change", apply);
+  asciiEdgesEl.addEventListener("change", apply);
+  asciiInvertEl.addEventListener("change", apply);
+  asciiColumnsEl.addEventListener("input", () => {
+    asciiColumnsValueEl.textContent = `${asciiColumnsEl.value} px`;
+    apply();
+  });
+
+  apply();
+  if (asciiState.enabled) syncComposer(true);
+}
+
 function animate() {
   requestAnimationFrame(animate);
   const delta = clock.getDelta();
@@ -468,9 +563,13 @@ function animate() {
   studio?.update(delta);
   outlineHull?.sync(renderer);
   const abRendered = abView?.render();
-  if (!abRendered) composer.render();
-
+  if (!abRendered) {
+    if (composer) composer.render();
+    else renderer.render(scene, camera);
+  }
 }
+setupAscii();
+
 animate();
 
 loadVrm().catch((e) => {

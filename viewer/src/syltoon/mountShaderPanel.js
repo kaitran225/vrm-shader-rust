@@ -90,13 +90,24 @@ export function mountShaderPanel({ container, resetButton, controls, onChange, o
   container.textContent = "";
   let rows = 0;
 
+  const search = document.createElement("input");
+  search.type = "search";
+  search.className = "shader-search-input";
+  search.placeholder = "Filter uniforms";
+  const searchWrap = document.createElement("label");
+  searchWrap.className = "shader-search";
+  searchWrap.appendChild(search);
+  container.appendChild(searchWrap);
+
+  const entries = [];
+
   for (const group of groupControls(controls)) {
     const details = document.createElement("details");
     details.className = "slider-group";
     details.open = rows < INITIAL_ROWS;
 
     const summary = document.createElement("summary");
-    summary.textContent = group.name;
+    summary.textContent = `${group.name} (${group.controls.length})`;
     details.appendChild(summary);
 
     for (const control of group.controls) {
@@ -106,8 +117,21 @@ export function mountShaderPanel({ container, resetButton, controls, onChange, o
       rows += 1;
     }
 
+    entries.push({
+      details,
+      labels: group.controls.map((control) => String(control.label ?? "").toLowerCase()),
+    });
     container.appendChild(details);
   }
+
+  search.addEventListener("input", () => {
+    const query = search.value.trim().toLowerCase();
+    for (const entry of entries) {
+      const hit = !query || entry.labels.some((label) => label.includes(query));
+      entry.details.hidden = !hit;
+      if (hit && query) entry.details.open = true;
+    }
+  });
 
   const sync = (key, value) => {
     const field = fields.get(key);

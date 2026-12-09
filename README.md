@@ -1,6 +1,6 @@
 # Sylvia — VRM Studio
 
-Browser viewer for the Sylvia VRM: outfit from `wardrobe.json`, VRMA animations, texture swaps, UV paint bases.
+Browser renderer for the Sylvia VRM: wardrobe outfit, VRMA animations, SylToon shader.
 
 **Agents:** see [AGENTS.md](./AGENTS.md) for architecture, user constraints, and handoff notes.
 
@@ -22,7 +22,6 @@ Open the URL Vite prints (usually `http://localhost:5173`). Do **not** open `ind
 
 | Sidebar | What it does |
 |---------|----------------|
-| **Retexture** | Pick a material → **Swap texture** (built-in pattern maps). |
 | **Animation** | Choose a `.vrma` clip; **idle** plays on load when present. |
 | **Shader** | SylToon: preset, per-material target, every uniform grouped, copy JSON. |
 | **Scene** | SylToon on/off, glitter, outline, floor grid, skin gloss, second light, back rim, anti-alias (off/2x/4x), bloom, exposure. |
@@ -42,7 +41,7 @@ Drop new `.vrma` files into `animations/` and refresh the page.
 
 ## Textures
 
-Rebuild embedded extracts, swap maps, and UV bases after changing `model/Sylvia.vrm` or the pipeline:
+Rebuild the extracted maps after changing `model/Sylvia.vrm` or the pipeline:
 
 ```powershell
 cd viewer
@@ -53,10 +52,6 @@ npm run textures
 |--------|----------|
 | Extracted glTF images | `textures/embedded/` |
 | Per-material maps (viewer manifest) | `textures/manifest.json` |
-| Pattern swaps | `textures/swaps/`, `textures/swaps-manifest.json` |
-| UV paint templates | `textures/uv-bases/`, `textures/uv-bases-manifest.json` |
-
-**Custom full replacement:** paint `textures/uv-bases/by_image/<index>/paint-base.png`, export same size as PNG `textures/custom/by_image/<index>.png`, refresh — **Your custom paint** appears in the swap list when that file exists.
 
 ## SylToon shader
 
@@ -94,18 +89,39 @@ Renders 23 headless shots (default parity, each feature, presets) and fails on a
 
 Property map and dropped features: `viewer/src/syltoon/SylToon.map.md`.
 
-## Texture exchange
+## ASCII mode
 
-A variant is a complete garment design painted on an existing UV layout, so one mesh can read as a coat, a dress or a jacket without new geometry. Full contract: [docs/TEXTURE_EXCHANGE.md](./docs/TEXTURE_EXCHANGE.md).
+A single fullscreen pass ported from **AcerolaFX** `AcerolaFX_ASCII.fx` (MIT): 8x8 glyph
+atlases (`fillASCII.png`, 10 fill levels; `edgesASCII.png`, 5 edge directions), per-cell
+dominant edge direction from a luminance Sobel, and a 10-step fill ramp. The character
+colour blends between the pass tint and the source pixel.
 
-| Command | What |
-|---------|------|
-| `npm run texture:exchange -- --list` | list baseColor images, their materials and variants |
-| `npm run texture:prompt -- --material <name> --style "�"` | write a Codex-ready pack to `textures/exchange/<index>/prompt.md` |
-| `npm run texture:exchange -- --material <name> --in out.png --variant <id> --style "�"` | validate, copy, thumbnail and register |
-| `npm run texture:check` | round-trip the CLI and a wrong-size rejection |
+Toggle in **Scene → Output → ASCII**, then:
 
-In the app: **UV ? Material ? Texture** lists Embedded, Custom paint, swaps and exchange variants (labelled by style). **Import PNG** previews a local file; **Clear** restores the embedded texture.
+- **Cell** — glyph size in pixels (4–16); smaller is finer.
+- **Colour** — blend the glyphs with the scene colour instead of the tint.
+- **Edges** — draw the edge-direction glyphs; off leaves the fill ramp only.
+- **Invert** — invert the fill ramp.
+
+`ascii.json` (repo root) sets the defaults:
+
+```json
+{
+  "cellSize": 6,
+  "blackPoint": 0.05,
+  "edges": false,
+  "edgeThreshold": 0.3,
+  "color": true,
+  "invert": false,
+  "exposure": 1,
+  "attenuation": 1,
+  "asciiColor": "#dfe7ff",
+  "background": "#07080b"
+}
+```
+
+Atlases and architecture: GarrettGunnell/AcerolaFX (MIT), copied into
+`viewer/src/ascii/atlas/`.
 
 ## Production build
 
@@ -149,7 +165,6 @@ const studio = await createStudio({
 });
 
 studio.applyOutfit("separates_002");
-await studio.applySwap(23, "/textures/swaps/by_image/23/denim.png");
 await studio.playAnimation("idle.vrma", { loop: true });
 
 function frame(dt) {
@@ -159,12 +174,30 @@ function frame(dt) {
 
 Serve the same `/model`, `/wardrobe.json`, `/textures`, and `/animations` paths (see `viewer/vite.config.js`), or pass absolute URLs. `three` and `@pixiv/three-vrm` must resolve to one copy.
 
+## MCP server
+
+`viewer/mcp/sylvia-mcp.mjs` is a stdio MCP server that drives the running dev app (Puppeteer + the dev-only `window.sylvia` handle). Start the viewer first, then point a client at it:
+
+```json
+{
+  "mcp": {
+    "sylvia": {
+      "type": "local",
+      "command": ["node", "E:/sylvia/viewer/mcp/sylvia-mcp.mjs"],
+      "enabled": true
+    }
+  }
+}
+```
+
+Tools: status, screenshot, list materials, hide/show materials, list/play/pause animations. The handle is mounted only when `import.meta.env.DEV`, so a production build exposes nothing. Details: [docs/MCP.md](./docs/MCP.md).
+
 ## Layout
 
 ```
 model/Sylvia.vrm      Avatar
 wardrobe.json         Outfit config
 animations/*.vrma     Motion clips
-textures/             Extracted maps + swaps + UV bases
+textures/             Extracted maps + viewer manifest
 viewer/               Vite + Three.js app
 ```

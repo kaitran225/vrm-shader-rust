@@ -5,8 +5,7 @@
   "exports": {
     ".": "./src/studio.js",
     "./outfit": "./src/setOutfit.js",
-    "./textures": "./src/applyTextures.js",
-    "./retexture": "./src/retexture.js"
+    "./textures": "./src/applyTextures.js"
   },
   "scripts": {
     "dev": "vite",
@@ -18,9 +17,7 @@
     "wardrobe:sync-tops": "node scripts/sync-wardrobe-tops.mjs",
     "shader:shots": "node scripts/syltoon-shots.mjs",
     "presets:import": "node scripts/import-mingtoon-presets.mjs --write",
-    "texture:exchange": "node scripts/exchange-texture.mjs",
-    "texture:prompt": "node scripts/prompt-pack.mjs",
-    "texture:check": "node scripts/check-texture-exchange.mjs"
+    "mcp": "node mcp/sylvia-mcp.mjs"
   },
   "dependencies": {
     "@pixiv/three-vrm": "^3.4.2",

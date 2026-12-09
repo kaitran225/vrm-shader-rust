@@ -21,113 +21,96 @@
       <aside id="sidebar">
         <header class="sidebar-head">
           <h1>Sylvia</h1>
-          <button type="button" id="shader-config-toggle" class="btn-secondary">Shader settings</button>
+          <button type="button" id="shader-config-toggle" class="btn-secondary" title="Shader settings"><span class="btn-icon" aria-hidden="true">⚙</span><span class="btn-label">Shader settings</span></button>
           <button type="button" id="sidebar-toggle" class="btn-ghost" title="Collapse panel">
-            ⟨
+            ‹
           </button>
         </header>
 
         <div id="sidebar-panel" class="panel-scroll">
 
-          <section class="panel-section" id="retexture-panel">
-            <h2>UV</h2>
-            <label class="field">
-              <span>Layer</span>
-              <select id="retexture-layer-select"></select>
-            </label>
-            <label class="field">
-              <span>Texture</span>
-              <select id="retexture-texture-select"></select>
-            </label>
-            <div class="texture-preview-wrap" id="texture-preview-wrap" hidden>
-              <img id="texture-preview" class="texture-preview" alt="Selected texture preview" />
-            </div>
-            <p id="texture-status" class="hint"></p>
-          </section>
 
           <section class="panel-section">
             <h2>Animation</h2>
-            <label class="field">
-              <span>Clip</span>
-              <select id="animation-select" disabled></select>
-            </label>
-            <div class="row">
+            <select id="animation-select" class="select-wide" disabled></select>
+            <div class="anim-row">
               <button type="button" id="play-pause" disabled>Pause</button>
-              <label class="check">
-                <input type="checkbox" id="loop" checked />
-                Loop
+              <label class="switch-row compact">
+                <span>Loop</span>
+                <input type="checkbox" id="loop" class="switch" checked />
               </label>
             </div>
           </section>
 
           <section class="panel-section">
             <h2>Scene</h2>
-            <label class="check">
-              <input type="checkbox" id="syltoon" checked />
-              SylToon
-            </label>
-            <label class="check">
-              <input type="checkbox" id="glitter" />
-              Glitter
-            </label>
-            <label class="check">
-              <input type="checkbox" id="show-grid" checked />
-              Show floor grid
-            </label>
-            <label class="check">
-              <input type="checkbox" id="skin-gloss" checked />
-              Gloss
-            </label>
-            <label class="check">
-              <input type="checkbox" id="second-light" checked />
-              Second light
-            </label>
-            <label class="check">
-              <input type="checkbox" id="back-light" />
-              Back rim
-            </label>
-            <label class="check">
-              <input type="checkbox" id="outline-hull" checked />
-              Outline
-            </label>
-            <label class="check">
-              <input type="checkbox" id="ab-split" />
-              A/B split
-            </label>
-            <label class="check">
-              <input type="checkbox" id="contact-shading" />
-              Contact shading
-            </label>
-            <label class="field">
-              <span>Anti-alias</span>
-              <select id="aa-select">
-                <option value="0">Off</option>
-                <option value="2">2x</option>
-                <option value="2" selected>2x</option>
-                <option value="4">4x</option>
-              </select>
-            </label>
-            <div class="slider-field">
-              <span>Bloom</span><output id="bloom-value">0.22</output>
-              <input type="range" id="bloom" min="0" max="1" step="0.01" value="0.22" />
+
+            <div class="field-group">
+              <span class="field-group-label">Shader</span>
+              <label class="switch-row"><span>SylToon</span><input type="checkbox" id="syltoon" class="switch" checked /></label>
+              <label class="switch-row"><span>Glitter</span><input type="checkbox" id="glitter" class="switch" /></label>
+              <label class="switch-row"><span>Outline</span><input type="checkbox" id="outline-hull" class="switch" /></label>
+              <label class="switch-row"><span>A/B split</span><input type="checkbox" id="ab-split" class="switch" /></label>
             </div>
-            <div class="slider-field">
-              <span>Exposure</span><output id="exposure-value">0.98</output>
-              <input type="range" id="exposure" min="0.4" max="1.8" step="0.01" value="0.98" />
+
+            <div class="field-group">
+              <span class="field-group-label">Lighting</span>
+              <label class="switch-row"><span>Second light</span><input type="checkbox" id="second-light" class="switch" checked /></label>
+              <label class="switch-row"><span>Back rim</span><input type="checkbox" id="back-light" class="switch" /></label>
+              <label class="switch-row"><span>Skin gloss</span><input type="checkbox" id="skin-gloss" class="switch" checked /></label>
             </div>
-            <label class="field">
-              <span>Quality</span>
-              <select id="quality-select">
-                <option value="fast">Fast</option>
-                <option value="balanced" selected>Balanced</option>
-                <option value="quality">Quality</option>
-              </select>
-            </label>
+
+            <div class="field-group">
+              <span class="field-group-label">View</span>
+              <label class="switch-row"><span>Floor grid</span><input type="checkbox" id="show-grid" class="switch" checked /></label>
+              <label class="switch-row"><span>Contact shading</span><input type="checkbox" id="contact-shading" class="switch" /></label>
+            </div>
+
+            <div class="field-group">
+              <span class="field-group-label">Output</span>
+              <label class="switch-row"><span>ASCII</span><input type="checkbox" id="ascii-mode" class="switch" /></label>
+              <label class="switch-row"><span>Colour</span><input type="checkbox" id="ascii-color" class="switch" /></label>
+              <label class="switch-row"><span>Edges</span><input type="checkbox" id="ascii-edges" class="switch" /></label>
+              <label class="switch-row"><span>Invert</span><input type="checkbox" id="ascii-invert" class="switch" /></label>
+              <div class="slider-field">
+                <span>Cell</span><output id="ascii-columns-value">8 px</output>
+                <input type="range" id="ascii-columns" min="4" max="16" step="1" value="8" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-group-label">Render</span>
+              <label class="field">
+                <span>Anti-alias</span>
+                <select id="aa-select">
+                  <option value="0" selected>Off</option>
+                  <option value="2">2x</option>
+                  <option value="4">4x</option>
+                </select>
+              </label>
+              <div class="slider-field">
+                <span>Bloom</span><output id="bloom-value">0.22</output>
+                <input type="range" id="bloom" min="0" max="1" step="0.01" value="0" />
+              </div>
+              <div class="slider-field">
+                <span>Exposure</span><output id="exposure-value">0.98</output>
+                <input type="range" id="exposure" min="0.4" max="1.8" step="0.01" value="0.98" />
+              </div>
+              <label class="field">
+                <span>Quality</span>
+                <select id="quality-select">
+                  <option value="fast" selected>Fast</option>
+                  <option value="balanced">Balanced</option>
+                  <option value="quality">Quality</option>
+                </select>
+              </label>
+            </div>
           </section>
 
           <p id="status" class="status">Loading model…</p>
         </div>
       </aside>
+      <button type="button" id="sidebar-tab" class="sidebar-tab" title="Show panel" hidden>‹</button>
       <aside id="shader-panel" class="shader-config-panel" aria-label="Shader settings" hidden>
         <header class="shader-config-head">
           <h2>Shader settings</h2>

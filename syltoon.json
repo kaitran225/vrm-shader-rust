@@ -937,6 +937,79 @@
       "sylShadowReflBlend": 2,
       "sylShadowReflOpacity": 1,
       "sylShadowReflBaseColorInfluence": 0.7
+    },
+    "anime": {
+      "sylShadeMode": 0,
+      "sylShadeBorder": 0.52,
+      "sylShadeBlur": 0.14,
+      "sylShadeBrightness": 1.0,
+      "sylShadeFromMaterial": 0,
+      "sylShadeBaseMix": 1,
+      "sylShadeColor": [
+        0.72,
+        0.7,
+        0.8
+      ],
+      "sylBorderStrength": 0.18,
+      "sylBorderWidth": 0.18,
+      "sylBorderBlur": 0.25,
+      "sylBorderColor": [
+        1.0,
+        0.62,
+        0.42
+      ],
+      "sylBorderBaseMix": 0.5,
+      "sylBorderBlend": 1,
+      "sylRimMode": 1,
+      "sylRimStrength": 0.9,
+      "sylRimColor": [
+        1.15,
+        1.15,
+        1.15
+      ],
+      "sylRimBorder": 0.55,
+      "sylRimBlur": 0.3,
+      "sylRimShadowVisibility": 0.35,
+      "sylRimBaseColorInfluence": 0.45,
+      "sylRimSceneLightInfluence": 1,
+      "sylSpecStrength": 0.4,
+      "sylSpecThreshold": 0.6,
+      "sylSpecSoftness": 0.18,
+      "materials": [
+        {
+          "match": "face|skin",
+          "values": {
+            "sylShadeColor": [
+              0.9,
+              0.8,
+              0.82
+            ],
+            "sylShadeBlur": 0.2,
+            "sylShadeBorder": 0.5
+          }
+        },
+        {
+          "match": "hair",
+          "values": {
+            "sylShadeColor": [
+              0.78,
+              0.74,
+              0.86
+            ],
+            "sylSpecStrength": 1.1
+          }
+        },
+        {
+          "match": "tops|cloth|bottoms|skirt|shoes",
+          "values": {
+            "sylShadeColor": [
+              0.68,
+              0.66,
+              0.76
+            ]
+          }
+        }
+      ]
     }
   },
   "outline": {
@@ -953,5 +1026,6 @@
     "strength": 0.7,
     "channel": 0,
     "invert": 0
-  }
+  },
+  "startPreset": "anime"
 }

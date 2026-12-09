@@ -8,12 +8,10 @@ import {
 } from "@pixiv/three-vrm-animation";
 import { createWardrobeController } from "./setOutfit.js";
 import { createTextureManager } from "./applyTextures.js";
-import { applyRetextureLayer, listRetextureLayerOptions } from "./retexture.js";
 import { createHairOutlinePlugin, setHairOutline } from "./hairOutline.js";
 
 export { createWardrobeController, setOutfit, normalizeMaterialBase } from "./setOutfit.js";
 export { createTextureManager } from "./applyTextures.js";
-export { applyRetextureLayer, listRetextureLayerOptions, resetRetextureLayer } from "./retexture.js";
 export { setHairOutline, hairOutlineDefaults } from "./hairOutline.js";
 
 function joinUrl(base, file) {
@@ -60,8 +58,6 @@ export function createVrmLoader(options = {}) {
  * @param {string} [options.textureBaseUrl]
  * @param {object} [options.manifest]
  * @param {object} [options.materialParams]
- * @param {object} [options.imagesManifest]
- * @param {object} [options.swapsManifest]
  * @param {string} [options.defaultOutfit]
  * @param {string} [options.animationBaseUrl]
  * @param {GLTFLoader} [options.loader]
@@ -126,15 +122,6 @@ export async function createStudio(options) {
     if (params) textures.setMaterialParams(params);
   }
 
-  const imagesManifest =
-    options.imagesManifest ??
-    (await fetchJsonOptional(joinUrl(textureBaseUrl, "images-manifest.json"))) ??
-    { layers: [], images: [] };
-  const swapsManifest =
-    options.swapsManifest ??
-    (await fetchJsonOptional(joinUrl(textureBaseUrl, "swaps-manifest.json"))) ??
-    { images: {} };
-
   if (options.defaultOutfit) wardrobeCtl.applyPreset(options.defaultOutfit);
   report("Textures", 0.86);
   const applied = await textures.applyAll(vrm.scene);
@@ -157,8 +144,6 @@ export async function createStudio(options) {
     wardrobeCtl,
     syltoonConfig,
     textures,
-    imagesManifest,
-    swapsManifest,
     mixer,
     get action() {
       return currentAction;
@@ -173,20 +158,6 @@ export async function createStudio(options) {
     applyOutfit(outfit) {
       if (typeof outfit === "string") return wardrobeCtl.applyPreset(outfit);
       return wardrobeCtl.apply(outfit);
-    },
-    listLayers() {
-      return listRetextureLayerOptions(imagesManifest);
-    },
-    listSwaps(imageIndex) {
-      return swapsManifest?.images?.[String(imageIndex)]?.options ?? [];
-    },
-    async applySwap(imageIndex, url, materialBase) {
-      const layer = listRetextureLayerOptions(imagesManifest).find(
-        (l) => l.imageIndex === Number(imageIndex)
-      );
-      const material = materialBase ?? layer?.material;
-      if (!material) throw new Error(`No material for image ${imageIndex}`);
-      await applyRetextureLayer(textures, vrm, material, Number(imageIndex), url, wardrobe);
     },
     async playAnimation(fileOrUrl, opts = {}) {
       if (currentAction) {

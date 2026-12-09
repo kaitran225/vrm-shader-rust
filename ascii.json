@@ -1,0 +1,14 @@
+{
+  "source": "AcerolaFX Shaders/AcerolaFX_ASCII.fx (MIT) - atlases Textures/fillASCII.png + edgesASCII.png",
+  "enabled": false,
+  "cellSize": 6,
+  "blackPoint": 0.05,
+  "edges": false,
+  "edgeThreshold": 0.3,
+  "color": true,
+  "invert": false,
+  "exposure": 1.2,
+  "attenuation": 1,
+  "asciiColor": "#dfe7ff",
+  "background": "#07080b"
+}

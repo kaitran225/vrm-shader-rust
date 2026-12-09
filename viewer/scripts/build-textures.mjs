@@ -15,6 +15,4 @@ function run(name) {
 
 await run("extract-vrm-textures.mjs");
 await run("generate-shade-textures.mjs");
-await run("generate-texture-swaps.mjs");
-await run("generate-uv-bases.mjs");
 console.log("\nTextures ready.");
