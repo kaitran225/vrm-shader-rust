@@ -180,6 +180,54 @@ float linearizeDepth(sampler2D depth, vec2 uv);
 #ifdef IS_HAIR
 vec3 hairBand(vec3 c, vec3 ramp, float mask, float light);
 #endif
+
+float smootherstep(float e0, float e1, float x) {
+    x = clamp((x - e0) / (e1 - e0), 0.0, 1.0);
+    return x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
+}
+
+const float GT_P = 1.0;
+const float GT_A = 1.0;
+const float GT_M = 0.22;
+const float GT_L = 0.40;
+const float GT_C = 1.33;
+const float GT_B = 0.0;
+const float GT_invP = 1.0;
+const float GT_invM = 4.54545;
+const float GT_l0 = 0.312;
+const float GT_S1 = 0.532;
+const float GT_C2 = 2.13675;
+const float GT_S0 = 0.532;
+
+float GTTonemap(float x) {
+    float S_x = GT_P - (GT_P - GT_S1) * exp(-GT_C2 * (x - GT_S0) * GT_invP);
+    float L_x = GT_M + GT_A * (x - GT_M);
+    float w2_x = step(GT_M + GT_L, x);
+    float w0_x = 1.0 - smoothstep(0.0, GT_M, x);
+    float w1_x = 1.0 - w0_x - w2_x;
+    float T_x = GT_M * pow(x * GT_invM, GT_C) + GT_B;
+    return T_x * w0_x + L_x * w1_x + S_x * w2_x;
+}
+
+#ifdef USE_SCREEN_SPACE_RIM
+float linearizeDepth(sampler2D depth, vec2 uv) {
+    float n = rimCamera.x;
+    float f = rimCamera.y;
+    return n * f / (f - texture2D(depth, uv).r * (f - n));
+}
+#endif
+
+#ifdef IS_HAIR
+vec3 hairBand(vec3 c, vec3 ramp, float mask, float light) {
+    vec3 r = ramp * 2.0 - 1.0;
+    vec3 added = mask * r * light;
+    return mix(
+        c * (1.0 + mask * r),
+        mix(1.0 - (1.0 - added) * (1.0 - c), added + c, bandAdd),
+        step(vec3(0.5), ramp)
+    );
+}
+#endif
 `;
 
 const WUWA_TAIL = `
@@ -713,8 +761,8 @@ export function applyWuwa(root, options = {}) {
             "#include <project_vertex>\n" + VS_ASSIGN
           );
           shader.fragmentShader = WUWA_DECL + shader.fragmentShader.replace(
-            "#include <opaque_fragment>",
-            WUWA_TAIL
+            "gl_FragColor = vec4( col, diffuseColor.a );",
+            WUWA_TAIL + "\n    gl_FragColor = vec4( color, diffuseColor.a );"
           );
         };
         const savedKey = orig.userData.wuwaSavedMat.customProgramCacheKey;
