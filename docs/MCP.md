@@ -54,6 +54,10 @@ Manual run: `cd viewer && npm run mcp`.
 | `sylvia_list_animations` | — | clip file names |
 | `sylvia_play_animation` | `clip` | `{ playing }` |
 | `sylvia_pause` | `paused` | paused state |
+| `sylvia_ascii` | `enabled?`, `cell?`, `color?`, `edges?`, `edge?`, `exposure?`, `ramp?`, `invert?`, `tall?`, `dither?`, `crt?`, `vignette?` | ASCII state + controls |
+| `sylvia_look` | `preset?` (`anime`/`neutral`/`film`/`flat`) | grade state |
+| `sylvia_camera` | `preset?` (`full`/`front`/`three-quarter`/`bust`/`face`) | camera position/target |
+| `sylvia_output` | `mode?` (`off`/`ascii`/`halftone`/`palette`) | which pass is active |
 
 `http(s)`/`data:` URL. `sylvia_set_visible` takes material names (with or without
 `(Instance)`) or texture image indexes.

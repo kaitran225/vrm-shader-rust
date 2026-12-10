@@ -10,6 +10,8 @@ import { mountDebugHandle } from "./debugHandle.js";
 import { AsciiPass } from "./ascii/AsciiPass.js";
 import { ColorGradePass } from "./post/ColorGradePass.js";
 import { SharpenPass } from "./post/SharpenPass.js";
+import { HalftonePass } from "./post/HalftonePass.js";
+import { PalettePass } from "./post/PalettePass.js";
 import { loadHostConfig } from "./host.js";
 import { setSkinGloss } from "./skinGloss.js";
 import { applySylToon, applySylToonPreset, exportSylToonValues, listSylToonControls, listSylToonMaterials, readSylToonValues, removeSylToon, setSylToonValues } from "./syltoon/SylToonMaterial.js";
@@ -21,6 +23,151 @@ import { formatLoadError } from "./loadError.js";
 import { failLoader, finishLoader, setLoader } from "./loader.js";
 
 const DEFAULT_OUTFIT = "separates_002";
+const SETTINGS_KEY = "sylvia.settings.v1";
+
+function readSettings() {
+  try {
+    return JSON.parse(localStorage.getItem(SETTINGS_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function writeSettings(patch) {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...readSettings(), ...patch }));
+  } catch {
+    // storage unavailable
+  }
+}
+
+function snapshotSettings() {
+  return {
+    ascii: {
+      enabled: asciiModeEl?.checked ?? false,
+      cell: Number(asciiColumnsEl?.value ?? 6),
+      color: asciiColorEl?.checked ?? true,
+      edges: asciiEdgesEl?.checked ?? false,
+      edge: Number(asciiEdgeEl?.value ?? 0.55),
+      exposure: Number(asciiExposureEl?.value ?? 1),
+      ramp: Number(asciiRampEl?.value ?? 1.25),
+      invert: asciiInvertEl?.checked ?? false,
+      tall: asciiTallEl?.checked ?? false,
+      dither: asciiDitherEl?.checked ?? false,
+      crt: asciiCrtEl?.checked ?? false,
+      vignette: asciiVignetteEl?.checked ?? false,
+    },
+    halftone: halftoneModeEl?.checked ?? false,
+    halftoneCell: Number(halftoneCellEl?.value ?? 6),
+    halftoneContrast: Number(halftoneContrastEl?.value ?? 1.18),
+    palette: paletteModeEl?.checked ?? false,
+    paletteLevels: Number(paletteLevelsEl?.value ?? 4),
+    look: gradeLookEl?.value ?? "anime",
+    saturation: Number(gradeSaturationEl?.value ?? 1.15),
+    contrast: Number(gradeContrastEl?.value ?? 1.05),
+    sharpen: Number(sharpenEl?.value ?? 0.25),
+    camera: cameraPresetEl?.value ?? "full",
+    quality: qualityEl?.value ?? "fast",
+    aa: aaEl?.value ?? "0",
+    bloom: Number(bloomEl?.value ?? 0),
+    exposure: Number(exposureEl?.value ?? 0.98),
+  };
+}
+
+function restoreSettings() {
+  const params = new URLSearchParams(location.search);
+  const saved = { ...readSettings(), ...Object.fromEntries(params) };
+  if (!saved || !Object.keys(saved).length) return;
+  const ascii = saved.ascii ?? {};
+
+  if (asciiModeEl) asciiModeEl.checked = Boolean(ascii.enabled ?? params.get("ascii") === "1");
+  if (asciiColumnsEl) {
+    asciiColumnsEl.value = String(ascii.cell ?? saved.cell ?? asciiColumnsEl.value);
+    asciiColumnsValueEl.textContent = `${asciiColumnsEl.value} px`;
+  }
+  if (asciiColorEl && ascii.color != null) asciiColorEl.checked = ascii.color;
+  if (asciiEdgesEl && ascii.edges != null) asciiEdgesEl.checked = ascii.edges;
+  if (asciiEdgeEl && ascii.edge != null) {
+    asciiEdgeEl.value = String(ascii.edge);
+    asciiEdgeValueEl.textContent = Number(asciiEdgeEl.value).toFixed(2);
+    asciiEdgeEl.dispatchEvent(new Event("input"));
+  }
+  if (asciiExposureEl && ascii.exposure != null) {
+    asciiExposureEl.value = String(ascii.exposure);
+    asciiExposureValueEl.textContent = Number(asciiExposureEl.value).toFixed(2);
+    asciiExposureEl.dispatchEvent(new Event("input"));
+  }
+  if (asciiRampEl && ascii.ramp != null) {
+    asciiRampEl.value = String(ascii.ramp);
+    asciiRampValueEl.textContent = Number(asciiRampEl.value).toFixed(2);
+    asciiRampEl.dispatchEvent(new Event("input"));
+  }
+  if (asciiInvertEl && ascii.invert != null) asciiInvertEl.checked = ascii.invert;
+  if (asciiTallEl && ascii.tall != null) asciiTallEl.checked = ascii.tall;
+  if (asciiDitherEl && ascii.dither != null) asciiDitherEl.checked = ascii.dither;
+  if (asciiCrtEl && ascii.crt != null) asciiCrtEl.checked = ascii.crt;
+  if (asciiVignetteEl && ascii.vignette != null) asciiVignetteEl.checked = ascii.vignette;
+
+  if (halftoneModeEl && saved.halftone != null) halftoneModeEl.checked = saved.halftone;
+  if (paletteModeEl && saved.palette != null) paletteModeEl.checked = saved.palette;
+  if (halftoneCellEl && saved.halftoneCell != null) {
+    halftoneCellEl.value = String(saved.halftoneCell);
+    halftoneCellValueEl.textContent = `${halftoneCellEl.value} px`;
+    halftoneCellEl.dispatchEvent(new Event("input"));
+  }
+  if (halftoneContrastEl && saved.halftoneContrast != null) {
+    halftoneContrastEl.value = String(saved.halftoneContrast);
+    halftoneContrastValueEl.textContent = Number(halftoneContrastEl.value).toFixed(2);
+    halftoneContrastEl.dispatchEvent(new Event("input"));
+  }
+  if (paletteLevelsEl && saved.paletteLevels != null) {
+    paletteLevelsEl.value = String(saved.paletteLevels);
+    paletteLevelsValueEl.textContent = paletteLevelsEl.value;
+    paletteLevelsEl.dispatchEvent(new Event("input"));
+  }
+
+  if (gradeLookEl && (saved.look ?? params.get("look"))) {
+    gradeLookEl.value = String(saved.look ?? params.get("look"));
+    gradeLookEl.dispatchEvent(new Event("change"));
+  }
+  if (gradeSaturationEl && saved.saturation != null) {
+    gradeSaturationEl.value = String(saved.saturation);
+    gradeSaturationEl.dispatchEvent(new Event("input"));
+  }
+  if (gradeContrastEl && saved.contrast != null) {
+    gradeContrastEl.value = String(saved.contrast);
+    gradeContrastEl.dispatchEvent(new Event("input"));
+  }
+  if (sharpenEl && saved.sharpen != null) {
+    sharpenEl.value = String(saved.sharpen);
+    sharpenEl.dispatchEvent(new Event("input"));
+  }
+  if (cameraPresetEl && (saved.camera ?? params.get("camera"))) {
+    cameraPresetEl.value = String(saved.camera ?? params.get("camera"));
+  }
+  if (qualityEl && (saved.quality ?? params.get("quality"))) qualityEl.value = String(saved.quality ?? params.get("quality"));
+  if (aaEl && (saved.aa ?? params.get("aa"))) aaEl.value = String(saved.aa ?? params.get("aa"));
+  if (bloomEl && saved.bloom != null) {
+    bloomEl.value = String(saved.bloom);
+    bloomEl.dispatchEvent(new Event("input"));
+  }
+  if (exposureEl && saved.exposure != null) {
+    exposureEl.value = String(saved.exposure);
+    exposureEl.dispatchEvent(new Event("input"));
+  }
+
+  applyCameraView(cameraPresetEl?.value ?? "full");
+  syncComposer(true);
+  applyShader();
+  asciiModeEl?.dispatchEvent(new Event("change"));
+}
+
+function bindPersistence() {
+  const root = document.getElementById("sidebar-panel");
+  root?.addEventListener("change", () => writeSettings(snapshotSettings()));
+  root?.addEventListener("input", () => writeSettings(snapshotSettings()));
+  cameraPresetEl?.addEventListener("change", () => applyCameraView(cameraPresetEl.value));
+}
 
 const canvas = document.getElementById("canvas");
 const selectEl = document.getElementById("animation-select");
@@ -44,6 +191,27 @@ const gradeSaturationValueEl = document.getElementById("grade-saturation-value")
 const gradeContrastValueEl = document.getElementById("grade-contrast-value");
 const sharpenEl = document.getElementById("sharpen");
 const sharpenValueEl = document.getElementById("sharpen-value");
+const gradeLookEl = document.getElementById("grade-look");
+const autoExposureEl = document.getElementById("auto-exposure");
+const asciiDitherEl = document.getElementById("ascii-dither");
+const asciiCrtEl = document.getElementById("ascii-crt");
+const asciiVignetteEl = document.getElementById("ascii-vignette");
+const halftoneModeEl = document.getElementById("halftone-mode");
+const paletteModeEl = document.getElementById("palette-mode");
+const asciiEdgeEl = document.getElementById("ascii-edge");
+const asciiEdgeValueEl = document.getElementById("ascii-edge-value");
+const asciiExposureEl = document.getElementById("ascii-exposure");
+const asciiExposureValueEl = document.getElementById("ascii-exposure-value");
+const asciiRampEl = document.getElementById("ascii-ramp");
+const asciiRampValueEl = document.getElementById("ascii-ramp-value");
+const halftoneCellEl = document.getElementById("halftone-cell");
+const halftoneCellValueEl = document.getElementById("halftone-cell-value");
+const halftoneContrastEl = document.getElementById("halftone-contrast");
+const halftoneContrastValueEl = document.getElementById("halftone-contrast-value");
+const paletteLevelsEl = document.getElementById("palette-levels");
+const paletteLevelsValueEl = document.getElementById("palette-levels-value");
+const cameraPresetEl = document.getElementById("camera-preset");
+const fpsValueEl = document.getElementById("fps-value");
 const shaderPanelEl = document.getElementById("shader-panel");
 const shaderConfigToggle = document.getElementById("shader-config-toggle");
 const shaderConfigClose = document.getElementById("shader-config-close");
@@ -69,6 +237,8 @@ let outlineHull = null;
 let asciiPass = null;
 let gradePass = null;
 let sharpenPass = null;
+let halftonePass = null;
+let palettePass = null;
 const asciiState = { config: null, enabled: false };
 let abView = null;
 let shaderPanelListeners = null;
@@ -95,6 +265,35 @@ scene.background = new THREE.Color(0x121316);
 
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
 camera.position.set(0, 1.35, 2.8);
+
+let modelBox = null;
+let headPoint = null;
+
+function cameraView(name) {
+  const box = modelBox ?? new THREE.Box3(new THREE.Vector3(-0.4, 0, -0.2), new THREE.Vector3(0.4, 1.7, 0.2));
+  const h = Math.max(0.6, box.max.y - box.min.y);
+  const cx = (box.min.x + box.max.x) * 0.5;
+  const cz = (box.min.z + box.max.z) * 0.5;
+  const base = box.min.y;
+  const head = headPoint ? headPoint.y : base + h * 0.88;
+  const hx = headPoint ? headPoint.x : cx;
+  const hz = headPoint ? headPoint.z : cz;
+  const views = {
+    full: { pos: [cx, base + h * 0.55, cz + h * 1.9], target: [cx, base + h * 0.5, cz] },
+    front: { pos: [cx, base + h * 0.62, cz + h * 1.35], target: [cx, base + h * 0.58, cz] },
+    "three-quarter": { pos: [cx + h * 0.7, base + h * 0.64, cz + h * 1.2], target: [cx, base + h * 0.58, cz] },
+    bust: { pos: [hx, head - h * 0.01, hz + h * 1.02], target: [hx, head - h * 0.14, hz] },
+    face: { pos: [hx, head + h * 0.02, hz + h * 0.56], target: [hx, head + h * 0.02, hz] },
+  };
+  return views[name] ?? views.full;
+}
+
+function applyCameraView(name) {
+  const view = cameraView(name);
+  camera.position.set(...view.pos);
+  controls.target.set(...view.target);
+  controls.update();
+}
 
 const controls = new OrbitControls(camera, canvas);
 controls.target.set(0, 1.1, 0);
@@ -129,12 +328,17 @@ function buildComposer(samples = msaaSamples) {
   gradePass = null;
   sharpenPass?.dispose();
   sharpenPass = null;
+  halftonePass?.dispose();
+  halftonePass = null;
+  palettePass?.dispose();
+  palettePass = null;
   composer?.dispose();
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   const target = new THREE.WebGLRenderTarget(Math.max(1, size.x), Math.max(1, size.y), {
     type: THREE.HalfFloatType,
     samples,
   });
+  target.depthTexture = new THREE.DepthTexture(Math.max(1, size.x), Math.max(1, size.y));
   composer = new EffectComposer(renderer, target);
   composer.setPixelRatio(pixelRatio);
   composer.addPass(new RenderPass(scene, camera));
@@ -157,32 +361,37 @@ function buildComposer(samples = msaaSamples) {
   if (asciiState.config) {
     asciiPass = new AsciiPass(asciiState.config);
     asciiPass.setPixelRatio(pixelRatio);
+    asciiPass.setDepthTexture(target.depthTexture);
     asciiPass.enabled = asciiState.enabled;
     if (asciiState.controls) {
       asciiPass.setCellSize(asciiState.controls.cellSize);
       asciiPass.setColor(asciiState.controls.color);
       asciiPass.setEdges(asciiState.controls.edges);
+      asciiPass.setEdgeThreshold(asciiState.controls.edge);
+      asciiPass.setRamp({
+        exposure: asciiState.controls.exposure,
+        attenuation: asciiState.controls.ramp,
+      });
       asciiPass.setInvert(asciiState.controls.invert);
     }
     composer.addPass(asciiPass);
   }
+  halftonePass = new HalftonePass({
+    cell: Number(halftoneCellEl?.value ?? 6),
+    contrast: Number(halftoneContrastEl?.value ?? 1.18),
+  });
+  halftonePass.setPixelRatio(pixelRatio);
+  halftonePass.enabled = Boolean(halftoneModeEl?.checked);
+  composer.addPass(halftonePass);
+  palettePass = new PalettePass({ levels: Number(paletteLevelsEl?.value ?? 4) });
+  palettePass.enabled = Boolean(paletteModeEl?.checked);
+  composer.addPass(palettePass);
   sharpenPass = new SharpenPass({ amount: Number(sharpenEl?.value ?? 0.25) });
   composer.addPass(sharpenPass);
 }
 
 function syncComposer(rebuild = false) {
   msaaSamples = Number(aaEl?.value ?? 0);
-  const needed =
-    asciiState.enabled || msaaSamples > 0 || contactEl?.checked || Number(bloomEl?.value ?? 0) > 0;
-  if (!needed) {
-    asciiPass?.dispose();
-    asciiPass = null;
-    composer?.dispose();
-    composer = null;
-    ssao = null;
-    bloom = null;
-    return;
-  }
   if (rebuild || !composer) buildComposer(msaaSamples);
   composer?.setSize(canvas.clientWidth, canvas.clientHeight);
 }
@@ -245,6 +454,56 @@ function applyQuality(level) {
 }
 
 qualityEl?.addEventListener("change", () => applyQuality(qualityEl.value));
+
+const GRADE_LOOKS = {
+  anime: { saturation: 1.15, contrast: 1.05, vibrance: 1.25 },
+  neutral: { saturation: 1.0, contrast: 1.0, vibrance: 1.0 },
+  film: { saturation: 1.05, contrast: 1.04, vibrance: 1.0 },
+  flat: { saturation: 0.95, contrast: 1.0, vibrance: 1.0 },
+};
+
+gradeLookEl?.addEventListener("change", () => {
+  const look = GRADE_LOOKS[gradeLookEl.value] ?? GRADE_LOOKS.anime;
+  gradeSaturationEl.value = String(look.saturation);
+  gradeContrastEl.value = String(look.contrast);
+  gradeSaturationValueEl.textContent = look.saturation.toFixed(2);
+  gradeContrastValueEl.textContent = look.contrast.toFixed(2);
+  gradePass?.setSaturation(look.saturation);
+  gradePass?.setContrast(look.contrast);
+  gradePass?.setVibrance(look.vibrance);
+});
+
+let autoExposureTimer = null;
+function sampleCanvasLuma() {
+  const scratch = sampleCanvasLuma.canvas ?? (sampleCanvasLuma.canvas = document.createElement("canvas"));
+  scratch.width = 32;
+  scratch.height = 32;
+  const ctx = scratch.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(canvas, 0, 0, 32, 32);
+  const { data } = ctx.getImageData(0, 0, 32, 32);
+  let sum = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    sum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+  }
+  return sum / (data.length / 4) / 255;
+}
+
+autoExposureEl?.addEventListener("change", () => {
+  if (autoExposureTimer) {
+    clearInterval(autoExposureTimer);
+    autoExposureTimer = null;
+  }
+  if (!autoExposureEl.checked) return;
+  autoExposureTimer = setInterval(() => {
+    const luma = sampleCanvasLuma();
+    if (!luma) return;
+    const target = 0.33;
+    const next = Math.min(1.8, Math.max(0.4, renderer.toneMappingExposure * Math.sqrt(target / luma)));
+    renderer.toneMappingExposure += (next - renderer.toneMappingExposure) * 0.4;
+    exposureEl.value = String(renderer.toneMappingExposure.toFixed(2));
+    if (exposureValueEl) exposureValueEl.textContent = renderer.toneMappingExposure.toFixed(2);
+  }, 1000);
+});
 
 gradeSaturationEl?.addEventListener("input", () => {
   gradeSaturationValueEl.textContent = Number(gradeSaturationEl.value).toFixed(2);
@@ -498,6 +757,11 @@ async function loadVrm() {
   await setupAnimationUI(host.animationFiles);
 
   mountDebugHandle({ studio });
+  studio.vrm.scene.updateMatrixWorld(true);
+  modelBox = new THREE.Box3().setFromObject(studio.vrm.scene);
+  const headBone = studio.vrm.humanoid?.getNormalizedBoneNode?.("head");
+  headPoint = headBone ? headBone.getWorldPosition(new THREE.Vector3()) : null;
+  applyCameraView(cameraPresetEl?.value ?? "full");
 
   if (studio.textureErrors.length) {
     console.warn("Texture load issues:", studio.textureErrors);
@@ -561,25 +825,44 @@ async function setupAscii() {
   asciiInvertEl.checked = Boolean(config.invert);
   asciiColumnsEl.value = String(config.cellSize ?? 8);
   asciiColumnsValueEl.textContent = `${asciiColumnsEl.value} px`;
+  asciiEdgeEl.value = String(config.edgeThreshold ?? 0.55);
+  asciiEdgeValueEl.textContent = Number(asciiEdgeEl.value).toFixed(2);
+  asciiExposureEl.value = String(config.exposure ?? 1);
+  asciiExposureValueEl.textContent = Number(asciiExposureEl.value).toFixed(2);
+  asciiRampEl.value = String(config.attenuation ?? 1.25);
+  asciiRampValueEl.textContent = Number(asciiRampEl.value).toFixed(2);
 
   const apply = () => {
     asciiState.controls = {
       cellSize: Number(asciiColumnsEl.value),
       color: asciiColorEl.checked,
       edges: asciiEdgesEl.checked,
+      edge: Number(asciiEdgeEl.value),
+      exposure: Number(asciiExposureEl.value),
+      ramp: Number(asciiRampEl.value),
       invert: asciiInvertEl.checked,
     };
     if (!asciiPass) return;
     asciiPass.setCellSize(asciiState.controls.cellSize);
     asciiPass.setColor(asciiState.controls.color);
     asciiPass.setEdges(asciiState.controls.edges);
+    asciiPass.setEdgeThreshold(asciiState.controls.edge);
+    asciiPass.setRamp({
+      exposure: asciiState.controls.exposure,
+      attenuation: asciiState.controls.ramp,
+    });
     asciiPass.setInvert(asciiState.controls.invert);
   };
 
   asciiModeEl.addEventListener("change", () => {
     asciiState.enabled = asciiModeEl.checked;
+    if (asciiModeEl.checked) {
+      halftoneModeEl.checked = false;
+      paletteModeEl.checked = false;
+    }
     apply();
     syncComposer(true);
+    applyOutputModes();
   });
   asciiColorEl.addEventListener("change", apply);
   asciiEdgesEl.addEventListener("change", apply);
@@ -588,14 +871,91 @@ async function setupAscii() {
     asciiColumnsValueEl.textContent = `${asciiColumnsEl.value} px`;
     apply();
   });
+  asciiEdgeEl.addEventListener("input", () => {
+    asciiEdgeValueEl.textContent = Number(asciiEdgeEl.value).toFixed(2);
+    apply();
+  });
+  asciiExposureEl.addEventListener("input", () => {
+    asciiExposureValueEl.textContent = Number(asciiExposureEl.value).toFixed(2);
+    apply();
+  });
+  asciiRampEl.addEventListener("input", () => {
+    asciiRampValueEl.textContent = Number(asciiRampEl.value).toFixed(2);
+    apply();
+  });
 
   apply();
   if (asciiState.enabled) syncComposer(true);
 }
 
+let fpsFrames = 0;
+let fpsSince = performance.now();
+let autoTier = null;
+let liveRatio = pixelRatio;
+
+function tunePerformance(fps) {
+  if (!qualityEl || qualityEl.value !== "auto") return;
+  const tier = fps < 35 ? "fast" : fps < 50 ? "balanced" : "quality";
+  if (tier === autoTier) return;
+  autoTier = tier;
+  applyQuality(tier);
+  const nextRatio = fps < 30 ? 1 : pixelRatio;
+  if (nextRatio !== liveRatio) {
+    liveRatio = nextRatio;
+    renderer.setPixelRatio(nextRatio);
+    composer?.setPixelRatio(nextRatio);
+    asciiPass?.setPixelRatio(nextRatio);
+    resize();
+  }
+}
+
+function applyOutputModes() {
+  if (asciiPass) asciiPass.enabled = Boolean(asciiModeEl?.checked);
+  if (halftonePass) halftonePass.enabled = Boolean(halftoneModeEl?.checked);
+  if (palettePass) palettePass.enabled = Boolean(paletteModeEl?.checked);
+}
+
+halftoneModeEl?.addEventListener("change", () => {
+  if (halftoneModeEl.checked) {
+    asciiModeEl.checked = false;
+    paletteModeEl.checked = false;
+    asciiState.enabled = false;
+  }
+  applyOutputModes();
+});
+paletteModeEl?.addEventListener("change", () => {
+  if (paletteModeEl.checked) {
+    asciiModeEl.checked = false;
+    halftoneModeEl.checked = false;
+    asciiState.enabled = false;
+  }
+  applyOutputModes();
+});
+halftoneCellEl?.addEventListener("input", () => {
+  halftoneCellValueEl.textContent = `${halftoneCellEl.value} px`;
+  halftonePass?.setCell(Number(halftoneCellEl.value));
+});
+halftoneContrastEl?.addEventListener("input", () => {
+  halftoneContrastValueEl.textContent = Number(halftoneContrastEl.value).toFixed(2);
+  halftonePass?.setContrast(Number(halftoneContrastEl.value));
+});
+paletteLevelsEl?.addEventListener("input", () => {
+  paletteLevelsValueEl.textContent = paletteLevelsEl.value;
+  palettePass?.setLevels(Number(paletteLevelsEl.value));
+});
+
 function animate() {
   requestAnimationFrame(animate);
   const delta = clock.getDelta();
+  fpsFrames += 1;
+  const now = performance.now();
+  if (now - fpsSince >= 1000) {
+    const fps = (fpsFrames * 1000) / (now - fpsSince);
+    fpsFrames = 0;
+    fpsSince = now;
+    if (fpsValueEl) fpsValueEl.textContent = `${Math.round(fps)} fps`;
+    tunePerformance(fps);
+  }
   controls.update();
   studio?.update(delta);
   outlineHull?.sync(renderer);
@@ -605,7 +965,11 @@ function animate() {
     else renderer.render(scene, camera);
   }
 }
-setupAscii();
+setupAscii().then(() => {
+  restoreSettings();
+  bindPersistence();
+  if (!composer) syncComposer(true);
+});
 
 animate();
 

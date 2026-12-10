@@ -70,7 +70,7 @@ Open `http://127.0.0.1:5173/` � everything is in the sidebar: SylToon on/off, 
 | `warm` | Warm fresnel rim, soft ramp — closest to the reference renders |
 | `flat` | Shading off |
 
-**Post:** a colour-grade pass (Saturation, Contrast, vibrance) and an unsharp pass (Sharpen) run after tone mapping; both have sliders under Render. **Render quality:** MSAA (4x by default) on the post-processing target, ACES tone mapping, bloom, anisotropic filtering on all VRM textures. All adjustable from the Scene panel.
+**Post:** colour grade (Look presets Anime/Neutral/Film/Flat + Saturation/Contrast sliders), optional **Auto exposure**, and an unsharp **Sharpen** pass after ASCII. ASCII edges use a coarse-vs-fine DoG term and the composer depth buffer, so contours follow geometry; edge glyphs are tinted softly to avoid neon fringes. **Output** also offers **Halftone** (screentone dots) and **Palette** (dithered posterise); they are mutually exclusive with ASCII. **Camera** presets (Full/Front/Three-quarter/Bust/Face) frame the model from its bounding box, with a Reset. **Quality** adds an **Auto** tier that watches the FPS readout and steps fast/balanced/quality, dropping to 1x device pixel ratio below 30 fps. Every control is stored in `localStorage` (`sylvia.settings.v1`) and can be overridden by URL params (`ascii`, `cell`, `look`, `camera`, `quality`, `aa`). **Render quality:** MSAA (4x by default) on the post-processing target, ACES tone mapping, bloom, anisotropic filtering on all VRM textures.
 
 **Outline:** a runtime inverted hull (`viewer/src/syltoon/outlineHull.js`) gives every opaque mesh a screen-constant contour. Configure it with the top-level `outline` block in `syltoon.json` (`enabled`, `widthPx`, `color`) and toggle it with **Outline** in the Scene panel.
 
@@ -85,38 +85,50 @@ cd viewer
 npm run shader:shots -- --check
 ```
 
-Renders 23 headless shots (default parity, each feature, presets) and fails on any shader error or a stock-vs-SylToon delta above 1.5/255. It also compares every shot's mean colour against `viewer/scripts/syltoon-baseline.json` and fails on drift; regenerate that baseline with `npm run shader:shots -- --check --update-baseline` after an intended look change.
+Renders 27 headless shots (default parity, each feature, presets) and fails on any shader error or a stock-vs-SylToon delta above 1.5/255. It also compares every shot's mean colour against `viewer/scripts/syltoon-baseline.json` and fails on drift; regenerate that baseline with `npm run shader:shots -- --check --update-baseline` after an intended look change.
 
 Property map and dropped features: `viewer/src/syltoon/SylToon.map.md`.
 
 ## ASCII mode
 
 A single fullscreen pass ported from **AcerolaFX** `AcerolaFX_ASCII.fx` (MIT): 8x8 glyph
-atlases (`fillASCII.png`, 10 fill levels; `edgesASCII.png`, 5 edge directions), per-cell
-dominant edge direction from a luminance Sobel, and a 10-step fill ramp. The character
-colour blends between the pass tint and the source pixel.
+atlases (`fillASCII.png`, 10 fill levels in an 80x8 strip; `edgesASCII.png`, 5 edge
+directions in a 40x8 strip), per-cell dominant edge direction from a luminance Sobel, and a
+10-step fill ramp. The character colour blends between the pass tint and the source pixel.
 
 Toggle in **Scene → Output → ASCII**, then:
 
-- **Cell** — glyph size in pixels (4–16); smaller is finer.
+- **Cell** — glyph size in device pixels (2–16); smaller is finer.
 - **Colour** — blend the glyphs with the scene colour instead of the tint.
 - **Edges** — draw the edge-direction glyphs; off leaves the fill ramp only.
+- **Edge** — Sobel threshold for those glyphs; higher is cleaner on busy textures (knit, lace).
+- **Exposure** / **Ramp** — the two fill-ramp knobs: brightness into the 10 steps and how
+  hard the steps roll off, so mid-tones can spread instead of saturating to solid cells.
 - **Invert** — invert the fill ramp.
+- **Tall cells / Dither / CRT / Vignette** — shape and retro extras.
+
+Halftone and Palette live in the same Output group and are mutually exclusive with ASCII:
+Halftone renders a cell-average screentone dot per cell with **Dots** (cell) and **Tone**
+(contrast); Palette posterises to a dithered palette with **Levels** (2–8).
 
 `ascii.json` (repo root) sets the defaults:
 
 ```json
 {
-  "cellSize": 6,
+  "cellSize": 8,
   "blackPoint": 0.05,
-  "edges": false,
-  "edgeThreshold": 0.3,
+  "edges": true,
+  "edgeThreshold": 0.85,
   "color": true,
   "invert": false,
-  "exposure": 1,
-  "attenuation": 1,
+  "exposure": 1.0,
+  "attenuation": 1.25,
   "asciiColor": "#dfe7ff",
-  "background": "#07080b"
+  "background": "#07080b",
+  "cellAspect": 1,
+  "dither": false,
+  "crt": false,
+  "vignette": 0
 }
 ```
 
@@ -190,7 +202,7 @@ Serve the same `/model`, `/wardrobe.json`, `/textures`, and `/animations` paths 
 }
 ```
 
-Tools: status, screenshot, list materials, hide/show materials, list/play/pause animations. The handle is mounted only when `import.meta.env.DEV`, so a production build exposes nothing. Details: [docs/MCP.md](./docs/MCP.md).
+Tools: status, screenshot, list materials, hide/show materials, list/play/pause animations, ASCII state, colour grade, camera preset, output mode. The handle is mounted only when `import.meta.env.DEV`, so a production build exposes nothing. Details: [docs/MCP.md](./docs/MCP.md).
 
 ## Layout
 

@@ -58,6 +58,55 @@ const TOOLS = [
     },
   },
   {
+    name: "sylvia_ascii",
+    description: "Configure the ASCII output pass.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        enabled: { type: "boolean" },
+        cell: { type: "number", description: "2-16 px" },
+        color: { type: "boolean" },
+        edges: { type: "boolean" },
+        edge: { type: "number", description: "edge threshold 0.1-1.4" },
+        exposure: { type: "number", description: "ramp exposure 0.6-1.8" },
+        ramp: { type: "number", description: "ramp attenuation 0.6-2.2" },
+        invert: { type: "boolean" },
+        tall: { type: "boolean" },
+        dither: { type: "boolean" },
+        crt: { type: "boolean" },
+        vignette: { type: "boolean" },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "sylvia_look",
+    description: "Colour grade preset: anime, neutral, film, flat.",
+    inputSchema: {
+      type: "object",
+      properties: { preset: { type: "string" } },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "sylvia_camera",
+    description: "Camera preset: full, front, three-quarter, bust, face.",
+    inputSchema: {
+      type: "object",
+      properties: { preset: { type: "string" } },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "sylvia_output",
+    description: "Output style: off, ascii, halftone, palette.",
+    inputSchema: {
+      type: "object",
+      properties: { mode: { type: "string" } },
+      additionalProperties: false,
+    },
+  },
+  {
     name: "sylvia_list_animations",
     description: "Animation clips available in the app.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -167,6 +216,18 @@ const handlers = {
         args
       )
     ),
+
+  sylvia_ascii: async (args) =>
+    withPage((p) => p.evaluate((patch) => window.sylvia.ascii(patch), args)),
+
+  sylvia_look: async (args) =>
+    withPage((p) => p.evaluate((name) => window.sylvia.look(name), args.preset)),
+
+  sylvia_camera: async (args) =>
+    withPage((p) => p.evaluate((name) => window.sylvia.camera(name), args.preset)),
+
+  sylvia_output: async (args) =>
+    withPage((p) => p.evaluate((mode) => window.sylvia.output(mode), args.mode)),
 
   sylvia_list_animations: () => withPage((p) => p.evaluate(() => window.sylvia.animations())),
 

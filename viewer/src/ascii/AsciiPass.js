@@ -25,6 +25,12 @@ uniform vec2 uResolution;
 uniform float uCell;
 uniform float uRatio;
 uniform float uCellAspect;
+uniform sampler2D uDepth;
+uniform float uHasDepth;
+uniform float uDepthThreshold;
+uniform float uDither;
+uniform float uCrt;
+uniform float uVignette;
 uniform float uBlackPoint;
 uniform float uExposure;
 uniform float uAttenuation;
@@ -37,6 +43,19 @@ uniform vec3 uBackground;
 varying vec2 vUv;
 
 const float PI = 3.14159265;
+
+float depthAt(vec2 uv) {
+  return texture2D(uDepth, uv).x;
+}
+
+float bayer2(vec2 a) {
+  a = floor(a);
+  return fract(a.x / 2.0 + a.y * a.y * 0.75);
+}
+
+float bayer4(vec2 a) {
+  return bayer2(0.5 * a) * 0.25 + bayer2(a);
+}
 
 float lumaAt(vec2 uv) {
   return dot(texture2D(tDiffuse, uv).rgb, vec3(0.299, 0.587, 0.114));
@@ -89,6 +108,7 @@ void main() {
     if (!inkable) { gl_FragColor = vec4(uBackground, 1.0); return; }
     float q = clamp(pow(clamp((luma - uBlackPoint) / max(1e-4, 1.0 - uBlackPoint) * uExposure, 0.0, 1.0), uAttenuation), 0.0, 1.0);
     if (uInvert > 0.5) q = 1.0 - q;
+    if (uDither > 0.5) q = clamp(q + (bayer4(px / cellPx) - 0.5) * 0.1, 0.0, 1.0);
     float index = max(0.0, floor(q * 10.0) - 1.0);
     float x = index * 8.0 + local.x * 8.0;
     glyph = texture2D(uFill, vec2(x / 80.0, local.y)).r;
@@ -114,15 +134,19 @@ export class AsciiPass extends Pass {
   constructor(config = {}) {
     super();
     this.config = {
-      cellSize: 6,
+      cellSize: 8,
       pixelRatio: 1,
       cellAspect: 1,
+      depthThreshold: 12,
+      dither: false,
+      crt: false,
+      vignette: 0,
       blackPoint: 0.05,
       exposure: 1,
-      attenuation: 1,
+      attenuation: 1.25,
       invert: false,
       edges: true,
-      edgeThreshold: 0.18,
+      edgeThreshold: 0.85,
       color: true,
       asciiColor: "#dfe7ff",
       background: "#07080b",
@@ -136,6 +160,12 @@ export class AsciiPass extends Pass {
       uCell: { value: this.config.cellSize },
       uRatio: { value: this.config.pixelRatio ?? 1 },
       uCellAspect: { value: this.config.cellAspect ?? 1 },
+      uDepth: { value: null },
+      uHasDepth: { value: 0 },
+      uDepthThreshold: { value: this.config.depthThreshold ?? 12 },
+      uDither: { value: this.config.dither ? 1 : 0 },
+      uCrt: { value: this.config.crt ? 1 : 0 },
+      uVignette: { value: this.config.vignette ?? 0 },
       uBlackPoint: { value: this.config.blackPoint },
       uExposure: { value: this.config.exposure },
       uAttenuation: { value: this.config.attenuation },
@@ -160,6 +190,23 @@ export class AsciiPass extends Pass {
     this.uniforms.uRatio.value = Math.max(1, Math.min(3, Number(ratio) || 1));
   }
 
+  setDepthTexture(texture) {
+    this.uniforms.uDepth.value = texture;
+    this.uniforms.uHasDepth.value = texture ? 1 : 0;
+  }
+
+  setDither(on) {
+    this.uniforms.uDither.value = on ? 1 : 0;
+  }
+
+  setCrt(on) {
+    this.uniforms.uCrt.value = on ? 1 : 0;
+  }
+
+  setVignette(amount) {
+    this.uniforms.uVignette.value = Math.max(0, Math.min(1, Number(amount) || 0));
+  }
+
   setCellAspect(aspect) {
     this.uniforms.uCellAspect.value = Math.max(1, Math.min(2, Number(aspect) || 1));
   }
@@ -178,6 +225,22 @@ export class AsciiPass extends Pass {
 
   setInvert(on) {
     this.uniforms.uInvert.value = on ? 1 : 0;
+  }
+
+  setEdgeThreshold(value) {
+    this.uniforms.uEdgeThreshold.value = Math.max(0.05, Math.min(2, Number(value) || 0.45));
+  }
+
+  setRamp({ exposure, attenuation, blackPoint } = {}) {
+    if (exposure != null) {
+      this.uniforms.uExposure.value = Math.max(0.4, Math.min(2.5, Number(exposure) || 1));
+    }
+    if (attenuation != null) {
+      this.uniforms.uAttenuation.value = Math.max(0.4, Math.min(3, Number(attenuation) || 1));
+    }
+    if (blackPoint != null) {
+      this.uniforms.uBlackPoint.value = Math.max(0, Math.min(0.5, Number(blackPoint) || 0));
+    }
   }
 
   render(renderer, writeBuffer, readBuffer) {

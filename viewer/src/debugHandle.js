@@ -44,6 +44,71 @@ export function mountDebugHandle({ studio }) {
       studio.setPaused(Boolean(paused));
       return Boolean(paused);
     },
+    setControl(id, value) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      if (el.type === "checkbox") el.checked = Boolean(value);
+      else el.value = String(value);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      return el.type === "checkbox" ? el.checked : el.value;
+    },
+    ascii(patch = {}) {
+      const map = {
+        enabled: "ascii-mode",
+        cell: "ascii-columns",
+        color: "ascii-color",
+        edges: "ascii-edges",
+        edge: "ascii-edge",
+        exposure: "ascii-exposure",
+        ramp: "ascii-ramp",
+        invert: "ascii-invert",
+        tall: "ascii-tall",
+        dither: "ascii-dither",
+        crt: "ascii-crt",
+        vignette: "ascii-vignette",
+      };
+      for (const [key, id] of Object.entries(map)) {
+        if (patch[key] != null) this.setControl(id, patch[key]);
+      }
+      return {
+        enabled: document.getElementById("ascii-mode")?.checked,
+        cell: Number(document.getElementById("ascii-columns")?.value),
+        color: document.getElementById("ascii-color")?.checked,
+        edges: document.getElementById("ascii-edges")?.checked,
+        edge: Number(document.getElementById("ascii-edge")?.value),
+        exposure: Number(document.getElementById("ascii-exposure")?.value),
+        ramp: Number(document.getElementById("ascii-ramp")?.value),
+        invert: document.getElementById("ascii-invert")?.checked,
+        tall: document.getElementById("ascii-tall")?.checked,
+        dither: document.getElementById("ascii-dither")?.checked,
+        crt: document.getElementById("ascii-crt")?.checked,
+        vignette: document.getElementById("ascii-vignette")?.checked,
+      };
+    },
+    look(name) {
+      const el = document.getElementById("grade-look");
+      if (name) this.setControl("grade-look", name);
+      return el?.value ?? null;
+    },
+    camera(name) {
+      const el = document.getElementById("camera-preset");
+      if (name) this.setControl("camera-preset", name);
+      return el?.value ?? null;
+    },
+    output(mode) {
+      const modes = { off: null, ascii: "ascii-mode", halftone: "halftone-mode", palette: "palette-mode" };
+      if (mode in modes) {
+        for (const id of ["ascii-mode", "halftone-mode", "palette-mode"]) {
+          this.setControl(id, modes[mode] === id);
+        }
+      }
+      return {
+        ascii: document.getElementById("ascii-mode")?.checked,
+        halftone: document.getElementById("halftone-mode")?.checked,
+        palette: document.getElementById("palette-mode")?.checked,
+      };
+    },
     animations() {
       return [...document.querySelectorAll("#animation-select option")]
         .map((option) => option.value)
