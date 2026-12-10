@@ -28,11 +28,9 @@ import * as THREE from "three";
 THREE.ShaderChunk.blackhole_fragment = "/* character prop FX excluded in port */";
 
 const VS_DECL = `
-varying vec2 vUv;
 varying vec2 vUv2;
 varying vec4 vViewPos;
 varying vec3 vViewDir;
-varying vec3 vNormal;
 varying vec3 vTangent;
 varying vec3 vBitangent;
 `;
@@ -42,7 +40,6 @@ vUv = uv;
 vUv2 = uv;
 vViewPos = mvPosition;
 vViewDir = normalize(-mvPosition.xyz);
-vNormal = transformedNormal;
 {
   vec3 wuwn = normalize(transformedNormal);
   vec3 wuut = abs(wuwn.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), wuwn));
@@ -51,13 +48,10 @@ vNormal = transformedNormal;
 }
 `;
 
-const FRAGMENT = `
-#include <common>
-#include <packing>
-#include <lights_pars_begin>
-
+const WUWA_DECL = `
 #define LUM vec3(0.2126, 0.7152, 0.0722)
-uniform sampler2D wuwaBase;
+// (diffuse map sampler is declared by three's prefix; we reuse MToon sampling)
+
 
 uniform vec3 lightTint;
 uniform vec3 rimTint;
@@ -165,11 +159,9 @@ uniform bool hasSkinSubsurfaceColor;
 uniform bool hasRamp;
 #endif
 
-varying vec2 vUv;
 varying vec2 vUv2;
 varying vec4 vViewPos;
 varying vec3 vViewDir;
-varying vec3 vNormal;
 varying vec3 vTangent;
 varying vec3 vBitangent;
 
@@ -188,22 +180,12 @@ float linearizeDepth(sampler2D depth, vec2 uv);
 #ifdef IS_HAIR
 vec3 hairBand(vec3 c, vec3 ramp, float mask, float light);
 #endif
+`;
 
-void main() {
-    gl_FragDepth = gl_FragCoord.z;
-
-#ifdef IS_EYE
-    vec2 eyeUv = vUv - vec2(dot(vViewDir, vTangent), dot(vViewDir, vBitangent)) * eyeDepth;
-    eyeUv = mix(eyeUv, vUv, texture2D(eyeEm, vUv).g);
-    vec4 baseTex = texture2D(wuwaBase, eyeUv);
-#else
-    vec4 baseTex = texture2D(wuwaBase, isFur ? vUv2 : vUv);
-#endif
-
-    vec3 baseColor = baseTex.rgb;
-    if (baseTex.a < aCutoff || gCutoff > 0.0 && distance(baseColor, vec3(0.0, 1.0, 0.0)) < gCutoff) discard;
-
-    vec3 normal = vNormal;
+const WUWA_TAIL = `
+    vec3 baseColor = diffuseColor.rgb;
+    vec4 baseTex = diffuseColor;
+    vec3 normal = geometryNormal;
 
     vec4 nrm = hasNrm ? texture2D(nrm, vUv) : vec4(0.5, 0.5, 0.0, 0.0);
     float invNrmA = 1.0 - nrm.a;
@@ -409,58 +391,8 @@ void main() {
 #endif
 
     gl_FragColor = vec4(color, 1.0);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-}
-
-float smootherstep(float e0, float e1, float x) {
-    x = clamp((x - e0) / (e1 - e0), 0.0, 1.0);
-    return x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
-}
-
-const float P = 1.0;
-const float a = 1.0;
-const float m = 0.22;
-const float l = 0.40;
-const float c = 1.33;
-const float b = 0.0;
-const float invP = 1.0;
-const float invM = 4.54545;
-const float l0 = 0.312;
-const float S1 = 0.532;
-const float C2 = 2.13675;
-const float S0 = 0.532;
-
-float GTTonemap(float x) {
-    float S_x = P - (P - S1) * exp(-C2 * (x - S0) * invP);
-    float L_x = m + a * (x - m);
-    float w2_x = step(m + l, x);
-    float w0_x = 1.0 - smoothstep(0.0, m, x);
-    float w1_x = 1.0 - w0_x - w2_x;
-    float T_x = m * pow(x * invM, c) + b;
-    return T_x * w0_x + L_x * w1_x + S_x * w2_x;
-}
-
-#ifdef USE_SCREEN_SPACE_RIM
-float linearizeDepth(sampler2D depth, vec2 uv) {
-    float n = rimCamera.x;
-    float f = rimCamera.y;
-    return n * f / (f - texture2D(depth, uv).r * (f - n));
-}
-#endif
-
-#ifdef IS_HAIR
-vec3 hairBand(vec3 c, vec3 ramp, float mask, float light) {
-    vec3 r = ramp * 2.0 - 1.0;
-    vec3 added = mask * r * light;
-    return mix(
-        c * (1.0 + mask * r),
-        mix(1.0 - (1.0 - added) * (1.0 - c), added + c, bandAdd),
-        step(vec3(0.5), ramp)
-    );
-}
-#endif
 `;
+
 
 /* ------------------------------------------------------------------ palettes (source config.js/chars) */
 export const WUWA_PALETTES = [
@@ -535,8 +467,10 @@ function classify(mesh, mat, options, shared) {
   const name = `${mesh.name ?? ""} ${mat.name ?? ""}`;
   const defines = {};
   const extra = {};
-  const base = mat.map ?? shared.white;
-  extra.wuwaBase = { value: base };
+  // Diffuse comes from three's built-in `map` uniform (material.map), which
+  // three declares in its prefix and binds itself; do not redeclare it.
+  if (mat.map) {
+  }
 
   extra.aCutoff = { value: 0 };
   extra.gCutoff = { value: 0 };
@@ -594,6 +528,7 @@ function classify(mesh, mat, options, shared) {
     return { defines, extra };
   }
   defines.IS_BODY = true;
+
   // USE_TANGENT_BASIS stays off: VRM tangent frames degenerate to NaN normals
   // in this pipeline (verified black body); geometry normals are used instead.
   // VRM cloth maps carry alpha=0; the source's UseMainTexA AO-from-alpha would black them out.
@@ -612,7 +547,8 @@ function classify(mesh, mat, options, shared) {
 }
 
 /**
- * Replace MToon materials under root with WuWa ShaderMaterials.
+ * Patch MToon materials under root in place with WuWa shading (MToon keeps
+ * mesh rendering/sampling; WuWa replaces its lighting tail).
  * @returns handle { materials, shared, setPalette, setSaturation, setExposure, setRimMode, updateRimDepth, dispose, rimMode }
  */
 export function applyWuwa(root, options = {}) {
@@ -756,7 +692,8 @@ export function applyWuwa(root, options = {}) {
       if (!saved) continue;
       let patchedAny = false;
       for (const orig of [].concat(saved)) {
-        if (!orig.isMeshStandardMaterial) continue;
+        if (!orig.isMToonMaterial && !orig.isMeshStandardMaterial) continue;
+        if (!orig.map) continue; // FS samples built-in `map`; requires a diffuse texture
         const { defines, extra } = classify(mesh, orig, options, shared);
         if (handle.rimMode === "screen") defines.USE_SCREEN_SPACE_RIM = true;
         const uniforms = { ...extra };
@@ -768,13 +705,17 @@ export function applyWuwa(root, options = {}) {
         };
         const definesKey = Object.entries(defines).sort().map(([k, v]) => `${k}=${v}`).join(",");
         orig.defines = { ...(orig.userData.wuwaSavedMat.defines ?? {}), ...defines };
-        orig.onBeforeCompile = (shader) => {
+        orig.onBeforeCompile = (shader, renderer) => {
+          orig.userData.wuwaSavedMat.onBeforeCompile.call(orig, shader, renderer);
           Object.assign(shader.uniforms, uniforms);
           shader.vertexShader = VS_DECL + shader.vertexShader.replace(
             "#include <project_vertex>",
             "#include <project_vertex>\n" + VS_ASSIGN
           );
-          shader.fragmentShader = FRAGMENT;
+          shader.fragmentShader = WUWA_DECL + shader.fragmentShader.replace(
+            "#include <opaque_fragment>",
+            WUWA_TAIL
+          );
         };
         const savedKey = orig.userData.wuwaSavedMat.customProgramCacheKey;
         orig.customProgramCacheKey = () => `${savedKey.call(orig)}|wuwa|${definesKey}`;
@@ -790,7 +731,7 @@ export function applyWuwa(root, options = {}) {
     if (!obj.isMesh) return;
     if (/\(SylOutline\)/.test(obj.name ?? "")) return;
     const mats = [].concat(obj.material ?? []);
-    if (!mats.some((m) => m?.isMeshStandardMaterial)) return;
+    if (!mats.some((m) => m?.isMToonMaterial || m?.isMeshStandardMaterial)) return;
     if (!obj.geometry?.attributes?.position) return;
     // Tangents intentionally not generated: USE_TANGENT_BASIS is off, and
     // generated frames on VRM geometries degenerate to NaN at UV seams.
