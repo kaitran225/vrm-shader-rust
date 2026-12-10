@@ -2,12 +2,12 @@
   "name": "sylvia",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "viewer"
+  ],
   "scripts": {
-    "dev": "tauri dev",
-    "build": "tauri build",
-    "tauri": "tauri"
-  },
-  "devDependencies": {
-    "@tauri-apps/cli": "^2"
+    "dev": "npm run dev --workspace=sylvia-vrm-studio",
+    "build": "npm run build --workspace=sylvia-vrm-studio",
+    "preview": "npm run preview --workspace=sylvia-vrm-studio"
   }
 }

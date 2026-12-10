@@ -23,7 +23,7 @@ import { mountShaderPanel } from "./syltoon/mountShaderPanel.js";
 import { setOutlineHull } from "./syltoon/outlineHull.js";
 import { createAbView } from "./syltoon/abView.js";
 import { formatLoadError } from "./loadError.js";
-import { failLoader, finishLoader, setLoader } from "./loader.js";
+import { failLoader, finishLoader, onOpenVrmFile, resetLoader, setLoader } from "./loader.js";
 
 const DEFAULT_OUTFIT = "separates_002";
 const SETTINGS_KEY = "sylvia.settings.v1";
@@ -1033,9 +1033,15 @@ const sidebarTab = document.getElementById("sidebar-tab");
 
 function setSidebarCollapsed(collapsed) {
   sidebarEl.classList.toggle("collapsed", collapsed);
-  sidebarToggle.textContent = collapsed ? "›" : "‹";
-  if (sidebarTab) sidebarTab.hidden = !collapsed;
+  sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+  sidebarToggle.title = collapsed ? "Expand panel" : "Collapse panel";
+  if (sidebarTab) {
+    sidebarTab.setAttribute("aria-hidden", String(!collapsed));
+    sidebarTab.tabIndex = collapsed ? 0 : -1;
+  }
 }
+
+sidebarToggle.setAttribute("aria-expanded", "true");
 
 sidebarToggle.addEventListener("click", () => {
   setSidebarCollapsed(!sidebarEl.classList.contains("collapsed"));
@@ -1205,12 +1211,12 @@ function mountSylToonPanel(root) {
   }
 }
 
-async function loadVrm() {
+async function loadVrm(overrideUrl) {
   const host = await loadHostConfig();
   textureBaseUrl = host.textureBaseUrl;
   studio = await createStudio({
     parent: scene,
-    vrmUrl: host.vrmUrl,
+    vrmUrl: overrideUrl ?? host.vrmUrl,
     wardrobeUrl: host.wardrobeUrl,
     textureBaseUrl: host.textureBaseUrl,
     animationBaseUrl: host.animationBaseUrl,
@@ -1642,9 +1648,19 @@ setupAscii().then(() => {
 
 animate();
 
-loadVrm().catch((e) => {
+function handleLoadError(e) {
   console.error(e);
   const message = formatLoadError(e);
   failLoader(message);
   setStatus(`Failed to load VRM: ${message}`, true);
+}
+
+onOpenVrmFile((file) => {
+  const blobUrl = URL.createObjectURL(file);
+  resetLoader(`Opening ${file.name}`);
+  loadVrm(blobUrl)
+    .catch(handleLoadError)
+    .finally(() => URL.revokeObjectURL(blobUrl));
 });
+
+loadVrm().catch(handleLoadError);

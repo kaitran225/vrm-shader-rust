@@ -15,9 +15,10 @@ export default defineConfig({
   },
   base: "./",
   server: {
-    port: 5173,
+    port: 3000,
     strictPort: true,
-    host: true,
+    host: "0.0.0.0",
+    allowedHosts: true,
     fs: {
       allow: [repoRoot],
       deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/_ref/**"],
@@ -29,8 +30,14 @@ export default defineConfig({
       writeBundle() {
         const src = path.join(repoRoot, "textures");
         const dest = path.join(dir, "dist", "textures");
-        if (!fs.existsSync(src)) return;
         if (fs.existsSync(src)) fs.cpSync(src, dest, { recursive: true });
+        const modelSrc = path.join(repoRoot, "model");
+        const modelDest = path.join(dir, "dist", "model");
+        if (fs.existsSync(modelSrc)) fs.cpSync(modelSrc, modelDest, { recursive: true });
+        for (const file of ["wardrobe.json", "syltoon.json", "ascii.json"]) {
+          const fileSrc = path.join(repoRoot, file);
+          if (fs.existsSync(fileSrc)) fs.copyFileSync(fileSrc, path.join(dir, "dist", file));
+        }
       },
     },
     {
@@ -90,7 +97,8 @@ function attachAssetMiddleware(middlewares) {
       return;
     }
     if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-      next();
+      res.statusCode = 404;
+      res.end();
       return;
     }
     if (raw.endsWith(".vrm") || raw.endsWith(".vrma")) {

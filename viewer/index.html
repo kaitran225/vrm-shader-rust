@@ -17,6 +17,8 @@
           </div>
           <p id="loader-label">Opening model</p>
           <button type="button" id="loader-retry" class="btn-secondary" hidden>Retry</button>
+          <button type="button" id="loader-open" class="btn-secondary" hidden>Open .vrm</button>
+          <input type="file" id="loader-file" accept=".vrm" hidden />
         </div>
       </div>
       <aside id="sidebar">
@@ -309,7 +311,7 @@
           <p id="status" class="status">Loading model…</p>
         </div>
       </aside>
-      <button type="button" id="sidebar-tab" class="sidebar-tab" title="Show panel" hidden>‹</button>
+      <button type="button" id="sidebar-tab" class="sidebar-tab" title="Show panel" aria-hidden="true" tabindex="-1">‹</button>
       <aside id="shader-panel" class="shader-config-panel" aria-label="Shader settings" hidden>
         <header class="shader-config-head">
           <h2>Shader settings</h2>

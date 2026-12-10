@@ -2,8 +2,30 @@ const root = document.getElementById("loader");
 const bar = document.getElementById("loader-bar");
 const label = document.getElementById("loader-label");
 const retry = document.getElementById("loader-retry");
+const openBtn = document.getElementById("loader-open");
+const fileInput = document.getElementById("loader-file");
 
 retry?.addEventListener("click", () => window.location.reload());
+
+export function onOpenVrmFile(handler) {
+  openBtn?.addEventListener("click", () => fileInput?.click());
+  fileInput?.addEventListener("change", () => {
+    const file = fileInput.files?.[0];
+    fileInput.value = "";
+    if (!file) return;
+    handler(file);
+  });
+}
+
+export function resetLoader(text = "Opening model") {
+  if (!root) return;
+  root.classList.remove("done");
+  bar?.classList.remove("error");
+  if (bar) bar.style.width = "0%";
+  if (label) label.textContent = text;
+  if (retry) retry.hidden = true;
+  if (openBtn) openBtn.hidden = true;
+}
 
 export function setLoader(text, amount = 0) {
   if (!root || root.classList.contains("done")) return;
@@ -25,4 +47,5 @@ export function failLoader(text) {
   if (bar) bar.style.width = "100%";
   bar?.classList.add("error");
   if (retry) retry.hidden = false;
+  if (openBtn) openBtn.hidden = false;
 }
