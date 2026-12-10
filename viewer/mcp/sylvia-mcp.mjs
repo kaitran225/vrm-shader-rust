@@ -107,6 +107,24 @@ const TOOLS = [
     },
   },
   {
+    name: "sylvia_light",
+    description: "Lighting rig and per-light aim (target: key/fill/rim, azimuth/elevation in degrees).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        rig: { type: "string", description: "studio, soft, backlit, neutral" },
+        target: { type: "string", description: "key, fill, rim" },
+        azimuth: { type: "number" },
+        elevation: { type: "number" },
+        key: { type: "number" },
+        fill: { type: "number" },
+        rim: { type: "number" },
+        warmth: { type: "number" },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
     name: "sylvia_list_animations",
     description: "Animation clips available in the app.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -228,6 +246,9 @@ const handlers = {
 
   sylvia_output: async (args) =>
     withPage((p) => p.evaluate((mode) => window.sylvia.output(mode), args.mode)),
+
+  sylvia_light: async (args) =>
+    withPage((p) => p.evaluate((patch) => window.sylvia.light(patch), args)),
 
   sylvia_list_animations: () => withPage((p) => p.evaluate(() => window.sylvia.animations())),
 

@@ -22,9 +22,12 @@ Open the URL Vite prints (usually `http://localhost:5173`). Do **not** open `ind
 
 | Sidebar | What it does |
 |---------|----------------|
-| **Animation** | Choose a `.vrma` clip; **idle** plays on load when present. |
+| **Animation** | Choose a `.vrma` clip; **idle** plays on load when present. Speed, position scrubber, prev/next, loop. |
+| **Looks** | Save/apply/delete named scene presets, export and import JSON. |
 | **Shader** | SylToon: preset, per-material target, every uniform grouped, copy JSON. |
-| **Scene** | SylToon on/off, glitter, outline, floor grid, skin gloss, second light, back rim, anti-alias (off/2x/4x), bloom, exposure. |
+| **Scene** | SylToon on/off, glitter, outline, floor grid, skin gloss, lighting rig and key/fill/rim/warmth, anti-alias (off/2x/4x), bloom, exposure. |
+
+If the model fails to load, the loader reports the error and offers **Retry** (reloads the page).
 
 Outfit is applied in code (`DEFAULT_OUTFIT` in `viewer/src/main.js`). Edit `wardrobe.json` for slots and `hiddenMaterials`.
 
@@ -38,6 +41,25 @@ npm run animations:index
 ```
 
 Drop new `.vrma` files into `animations/` and refresh the page.
+
+In the sidebar: previous/next clip buttons, Loop, **Speed** (0.25–2×) and a **Position** scrubber.
+Switching clips crossfades over 0.25 s instead of snapping, and Pause freezes on the current
+frame (scrubbing while paused holds the new pose).
+
+## Lighting
+
+Scene → Lighting has rig presets — **Studio**, **Soft**, **Backlit**, **Neutral** — plus
+**Key**, **Fill**, **Rim** gains and a **Warmth** slider that shifts the key light between cool
+and warm. Pick **Key**, **Fill** or **Rim** under **Light** and move it with **Azimuth** /
+**Elevation**, so each light can be aimed independently; rig presets set both colour and
+angles. The Second light and Back rim switches still gate whether the fill and rim contribute.
+
+## Looks
+
+Scene → Looks stores the whole panel state (shader, lighting, camera, output mode and its
+sliders, grade, animation speed) under a name in `localStorage` (`sylvia.looks.v1`). **Export**
+writes `sylvia-looks.json`, **Import** merges one back. The live state is separately persisted
+as `sylvia.settings.v1`, so a reload always returns to where you left off.
 
 ## Textures
 
@@ -70,7 +92,7 @@ Open `http://127.0.0.1:5173/` � everything is in the sidebar: SylToon on/off, 
 | `warm` | Warm fresnel rim, soft ramp — closest to the reference renders |
 | `flat` | Shading off |
 
-**Post:** colour grade (Look presets Anime/Neutral/Film/Flat + Saturation/Contrast sliders), optional **Auto exposure**, and an unsharp **Sharpen** pass after ASCII. ASCII edges use a coarse-vs-fine DoG term and the composer depth buffer, so contours follow geometry; edge glyphs are tinted softly to avoid neon fringes. **Output** also offers **Halftone** (screentone dots) and **Palette** (dithered posterise); they are mutually exclusive with ASCII. **Camera** presets (Full/Front/Three-quarter/Bust/Face) frame the model from its bounding box, with a Reset. **Quality** adds an **Auto** tier that watches the FPS readout and steps fast/balanced/quality, dropping to 1x device pixel ratio below 30 fps. Every control is stored in `localStorage` (`sylvia.settings.v1`) and can be overridden by URL params (`ascii`, `cell`, `look`, `camera`, `quality`, `aa`). **Render quality:** MSAA (4x by default) on the post-processing target, ACES tone mapping, bloom, anisotropic filtering on all VRM textures.
+**Post:** colour grade (Look presets Anime/Neutral/Film/Flat + Saturation/Contrast sliders), optional **Auto exposure**, and an unsharp **Sharpen** pass after ASCII. ASCII edges use a coarse-vs-fine DoG term and the composer depth buffer, so contours follow geometry; edge glyphs are tinted softly to avoid neon fringes. **Output** also offers **Halftone** (screentone dots) and **Palette** (dithered posterise); they are mutually exclusive with ASCII. **Camera** presets (Full/Front/Three-quarter/Bust/Face) anchor to the model's head bone so the ahoge cannot skew the framing. **Quality** adds an **Auto** tier that watches the FPS readout and steps fast/balanced/quality, drops to 1x device pixel ratio below 30 fps and walks back up after 4 s of healthy frames; MSAA is skipped whenever a stylised output pass (ASCII/Halftone/Palette) is drawing, since that pass replaces the frame anyway. Every control is stored in `localStorage` (`sylvia.settings.v1`) and can be overridden by URL params (`ascii`, `cell`, `look`, `camera`, `quality`, `aa`). **Render quality:** MSAA (4x by default) on the post-processing target, ACES tone mapping, bloom, anisotropic filtering on all VRM textures.
 
 **Outline:** a runtime inverted hull (`viewer/src/syltoon/outlineHull.js`) gives every opaque mesh a screen-constant contour. Configure it with the top-level `outline` block in `syltoon.json` (`enabled`, `widthPx`, `color`) and toggle it with **Outline** in the Scene panel.
 
@@ -202,7 +224,7 @@ Serve the same `/model`, `/wardrobe.json`, `/textures`, and `/animations` paths 
 }
 ```
 
-Tools: status, screenshot, list materials, hide/show materials, list/play/pause animations, ASCII state, colour grade, camera preset, output mode. The handle is mounted only when `import.meta.env.DEV`, so a production build exposes nothing. Details: [docs/MCP.md](./docs/MCP.md).
+Tools: status, screenshot, list materials, hide/show materials, list/play/pause animations, ASCII state, colour grade, camera preset, output mode, lighting rig and aim. The handle is mounted only when `import.meta.env.DEV`, so a production build exposes nothing. Details: [docs/MCP.md](./docs/MCP.md).
 
 ## Layout
 

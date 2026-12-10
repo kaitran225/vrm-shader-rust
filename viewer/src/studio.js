@@ -130,6 +130,8 @@ export async function createStudio(options) {
 
   const mixer = new THREE.AnimationMixer(vrm.scene);
   let currentAction = null;
+  let retiring = null;
+  let retireAt = 0;
   let paused = false;
 
   function resolveAnimUrl(fileOrUrl) {
@@ -160,11 +162,23 @@ export async function createStudio(options) {
       return wardrobeCtl.apply(outfit);
     },
     async playAnimation(fileOrUrl, opts = {}) {
-      if (currentAction) {
-        currentAction.stop();
+      const fade = Math.max(0, Number(opts.fade ?? 0.25));
+      const previous = currentAction;
+      if (previous) {
+        if (fade > 0) {
+          previous.fadeOut(fade);
+          retiring = previous;
+          retireAt = performance.now() + fade * 1000 + 50;
+        } else {
+          previous.stop();
+        }
         currentAction = null;
       }
-      if (!fileOrUrl) return null;
+      if (!fileOrUrl) {
+        retiring?.stop();
+        retiring = null;
+        return null;
+      }
       const loop = opts.loop !== false;
       const animGltf = await loader.loadAsync(resolveAnimUrl(fileOrUrl));
       const vrmAnimation = animGltf.userData.vrmAnimations?.[0];
@@ -173,21 +187,49 @@ export async function createStudio(options) {
       const action = mixer.clipAction(clip);
       action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce);
       action.clampWhenFinished = !loop;
-      action.reset().fadeIn(0.2).play();
+      action.reset();
+      if (fade > 0) action.fadeIn(fade);
+      action.play();
       action.paused = paused;
       currentAction = action;
       return action;
     },
     stopAnimation() {
       if (currentAction) currentAction.stop();
+      if (retiring) retiring.stop();
       currentAction = null;
+      retiring = null;
     },
     setLoop(loop) {
       if (!currentAction) return;
       currentAction.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce);
       currentAction.clampWhenFinished = !loop;
     },
+    setSpeed(scale) {
+      mixer.timeScale = Math.max(0.1, Math.min(3, Number(scale) || 1));
+    },
+    seek(fraction) {
+      if (!currentAction) return 0;
+      const duration = currentAction.getClip().duration || 1;
+      const t = Math.max(0, Math.min(1, Number(fraction) || 0));
+      currentAction.time = t * duration;
+      mixer.update(0);
+      return currentAction.time;
+    },
+    progress() {
+      if (!currentAction) return { time: 0, duration: 0, fraction: 0 };
+      const duration = currentAction.getClip().duration || 0;
+      return {
+        time: currentAction.time,
+        duration,
+        fraction: duration ? currentAction.time / duration : 0,
+      };
+    },
     update(delta) {
+      if (retiring && performance.now() >= retireAt) {
+        retiring.stop();
+        retiring = null;
+      }
       if (!paused) mixer.update(delta);
       vrm.update(delta);
     },

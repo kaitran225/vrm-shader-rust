@@ -556,6 +556,10 @@ button:disabled {
   color: #6e6e78;
 }
 
+#loader-retry {
+  margin-top: 14px;
+}
+
 .status {
   font-size: 0.72rem;
   color: #777;

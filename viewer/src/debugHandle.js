@@ -109,6 +109,31 @@ export function mountDebugHandle({ studio }) {
         palette: document.getElementById("palette-mode")?.checked,
       };
     },
+    light(patch = {}) {
+      if (patch.rig != null) this.setControl("light-rig", patch.rig);
+      for (const [key, id] of Object.entries({
+        key: "light-key",
+        fill: "light-fill",
+        rim: "light-rim",
+        warmth: "light-warmth",
+      })) {
+        if (patch[key] != null) this.setControl(id, patch[key]);
+      }
+      if (patch.target != null) this.setControl("light-target", patch.target);
+      if (patch.azimuth != null) this.setControl("light-azimuth", patch.azimuth);
+      if (patch.elevation != null) this.setControl("light-elevation", patch.elevation);
+      const read = (id) => document.getElementById(id);
+      return {
+        rig: read("light-rig")?.value,
+        target: read("light-target")?.value,
+        azimuth: Number(read("light-azimuth")?.value),
+        elevation: Number(read("light-elevation")?.value),
+        key: Number(read("light-key")?.value),
+        fill: Number(read("light-fill")?.value),
+        rim: Number(read("light-rim")?.value),
+        warmth: Number(read("light-warmth")?.value),
+      };
+    },
     animations() {
       return [...document.querySelectorAll("#animation-select option")]
         .map((option) => option.value)

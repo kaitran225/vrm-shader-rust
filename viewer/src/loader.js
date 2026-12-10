@@ -1,6 +1,9 @@
 const root = document.getElementById("loader");
 const bar = document.getElementById("loader-bar");
 const label = document.getElementById("loader-label");
+const retry = document.getElementById("loader-retry");
+
+retry?.addEventListener("click", () => window.location.reload());
 
 export function setLoader(text, amount = 0) {
   if (!root || root.classList.contains("done")) return;
@@ -21,4 +24,5 @@ export function failLoader(text) {
   if (label) label.textContent = text;
   if (bar) bar.style.width = "100%";
   bar?.classList.add("error");
+  if (retry) retry.hidden = false;
 }

@@ -62,6 +62,20 @@ function snapshotSettings() {
     halftoneContrast: Number(halftoneContrastEl?.value ?? 1.18),
     palette: paletteModeEl?.checked ?? false,
     paletteLevels: Number(paletteLevelsEl?.value ?? 4),
+    animSpeed: Number(animSpeedEl?.value ?? 1),
+    lightRig: lightRigEl?.value ?? "studio",
+    lightKey: Number(lightKeyEl?.value ?? 1),
+    lightFill: Number(lightFillEl?.value ?? 1),
+    lightRim: Number(lightRimEl?.value ?? 1),
+    lightWarmth: Number(lightWarmthEl?.value ?? 0.75),
+    keyAz: Math.round(lightAngles.key.az),
+    keyEl: Math.round(lightAngles.key.el),
+    fillAz: Math.round(lightAngles.fill.az),
+    fillEl: Math.round(lightAngles.fill.el),
+    rimAz: Math.round(lightAngles.rim.az),
+    rimEl: Math.round(lightAngles.rim.el),
+    secondLight: secondLightEl?.checked ?? true,
+    backLight: backLightEl?.checked ?? false,
     look: gradeLookEl?.value ?? "anime",
     saturation: Number(gradeSaturationEl?.value ?? 1.15),
     contrast: Number(gradeContrastEl?.value ?? 1.05),
@@ -77,10 +91,17 @@ function snapshotSettings() {
 function restoreSettings() {
   const params = new URLSearchParams(location.search);
   const saved = { ...readSettings(), ...Object.fromEntries(params) };
-  if (!saved || !Object.keys(saved).length) return;
+  if (!Object.keys(saved).length) return;
+  if (params.has("ascii")) {
+    saved.ascii = { ...(saved.ascii ?? {}), enabled: params.get("ascii") === "1" };
+  }
+  applySettings(saved);
+}
+
+function applySettings(saved = {}) {
   const ascii = saved.ascii ?? {};
 
-  if (asciiModeEl) asciiModeEl.checked = Boolean(ascii.enabled ?? params.get("ascii") === "1");
+  if (asciiModeEl) asciiModeEl.checked = Boolean(ascii.enabled ?? false);
   if (asciiColumnsEl) {
     asciiColumnsEl.value = String(ascii.cell ?? saved.cell ?? asciiColumnsEl.value);
     asciiColumnsValueEl.textContent = `${asciiColumnsEl.value} px`;
@@ -126,8 +147,45 @@ function restoreSettings() {
     paletteLevelsEl.dispatchEvent(new Event("input"));
   }
 
-  if (gradeLookEl && (saved.look ?? params.get("look"))) {
-    gradeLookEl.value = String(saved.look ?? params.get("look"));
+  if (lightRigEl && saved.lightRig) lightRigEl.value = String(saved.lightRig);
+  for (const [name, az, el] of [
+    ["key", saved.keyAz, saved.keyEl],
+    ["fill", saved.fillAz, saved.fillEl],
+    ["rim", saved.rimAz, saved.rimEl],
+  ]) {
+    lightAngles[name] = {
+      az: az != null ? Number(az) : lightAngles[name].az,
+      el: el != null ? Number(el) : lightAngles[name].el,
+    };
+  }
+  for (const [el, value] of [
+    [lightKeyEl, saved.lightKey],
+    [lightFillEl, saved.lightFill],
+    [lightRimEl, saved.lightRim],
+    [lightWarmthEl, saved.lightWarmth],
+  ]) {
+    if (!el || value == null) continue;
+    el.value = String(value);
+    el.dispatchEvent(new Event("input"));
+  }
+  if (secondLightEl && saved.secondLight != null) {
+    secondLightEl.checked = Boolean(saved.secondLight);
+    fill.visible = secondLightEl.checked;
+  }
+  if (backLightEl && saved.backLight != null) {
+    backLightEl.checked = Boolean(saved.backLight);
+    backLight.visible = backLightEl.checked;
+  }
+  updateLightOutputs();
+  syncLightAim();
+  applyLights();
+  if (animSpeedEl && saved.animSpeed != null) {
+    animSpeedEl.value = String(saved.animSpeed);
+    animSpeedValueEl.textContent = Number(animSpeedEl.value).toFixed(2);
+    animSpeedEl.dispatchEvent(new Event("input"));
+  }
+  if (gradeLookEl && saved.look) {
+    gradeLookEl.value = String(saved.look);
     gradeLookEl.dispatchEvent(new Event("change"));
   }
   if (gradeSaturationEl && saved.saturation != null) {
@@ -142,11 +200,9 @@ function restoreSettings() {
     sharpenEl.value = String(saved.sharpen);
     sharpenEl.dispatchEvent(new Event("input"));
   }
-  if (cameraPresetEl && (saved.camera ?? params.get("camera"))) {
-    cameraPresetEl.value = String(saved.camera ?? params.get("camera"));
-  }
-  if (qualityEl && (saved.quality ?? params.get("quality"))) qualityEl.value = String(saved.quality ?? params.get("quality"));
-  if (aaEl && (saved.aa ?? params.get("aa"))) aaEl.value = String(saved.aa ?? params.get("aa"));
+  if (cameraPresetEl && saved.camera) cameraPresetEl.value = String(saved.camera);
+  if (qualityEl && saved.quality) qualityEl.value = String(saved.quality);
+  if (aaEl && saved.aa) aaEl.value = String(saved.aa);
   if (bloomEl && saved.bloom != null) {
     bloomEl.value = String(saved.bloom);
     bloomEl.dispatchEvent(new Event("input"));
@@ -172,6 +228,12 @@ function bindPersistence() {
 const canvas = document.getElementById("canvas");
 const selectEl = document.getElementById("animation-select");
 const playPauseBtn = document.getElementById("play-pause");
+const animPrevBtn = document.getElementById("anim-prev");
+const animNextBtn = document.getElementById("anim-next");
+const animSpeedEl = document.getElementById("anim-speed");
+const animSpeedValueEl = document.getElementById("anim-speed-value");
+const animTimeEl = document.getElementById("anim-time");
+const animTimeValueEl = document.getElementById("anim-time-value");
 const loopEl = document.getElementById("loop");
 const statusEl = document.getElementById("status");
 const showGridEl = document.getElementById("show-grid");
@@ -196,6 +258,106 @@ const autoExposureEl = document.getElementById("auto-exposure");
 const asciiDitherEl = document.getElementById("ascii-dither");
 const asciiCrtEl = document.getElementById("ascii-crt");
 const asciiVignetteEl = document.getElementById("ascii-vignette");
+const lightKeyEl = document.getElementById("light-key");
+const lightKeyValueEl = document.getElementById("light-key-value");
+const lightFillEl = document.getElementById("light-fill");
+const lightFillValueEl = document.getElementById("light-fill-value");
+const lightRimEl = document.getElementById("light-rim");
+const lightRimValueEl = document.getElementById("light-rim-value");
+const lightWarmthEl = document.getElementById("light-warmth");
+const lightWarmthValueEl = document.getElementById("light-warmth-value");
+const lightRigEl = document.getElementById("light-rig");
+const lightTargetEl = document.getElementById("light-target");
+const lightAzimuthEl = document.getElementById("light-azimuth");
+const lightAzimuthValueEl = document.getElementById("light-azimuth-value");
+const lightElevationEl = document.getElementById("light-elevation");
+const lightElevationValueEl = document.getElementById("light-elevation-value");
+const lookPresetEl = document.getElementById("look-preset");
+const lookSaveBtn = document.getElementById("look-save");
+const lookDeleteBtn = document.getElementById("look-delete");
+const lookExportBtn = document.getElementById("look-export");
+const lookImportBtn = document.getElementById("look-import");
+const lookFileEl = document.getElementById("look-file");
+
+const LOOKS_KEY = "sylvia.looks.v1";
+
+function readLooks() {
+  try {
+    return JSON.parse(localStorage.getItem(LOOKS_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function writeLooks(looks) {
+  try {
+    localStorage.setItem(LOOKS_KEY, JSON.stringify(looks));
+  } catch {
+    // storage unavailable
+  }
+}
+
+function refreshLookOptions(selected = "") {
+  if (!lookPresetEl) return;
+  const looks = readLooks();
+  lookPresetEl.innerHTML = '<option value="">—</option>';
+  for (const name of Object.keys(looks).sort()) {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    lookPresetEl.appendChild(option);
+  }
+  lookPresetEl.value = selected;
+}
+
+lookPresetEl?.addEventListener("change", () => {
+  const look = readLooks()[lookPresetEl.value];
+  if (look) applySettings(look);
+});
+lookSaveBtn?.addEventListener("click", () => {
+  const suggested = lookPresetEl?.value || `Look ${Object.keys(readLooks()).length + 1}`;
+  const name = window.prompt("Save look as", suggested)?.trim();
+  if (!name) return;
+  const looks = readLooks();
+  looks[name] = snapshotSettings();
+  writeLooks(looks);
+  refreshLookOptions(name);
+  setStatus(`Saved look: ${name}`);
+});
+lookDeleteBtn?.addEventListener("click", () => {
+  const name = lookPresetEl?.value;
+  if (!name) return;
+  const looks = readLooks();
+  delete looks[name];
+  writeLooks(looks);
+  refreshLookOptions("");
+  setStatus(`Deleted look: ${name}`);
+});
+lookExportBtn?.addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(readLooks(), null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "sylvia-looks.json";
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+lookImportBtn?.addEventListener("click", () => lookFileEl?.click());
+lookFileEl?.addEventListener("change", async () => {
+  const file = lookFileEl.files?.[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("not a looks object");
+    writeLooks({ ...readLooks(), ...data });
+    refreshLookOptions("");
+    setStatus("Imported looks.");
+  } catch (error) {
+    setStatus(String(error.message || error), true);
+  } finally {
+    lookFileEl.value = "";
+  }
+});
 const halftoneModeEl = document.getElementById("halftone-mode");
 const paletteModeEl = document.getElementById("palette-mode");
 const asciiEdgeEl = document.getElementById("ascii-edge");
@@ -315,6 +477,124 @@ backLight.position.set(-0.8, 1.7, -2.4);
 backLight.visible = false;
 scene.add(backLight);
 
+const LIGHT_BASE = { key: Math.PI * 0.8, fill: Math.PI * 0.28, rim: Math.PI * 0.6 };
+const LIGHT_RADIUS = 3;
+const KEY_COOL = new THREE.Color(0xc9d9ff);
+const KEY_WARM = new THREE.Color(0xffd9b8);
+
+const LIGHT_RIGS = {
+  studio: {
+    key: 1,
+    fill: 1,
+    rim: 0,
+    warmth: 0.75,
+    second: true,
+    back: false,
+    angles: { key: { az: 39, el: 46 }, fill: { az: -117, el: 13 }, rim: { az: -162, el: 34 } },
+  },
+  soft: {
+    key: 0.8,
+    fill: 1.5,
+    rim: 0.4,
+    warmth: 0.65,
+    second: true,
+    back: false,
+    angles: { key: { az: 24, el: 32 }, fill: { az: -140, el: 18 }, rim: { az: 168, el: 28 } },
+  },
+  backlit: {
+    key: 0.55,
+    fill: 0.7,
+    rim: 1.4,
+    warmth: 0.6,
+    second: true,
+    back: true,
+    angles: { key: { az: 162, el: 28 }, fill: { az: -95, el: 12 }, rim: { az: -150, el: 34 } },
+  },
+  neutral: {
+    key: 1,
+    fill: 1,
+    rim: 0,
+    warmth: 0.5,
+    second: true,
+    back: false,
+    angles: { key: { az: 0, el: 30 }, fill: { az: -90, el: 12 }, rim: { az: 180, el: 22 } },
+  },
+};
+
+const lightAngles = {
+  key: { ...LIGHT_RIGS.studio.angles.key },
+  fill: { ...LIGHT_RIGS.studio.angles.fill },
+  rim: { ...LIGHT_RIGS.studio.angles.rim },
+};
+
+const LIGHT_NODES = { key, fill, rim: backLight };
+
+function placeLight(light, { az, el }) {
+  const a = (az * Math.PI) / 180;
+  const e = (el * Math.PI) / 180;
+  light.position.set(
+    LIGHT_RADIUS * Math.cos(e) * Math.sin(a),
+    LIGHT_RADIUS * Math.sin(e),
+    LIGHT_RADIUS * Math.cos(e) * Math.cos(a)
+  );
+}
+
+function aimTarget() {
+  const name = lightTargetEl?.value;
+  return lightAngles[name] ? name : "key";
+}
+
+function syncLightAim() {
+  const name = aimTarget();
+  const { az, el } = lightAngles[name];
+  if (lightAzimuthEl) lightAzimuthEl.value = String(Math.round(az));
+  if (lightElevationEl) lightElevationEl.value = String(Math.round(el));
+  if (lightAzimuthValueEl) lightAzimuthValueEl.textContent = `${Math.round(az)}°`;
+  if (lightElevationValueEl) lightElevationValueEl.textContent = `${Math.round(el)}°`;
+}
+
+function applyLightAim() {
+  const name = aimTarget();
+  const az = Number(lightAzimuthEl?.value ?? 0);
+  const el = Number(lightElevationEl?.value ?? 0);
+  lightAngles[name] = { az, el };
+  placeLight(LIGHT_NODES[name], lightAngles[name]);
+  if (lightAzimuthValueEl) lightAzimuthValueEl.textContent = `${Math.round(az)}°`;
+  if (lightElevationValueEl) lightElevationValueEl.textContent = `${Math.round(el)}°`;
+}
+
+function updateLightOutputs() {
+  if (lightKeyValueEl) lightKeyValueEl.textContent = Number(lightKeyEl.value).toFixed(2);
+  if (lightFillValueEl) lightFillValueEl.textContent = Number(lightFillEl.value).toFixed(2);
+  if (lightRimValueEl) lightRimValueEl.textContent = Number(lightRimEl.value).toFixed(2);
+  if (lightWarmthValueEl) lightWarmthValueEl.textContent = Number(lightWarmthEl.value).toFixed(2);
+}
+
+function applyLights() {
+  if (!lightKeyEl) return;
+  key.intensity = LIGHT_BASE.key * Number(lightKeyEl.value);
+  fill.intensity = LIGHT_BASE.fill * Number(lightFillEl.value);
+  backLight.intensity = LIGHT_BASE.rim * Number(lightRimEl.value);
+  key.color.copy(KEY_COOL).lerp(KEY_WARM, Number(lightWarmthEl.value));
+  for (const [name, light] of Object.entries(LIGHT_NODES)) placeLight(light, lightAngles[name]);
+}
+
+function applyLightRig(name) {
+  const rig = LIGHT_RIGS[name] ?? LIGHT_RIGS.studio;
+  lightKeyEl.value = String(rig.key);
+  lightFillEl.value = String(rig.fill);
+  lightRimEl.value = String(rig.rim);
+  lightWarmthEl.value = String(rig.warmth);
+  for (const key of Object.keys(lightAngles)) lightAngles[key] = { ...rig.angles[key] };
+  secondLightEl.checked = rig.second;
+  backLightEl.checked = rig.back;
+  fill.visible = rig.second;
+  backLight.visible = rig.back;
+  updateLightOutputs();
+  syncLightAim();
+  applyLights();
+}
+
 let composer = null;
 let bloom = null;
 let ssao = null;
@@ -340,7 +620,7 @@ function buildComposer(samples = msaaSamples) {
   });
   target.depthTexture = new THREE.DepthTexture(Math.max(1, size.x), Math.max(1, size.y));
   composer = new EffectComposer(renderer, target);
-  composer.setPixelRatio(pixelRatio);
+  composer.setPixelRatio(liveRatio);
   composer.addPass(new RenderPass(scene, camera));
   ssao = new SSAOPass(scene, camera, Math.max(1, size.x), Math.max(1, size.y));
   ssao.kernelRadius = 6;
@@ -360,7 +640,7 @@ function buildComposer(samples = msaaSamples) {
   composer.addPass(gradePass);
   if (asciiState.config) {
     asciiPass = new AsciiPass(asciiState.config);
-    asciiPass.setPixelRatio(pixelRatio);
+    asciiPass.setPixelRatio(liveRatio);
     asciiPass.setDepthTexture(target.depthTexture);
     asciiPass.enabled = asciiState.enabled;
     if (asciiState.controls) {
@@ -380,7 +660,7 @@ function buildComposer(samples = msaaSamples) {
     cell: Number(halftoneCellEl?.value ?? 6),
     contrast: Number(halftoneContrastEl?.value ?? 1.18),
   });
-  halftonePass.setPixelRatio(pixelRatio);
+  halftonePass.setPixelRatio(liveRatio);
   halftonePass.enabled = Boolean(halftoneModeEl?.checked);
   composer.addPass(halftonePass);
   palettePass = new PalettePass({ levels: Number(paletteLevelsEl?.value ?? 4) });
@@ -390,8 +670,12 @@ function buildComposer(samples = msaaSamples) {
   composer.addPass(sharpenPass);
 }
 
+function stylisedOutput() {
+  return Boolean(asciiModeEl?.checked || halftoneModeEl?.checked || paletteModeEl?.checked);
+}
+
 function syncComposer(rebuild = false) {
-  msaaSamples = Number(aaEl?.value ?? 0);
+  msaaSamples = stylisedOutput() ? 0 : Number(aaEl?.value ?? 0);
   if (rebuild || !composer) buildComposer(msaaSamples);
   composer?.setSize(canvas.clientWidth, canvas.clientHeight);
 }
@@ -415,6 +699,27 @@ secondLightEl.addEventListener("change", () => {
 backLightEl.addEventListener("change", () => {
   backLight.visible = backLightEl.checked;
 });
+
+lightRigEl?.addEventListener("change", () => applyLightRig(lightRigEl.value));
+for (const el of [lightKeyEl, lightFillEl, lightRimEl, lightWarmthEl]) {
+  el?.addEventListener("input", () => {
+    updateLightOutputs();
+    applyLights();
+  });
+}
+lightTargetEl?.addEventListener("change", () => {
+  if (lightTargetEl.value === "rim" && !backLightEl.checked) {
+    backLightEl.checked = true;
+    backLightEl.dispatchEvent(new Event("change"));
+  }
+  if (lightTargetEl.value === "fill" && !secondLightEl.checked) {
+    secondLightEl.checked = true;
+    secondLightEl.dispatchEvent(new Event("change"));
+  }
+  syncLightAim();
+});
+lightAzimuthEl?.addEventListener("input", applyLightAim);
+lightElevationEl?.addEventListener("input", applyLightAim);
 
 syltoonEl?.addEventListener("change", () => {
   applyShader();
@@ -609,6 +914,8 @@ async function setupAnimationUI(animationFiles) {
   }
   selectEl.disabled = false;
   playPauseBtn.disabled = false;
+  if (animPrevBtn) animPrevBtn.disabled = false;
+  if (animNextBtn) animNextBtn.disabled = false;
 
   const defaultIdle = files.find((f) => /^idle\.vrma$/i.test(f)) ?? files[0];
   if (defaultIdle) {
@@ -729,6 +1036,7 @@ async function loadVrm() {
     defaultOutfit: DEFAULT_OUTFIT,
     onProgress: setLoader,
   });
+  studio.setSpeed(animSpeedEl?.value ?? 1);
 
   const audit = studio.wardrobeCtl.audit();
   if (audit.missing.length) {
@@ -784,6 +1092,8 @@ async function playAnimation(fileName) {
     studio.setPaused(false);
     await studio.playAnimation(fileName, { loop: loopEl.checked });
     playPauseBtn.textContent = "Pause";
+    if (animTimeEl) animTimeEl.value = "0";
+    updateAnimationTime(0);
     setStatus(`Playing: ${fileName.replace(/\.vrma$/, "")}`);
   } catch (e) {
     setStatus(String(e.message || e), true);
@@ -805,6 +1115,48 @@ playPauseBtn.addEventListener("click", () => {
 
 loopEl.addEventListener("change", () => {
   studio?.setLoop(loopEl.checked);
+});
+
+let scrubbing = false;
+let lastTimeLabel = "";
+
+function formatAnimTime(seconds) {
+  const total = Math.max(0, Math.round(seconds));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function updateAnimationTime(fraction) {
+  if (!animTimeValueEl) return;
+  const duration = studio?.action?.getClip().duration ?? 0;
+  const text = formatAnimTime(duration * fraction);
+  if (text !== lastTimeLabel) {
+    lastTimeLabel = text;
+    animTimeValueEl.textContent = text;
+  }
+}
+
+function stepAnimation(delta) {
+  const options = [...selectEl.options];
+  const index = options.findIndex((option) => option.value === selectEl.value);
+  const next = options[Math.min(options.length - 1, Math.max(0, index + delta))];
+  if (!next || next.value === selectEl.value) return;
+  selectEl.value = next.value;
+  playAnimation(next.value).catch((e) => setStatus(String(e.message || e), true));
+}
+
+animPrevBtn?.addEventListener("click", () => stepAnimation(-1));
+animNextBtn?.addEventListener("click", () => stepAnimation(1));
+animSpeedEl?.addEventListener("input", () => {
+  animSpeedValueEl.textContent = Number(animSpeedEl.value).toFixed(2);
+  studio?.setSpeed(animSpeedEl.value);
+});
+animTimeEl?.addEventListener("input", () => {
+  scrubbing = true;
+  studio?.seek(animTimeEl.value);
+  updateAnimationTime(Number(animTimeEl.value));
+});
+animTimeEl?.addEventListener("change", () => {
+  scrubbing = false;
 });
 
 async function setupAscii() {
@@ -892,20 +1244,38 @@ let fpsFrames = 0;
 let fpsSince = performance.now();
 let autoTier = null;
 let liveRatio = pixelRatio;
+let healthySince = 0;
+
+function setLiveRatio(next) {
+  const ratio = Math.max(1, Math.min(pixelRatio, next));
+  if (ratio === liveRatio) return;
+  liveRatio = ratio;
+  renderer.setPixelRatio(ratio);
+  composer?.setPixelRatio(ratio);
+  asciiPass?.setPixelRatio(ratio);
+  halftonePass?.setPixelRatio(ratio);
+  resize();
+}
 
 function tunePerformance(fps) {
   if (!qualityEl || qualityEl.value !== "auto") return;
   const tier = fps < 35 ? "fast" : fps < 50 ? "balanced" : "quality";
-  if (tier === autoTier) return;
-  autoTier = tier;
-  applyQuality(tier);
-  const nextRatio = fps < 30 ? 1 : pixelRatio;
-  if (nextRatio !== liveRatio) {
-    liveRatio = nextRatio;
-    renderer.setPixelRatio(nextRatio);
-    composer?.setPixelRatio(nextRatio);
-    asciiPass?.setPixelRatio(nextRatio);
-    resize();
+  if (tier !== autoTier) {
+    autoTier = tier;
+    applyQuality(tier);
+  }
+  const now = performance.now();
+  if (fps < 30) {
+    healthySince = 0;
+    setLiveRatio(liveRatio - 1);
+  } else if (fps >= 55) {
+    if (!healthySince) healthySince = now;
+    else if (now - healthySince > 4000) {
+      setLiveRatio(liveRatio + 1);
+      healthySince = now;
+    }
+  } else {
+    healthySince = 0;
   }
 }
 
@@ -921,6 +1291,7 @@ halftoneModeEl?.addEventListener("change", () => {
     paletteModeEl.checked = false;
     asciiState.enabled = false;
   }
+  syncComposer(true);
   applyOutputModes();
 });
 paletteModeEl?.addEventListener("change", () => {
@@ -929,6 +1300,7 @@ paletteModeEl?.addEventListener("change", () => {
     halftoneModeEl.checked = false;
     asciiState.enabled = false;
   }
+  syncComposer(true);
   applyOutputModes();
 });
 halftoneCellEl?.addEventListener("input", () => {
@@ -958,6 +1330,11 @@ function animate() {
   }
   controls.update();
   studio?.update(delta);
+  if (studio?.action && !scrubbing && animTimeEl) {
+    const { fraction } = studio.progress();
+    animTimeEl.value = String(fraction);
+    updateAnimationTime(fraction);
+  }
   outlineHull?.sync(renderer);
   const abRendered = abView?.render();
   if (!abRendered) {
@@ -968,6 +1345,7 @@ function animate() {
 setupAscii().then(() => {
   restoreSettings();
   bindPersistence();
+  refreshLookOptions();
   if (!composer) syncComposer(true);
 });
 
