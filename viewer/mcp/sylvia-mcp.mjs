@@ -11,12 +11,9 @@
  *   node viewer/mcp/sylvia-mcp.mjs
  */
 import { createInterface } from "node:readline";
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 import puppeteer from "puppeteer-core";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const APP_URL = process.env.SYLVIA_APP ?? "http://127.0.0.1:5173/";
 const TIMEOUT = Number(process.env.SYLVIA_TIMEOUT ?? 300_000);
 const PROTOCOL = "2024-11-05";
@@ -99,7 +96,7 @@ const TOOLS = [
   },
   {
     name: "sylvia_output",
-    description: "Output style: off, ascii, halftone, palette.",
+    description: "Output style: off, ascii, halftone, palette, glyph.",
     inputSchema: {
       type: "object",
       properties: { mode: { type: "string" } },

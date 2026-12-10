@@ -4,6 +4,7 @@
   "cellSize": 8,
   "blackPoint": 0.05,
   "edges": true,
+  "autoLevels": true,
   "edgeThreshold": 0.85,
   "color": true,
   "invert": false,

@@ -59,6 +59,7 @@ export function mountDebugHandle({ studio }) {
         cell: "ascii-columns",
         color: "ascii-color",
         edges: "ascii-edges",
+        autoLevels: "ascii-auto-levels",
         edge: "ascii-edge",
         exposure: "ascii-exposure",
         ramp: "ascii-ramp",
@@ -76,6 +77,7 @@ export function mountDebugHandle({ studio }) {
         cell: Number(document.getElementById("ascii-columns")?.value),
         color: document.getElementById("ascii-color")?.checked,
         edges: document.getElementById("ascii-edges")?.checked,
+        autoLevels: document.getElementById("ascii-auto-levels")?.checked,
         edge: Number(document.getElementById("ascii-edge")?.value),
         exposure: Number(document.getElementById("ascii-exposure")?.value),
         ramp: Number(document.getElementById("ascii-ramp")?.value),
@@ -97,9 +99,9 @@ export function mountDebugHandle({ studio }) {
       return el?.value ?? null;
     },
     output(mode) {
-      const modes = { off: null, ascii: "ascii-mode", halftone: "halftone-mode", palette: "palette-mode" };
+      const modes = { off: null, ascii: "ascii-mode", halftone: "halftone-mode", palette: "palette-mode", glyph: "glyph-mode" };
       if (mode in modes) {
-        for (const id of ["ascii-mode", "halftone-mode", "palette-mode"]) {
+        for (const id of ["ascii-mode", "halftone-mode", "palette-mode", "glyph-mode"]) {
           this.setControl(id, modes[mode] === id);
         }
       }
@@ -107,6 +109,7 @@ export function mountDebugHandle({ studio }) {
         ascii: document.getElementById("ascii-mode")?.checked,
         halftone: document.getElementById("halftone-mode")?.checked,
         palette: document.getElementById("palette-mode")?.checked,
+        glyph: document.getElementById("glyph-mode")?.checked,
       };
     },
     light(patch = {}) {

@@ -12,6 +12,7 @@ import { ColorGradePass } from "./post/ColorGradePass.js";
 import { SharpenPass } from "./post/SharpenPass.js";
 import { HalftonePass } from "./post/HalftonePass.js";
 import { PalettePass } from "./post/PalettePass.js";
+import { GlyphPass, GLYPH_LOOKS, GLYPH_PALETTES, GLYPH_CHARSETS } from "./glyph/GlyphPass.js";
 import { loadHostConfig } from "./host.js";
 import { setSkinGloss } from "./skinGloss.js";
 import { applySylToon, applySylToonPreset, exportSylToonValues, listSylToonControls, listSylToonMaterials, readSylToonValues, removeSylToon, setSylToonValues } from "./syltoon/SylToonMaterial.js";
@@ -48,6 +49,7 @@ function snapshotSettings() {
       cell: Number(asciiColumnsEl?.value ?? 6),
       color: asciiColorEl?.checked ?? true,
       edges: asciiEdgesEl?.checked ?? false,
+      autoLevels: asciiAutoEl?.checked ?? true,
       edge: Number(asciiEdgeEl?.value ?? 0.55),
       exposure: Number(asciiExposureEl?.value ?? 1),
       ramp: Number(asciiRampEl?.value ?? 1.25),
@@ -80,6 +82,19 @@ function snapshotSettings() {
     saturation: Number(gradeSaturationEl?.value ?? 1.15),
     contrast: Number(gradeContrastEl?.value ?? 1.05),
     sharpen: Number(sharpenEl?.value ?? 0.25),
+    glyph: {
+      enabled: glyphModeEl?.checked ?? false,
+      look: glyphLookEl?.value ?? "signal",
+      density: Number(glyphDensityEl?.value ?? 146),
+      glow: Number(glyphGlowEl?.value ?? 1),
+      strokes: Number(glyphStrokesEl?.value ?? 1),
+      palette: glyphPaletteEl?.value ?? "source",
+      charset: glyphCharsetEl?.value ?? "signal",
+      custom: glyphCustomEl?.value ?? " .oO0@#",
+      c1: glyphC1El?.value ?? "#3a1c8f",
+      c2: glyphC2El?.value ?? "#ff5fd2",
+      c3: glyphC3El?.value ?? "#fff3b0",
+    },
     camera: cameraPresetEl?.value ?? "full",
     quality: qualityEl?.value ?? "fast",
     aa: aaEl?.value ?? "0",
@@ -108,6 +123,10 @@ function applySettings(saved = {}) {
   }
   if (asciiColorEl && ascii.color != null) asciiColorEl.checked = ascii.color;
   if (asciiEdgesEl && ascii.edges != null) asciiEdgesEl.checked = ascii.edges;
+  if (asciiAutoEl && ascii.autoLevels != null) {
+    asciiAutoEl.checked = ascii.autoLevels;
+    asciiAutoEl.dispatchEvent(new Event("change"));
+  }
   if (asciiEdgeEl && ascii.edge != null) {
     asciiEdgeEl.value = String(ascii.edge);
     asciiEdgeValueEl.textContent = Number(asciiEdgeEl.value).toFixed(2);
@@ -128,6 +147,40 @@ function applySettings(saved = {}) {
   if (asciiDitherEl && ascii.dither != null) asciiDitherEl.checked = ascii.dither;
   if (asciiCrtEl && ascii.crt != null) asciiCrtEl.checked = ascii.crt;
   if (asciiVignetteEl && ascii.vignette != null) asciiVignetteEl.checked = ascii.vignette;
+
+  const glyph = saved.glyph ?? {};
+  if (glyphModeEl && glyph.enabled != null) glyphModeEl.checked = glyph.enabled;
+  if (glyphDensityEl && glyph.density != null) {
+    glyphDensityEl.value = String(glyph.density);
+    glyphDensityValueEl.textContent = glyphDensityEl.value;
+    glyphDensityEl.dispatchEvent(new Event("input"));
+  }
+  if (glyphGlowEl && glyph.glow != null) {
+    glyphGlowEl.value = String(glyph.glow);
+    glyphGlowValueEl.textContent = Number(glyphGlowEl.value).toFixed(2);
+    glyphGlowEl.dispatchEvent(new Event("input"));
+  }
+  if (glyphStrokesEl && glyph.strokes != null) {
+    glyphStrokesEl.value = String(glyph.strokes);
+    glyphStrokesValueEl.textContent = Number(glyphStrokesEl.value).toFixed(2);
+    glyphStrokesEl.dispatchEvent(new Event("input"));
+  }
+  if (glyphPaletteEl && glyph.palette != null) {
+    glyphPaletteEl.value = String(glyph.palette);
+    glyphPaletteEl.dispatchEvent(new Event("change"));
+  }
+  if (glyphCharsetEl && glyph.charset != null) {
+    glyphCharsetEl.value = String(glyph.charset);
+    glyphCharsetEl.dispatchEvent(new Event("change"));
+  }
+  if (glyphCustomEl && glyph.custom != null) glyphCustomEl.value = String(glyph.custom);
+  if (glyphC1El && glyph.c1 != null) glyphC1El.value = String(glyph.c1);
+  if (glyphC2El && glyph.c2 != null) glyphC2El.value = String(glyph.c2);
+  if (glyphC3El && glyph.c3 != null) glyphC3El.value = String(glyph.c3);
+  if (glyphLookEl && glyph.look != null) {
+    glyphLookEl.value = String(glyph.look);
+    glyphLookEl.dispatchEvent(new Event("change"));
+  }
 
   if (halftoneModeEl && saved.halftone != null) halftoneModeEl.checked = saved.halftone;
   if (paletteModeEl && saved.palette != null) paletteModeEl.checked = saved.palette;
@@ -244,6 +297,7 @@ const asciiModeEl = document.getElementById("ascii-mode");
 const asciiColorEl = document.getElementById("ascii-color");
 const asciiEdgesEl = document.getElementById("ascii-edges");
 const asciiInvertEl = document.getElementById("ascii-invert");
+const asciiAutoEl = document.getElementById("ascii-auto-levels");
 const asciiColumnsEl = document.getElementById("ascii-columns");
 const asciiColumnsValueEl = document.getElementById("ascii-columns-value");
 const asciiTallEl = document.getElementById("ascii-tall");
@@ -372,6 +426,22 @@ const halftoneContrastEl = document.getElementById("halftone-contrast");
 const halftoneContrastValueEl = document.getElementById("halftone-contrast-value");
 const paletteLevelsEl = document.getElementById("palette-levels");
 const paletteLevelsValueEl = document.getElementById("palette-levels-value");
+const glyphModeEl = document.getElementById("glyph-mode");
+const glyphLookEl = document.getElementById("glyph-look");
+const glyphDensityEl = document.getElementById("glyph-density");
+const glyphDensityValueEl = document.getElementById("glyph-density-value");
+const glyphGlowEl = document.getElementById("glyph-glow");
+const glyphGlowValueEl = document.getElementById("glyph-glow-value");
+const glyphStrokesEl = document.getElementById("glyph-strokes");
+const glyphStrokesValueEl = document.getElementById("glyph-strokes-value");
+const glyphPaletteEl = document.getElementById("glyph-palette");
+const glyphCustomRowEl = document.getElementById("glyph-custom-row");
+const glyphC1El = document.getElementById("glyph-c1");
+const glyphC2El = document.getElementById("glyph-c2");
+const glyphC3El = document.getElementById("glyph-c3");
+const glyphCharsetEl = document.getElementById("glyph-charset");
+const glyphCustomEl = document.getElementById("glyph-custom");
+const glyphCustomTextRowEl = document.getElementById("glyph-custom-text-row");
 const cameraPresetEl = document.getElementById("camera-preset");
 const fpsValueEl = document.getElementById("fps-value");
 const shaderPanelEl = document.getElementById("shader-panel");
@@ -401,6 +471,7 @@ let gradePass = null;
 let sharpenPass = null;
 let halftonePass = null;
 let palettePass = null;
+let glyphPass = null;
 const asciiState = { config: null, enabled: false };
 let abView = null;
 let shaderPanelListeners = null;
@@ -600,6 +671,26 @@ let bloom = null;
 let ssao = null;
 let msaaSamples = 0;
 
+function glyphParams() {
+  return {
+    density: Number(glyphDensityEl?.value ?? 146),
+    glow: Number(glyphGlowEl?.value ?? 1),
+    strokes: Number(glyphStrokesEl?.value ?? 1),
+    palette: glyphPaletteEl?.value ?? "source",
+    charset: glyphCharsetEl?.value ?? "signal",
+    custom: glyphCustomEl?.value ?? " .oO0@#",
+    c1: glyphC1El?.value ?? "#3a1c8f",
+    c2: glyphC2El?.value ?? "#ff5fd2",
+    c3: glyphC3El?.value ?? "#fff3b0",
+  };
+}
+
+function applyGlyphParams() {
+  if (!glyphPass) return;
+  Object.assign(glyphPass.P, glyphParams());
+  glyphPass.setCharset(glyphPass.P.charset);
+}
+
 function buildComposer(samples = msaaSamples) {
   msaaSamples = samples;
   asciiPass?.dispose();
@@ -612,6 +703,8 @@ function buildComposer(samples = msaaSamples) {
   halftonePass = null;
   palettePass?.dispose();
   palettePass = null;
+  glyphPass?.dispose();
+  glyphPass = null;
   composer?.dispose();
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   const target = new THREE.WebGLRenderTarget(Math.max(1, size.x), Math.max(1, size.y), {
@@ -647,6 +740,7 @@ function buildComposer(samples = msaaSamples) {
       asciiPass.setCellSize(asciiState.controls.cellSize);
       asciiPass.setColor(asciiState.controls.color);
       asciiPass.setEdges(asciiState.controls.edges);
+      asciiPass.setAutoLevels(asciiState.controls.autoLevels ?? true);
       asciiPass.setEdgeThreshold(asciiState.controls.edge);
       asciiPass.setRamp({
         exposure: asciiState.controls.exposure,
@@ -666,12 +760,16 @@ function buildComposer(samples = msaaSamples) {
   palettePass = new PalettePass({ levels: Number(paletteLevelsEl?.value ?? 4) });
   palettePass.enabled = Boolean(paletteModeEl?.checked);
   composer.addPass(palettePass);
+  glyphPass = new GlyphPass(glyphParams());
+  glyphPass.setDepthTexture(target.depthTexture);
+  glyphPass.enabled = Boolean(glyphModeEl?.checked);
+  composer.addPass(glyphPass);
   sharpenPass = new SharpenPass({ amount: Number(sharpenEl?.value ?? 0.25) });
   composer.addPass(sharpenPass);
 }
 
 function stylisedOutput() {
-  return Boolean(asciiModeEl?.checked || halftoneModeEl?.checked || paletteModeEl?.checked);
+  return Boolean(asciiModeEl?.checked || halftoneModeEl?.checked || paletteModeEl?.checked || glyphModeEl?.checked);
 }
 
 function syncComposer(rebuild = false) {
@@ -1174,6 +1272,7 @@ async function setupAscii() {
   asciiModeEl.checked = asciiState.enabled;
   asciiColorEl.checked = config.color !== false;
   asciiEdgesEl.checked = config.edges !== false;
+  if (asciiAutoEl) asciiAutoEl.checked = config.autoLevels !== false;
   asciiInvertEl.checked = Boolean(config.invert);
   asciiColumnsEl.value = String(config.cellSize ?? 8);
   asciiColumnsValueEl.textContent = `${asciiColumnsEl.value} px`;
@@ -1189,6 +1288,7 @@ async function setupAscii() {
       cellSize: Number(asciiColumnsEl.value),
       color: asciiColorEl.checked,
       edges: asciiEdgesEl.checked,
+      autoLevels: asciiAutoEl?.checked ?? true,
       edge: Number(asciiEdgeEl.value),
       exposure: Number(asciiExposureEl.value),
       ramp: Number(asciiRampEl.value),
@@ -1198,6 +1298,7 @@ async function setupAscii() {
     asciiPass.setCellSize(asciiState.controls.cellSize);
     asciiPass.setColor(asciiState.controls.color);
     asciiPass.setEdges(asciiState.controls.edges);
+    asciiPass.setAutoLevels(asciiState.controls.autoLevels ?? true);
     asciiPass.setEdgeThreshold(asciiState.controls.edge);
     asciiPass.setRamp({
       exposure: asciiState.controls.exposure,
@@ -1211,6 +1312,7 @@ async function setupAscii() {
     if (asciiModeEl.checked) {
       halftoneModeEl.checked = false;
       paletteModeEl.checked = false;
+      if (glyphModeEl) glyphModeEl.checked = false;
     }
     apply();
     syncComposer(true);
@@ -1218,6 +1320,7 @@ async function setupAscii() {
   });
   asciiColorEl.addEventListener("change", apply);
   asciiEdgesEl.addEventListener("change", apply);
+  asciiAutoEl?.addEventListener("change", apply);
   asciiInvertEl.addEventListener("change", apply);
   asciiColumnsEl.addEventListener("input", () => {
     asciiColumnsValueEl.textContent = `${asciiColumnsEl.value} px`;
@@ -1283,12 +1386,14 @@ function applyOutputModes() {
   if (asciiPass) asciiPass.enabled = Boolean(asciiModeEl?.checked);
   if (halftonePass) halftonePass.enabled = Boolean(halftoneModeEl?.checked);
   if (palettePass) palettePass.enabled = Boolean(paletteModeEl?.checked);
+  if (glyphPass) glyphPass.enabled = Boolean(glyphModeEl?.checked);
 }
 
 halftoneModeEl?.addEventListener("change", () => {
   if (halftoneModeEl.checked) {
     asciiModeEl.checked = false;
     paletteModeEl.checked = false;
+    if (glyphModeEl) glyphModeEl.checked = false;
     asciiState.enabled = false;
   }
   syncComposer(true);
@@ -1298,6 +1403,7 @@ paletteModeEl?.addEventListener("change", () => {
   if (paletteModeEl.checked) {
     asciiModeEl.checked = false;
     halftoneModeEl.checked = false;
+    if (glyphModeEl) glyphModeEl.checked = false;
     asciiState.enabled = false;
   }
   syncComposer(true);
@@ -1315,6 +1421,82 @@ paletteLevelsEl?.addEventListener("input", () => {
   paletteLevelsValueEl.textContent = paletteLevelsEl.value;
   palettePass?.setLevels(Number(paletteLevelsEl.value));
 });
+
+// Glyph (afterglyph port): populate selects, mode exclusivity, live params.
+for (const [key, label] of GLYPH_LOOKS) {
+  const option = document.createElement("option");
+  option.value = key;
+  option.textContent = label;
+  glyphLookEl?.appendChild(option);
+}
+for (const key of ["source", ...Object.keys(GLYPH_PALETTES), "custom"]) {
+  const option = document.createElement("option");
+  option.value = key;
+  option.textContent = key === "source" ? "Source" : GLYPH_PALETTES[key]?.label ?? "Custom";
+  glyphPaletteEl?.appendChild(option);
+}
+const GLYPH_CHARSET_LABELS = {
+  signal: "Signal", ascii: "Classic ASCII", dense: "Full ASCII (70)", dots: "Halftone dots",
+  blocks: "Shade blocks", lines: "Lines only", digits: "Digits", binary: "Binary",
+  letters: "Letters (random)", oldskool: "Oldskool", newskool: "Newskool", braille: "Braille", custom: "Custom",
+};
+for (const key of GLYPH_CHARSETS) {
+  const option = document.createElement("option");
+  option.value = key;
+  option.textContent = GLYPH_CHARSET_LABELS[key] ?? key;
+  glyphCharsetEl?.appendChild(option);
+}
+function syncGlyphRows() {
+  if (glyphCustomRowEl) glyphCustomRowEl.hidden = glyphPaletteEl?.value !== "custom";
+  if (glyphCustomTextRowEl) glyphCustomTextRowEl.hidden = glyphCharsetEl?.value !== "custom";
+}
+glyphModeEl?.addEventListener("change", () => {
+  if (glyphModeEl.checked) {
+    asciiModeEl.checked = false;
+    halftoneModeEl.checked = false;
+    paletteModeEl.checked = false;
+    asciiState.enabled = false;
+  }
+  syncComposer(true);
+  applyOutputModes();
+  if (glyphModeEl.checked) glyphPass?.restart();
+});
+glyphLookEl?.addEventListener("change", () => {
+  if (!glyphPass) return;
+  const P = glyphPass.applyLook(glyphLookEl.value);
+  if (glyphPaletteEl) glyphPaletteEl.value = P.palette;
+  if (glyphCharsetEl) glyphCharsetEl.value = P.charset;
+  if (glyphGlowEl) { glyphGlowEl.value = String(P.glow); glyphGlowValueEl.textContent = Number(P.glow).toFixed(2); }
+  if (glyphStrokesEl) { glyphStrokesEl.value = String(P.strokes); glyphStrokesValueEl.textContent = Number(P.strokes).toFixed(2); }
+  syncGlyphRows();
+});
+glyphDensityEl?.addEventListener("input", () => {
+  glyphDensityValueEl.textContent = glyphDensityEl.value;
+  if (glyphPass) glyphPass.setDensity(Number(glyphDensityEl.value));
+});
+glyphGlowEl?.addEventListener("input", () => {
+  glyphGlowValueEl.textContent = Number(glyphGlowEl.value).toFixed(2);
+  if (glyphPass) glyphPass.P.glow = Number(glyphGlowEl.value);
+});
+glyphStrokesEl?.addEventListener("input", () => {
+  glyphStrokesValueEl.textContent = Number(glyphStrokesEl.value).toFixed(2);
+  if (glyphPass) glyphPass.P.strokes = Number(glyphStrokesEl.value);
+});
+glyphPaletteEl?.addEventListener("change", () => {
+  syncGlyphRows();
+  if (glyphPass) glyphPass.setPalette(glyphPaletteEl.value);
+  if (glyphLookEl) glyphLookEl.value = "";
+});
+glyphCharsetEl?.addEventListener("change", () => {
+  syncGlyphRows();
+  if (glyphPass) glyphPass.setCharset(glyphCharsetEl.value);
+  if (glyphLookEl) glyphLookEl.value = "";
+});
+glyphCustomEl?.addEventListener("input", () => { applyGlyphParams(); });
+for (const el of [glyphC1El, glyphC2El, glyphC3El]) {
+  el?.addEventListener("input", () => { applyGlyphParams(); });
+}
+syncGlyphRows();
 
 function animate() {
   requestAnimationFrame(animate);

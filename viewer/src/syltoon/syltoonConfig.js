@@ -39,16 +39,3 @@ export function resolveSylToonValues(config, selection = {}) {
 export function listSylToonPresets(config) {
   return Object.keys(config?.presets ?? {});
 }
-
-export function parseSylToonConfig(json) {
-  if (!json || typeof json !== "object" || Array.isArray(json)) {
-    throw new Error("syltoon.json must be an object");
-  }
-  if (json.materials != null && !Array.isArray(json.materials)) {
-    throw new Error("syltoon.json materials must be an array");
-  }
-  if (json.presets != null && typeof json.presets !== "object") {
-    throw new Error("syltoon.json presets must be an object");
-  }
-  return json;
-}

@@ -5,7 +5,6 @@ import {
   textureSourceImageIndex,
   vrm0MainTextureIndex,
 } from "./vrm-editor-parser.mjs";
-import { safeFileStem } from "./glb-parse.mjs";
 
 /** @typedef {Record<string, string>} TextureFiles */
 

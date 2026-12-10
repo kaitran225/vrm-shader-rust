@@ -28,7 +28,7 @@ Serve it through Vite — never open `index.html` from disk.
 **Lighting** — rigs *Studio · Soft · Backlit · Neutral*, Key/Fill/Rim gains, Warmth,
 and per-light Azimuth/Elevation aiming.
 
-**Output** — Normal, **ASCII** (AcerolaFX glyphs, DoG + depth edges), **Halftone**
+**Output** — Normal, **ASCII** (AcerolaFX glyphs, structure-tensor edges), **Glyph** (afterglyph port: tensor analysis, CPU glyph choice, bloom composite), **Halftone**
 screentone, **Palette** posterise — plus colour grade, auto exposure, sharpen,
 and camera presets (Full / Front / Three-quarter / Bust / Face).
 

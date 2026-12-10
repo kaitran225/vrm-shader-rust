@@ -33,42 +33,6 @@ export function allWardrobeMaterialBases(wardrobe) {
   return set;
 }
 
-/** Human-readable name for a VRoid material base (from wardrobe slots, else parsed). */
-export function labelForMaterialBase(wardrobe, materialBase) {
-  const want = normalizeMaterialBase(materialBase);
-  for (const slot of Object.values(wardrobe.slots ?? {})) {
-    for (const item of Object.values(slot.items ?? {})) {
-      for (const m of item.materials ?? []) {
-        if (normalizeMaterialBase(m) === want) {
-          return item.label ?? want;
-        }
-      }
-    }
-  }
-  const id = want.match(/^N00_(\d{3})/)?.[1];
-  const kind = want.match(/_(Tops|Bottoms|Shoes|Onepiece)_/i)?.[1];
-  const names = { Tops: "Top", Bottoms: "Bottom", Shoes: "Shoes", Onepiece: "Dress" };
-  const word = kind ? names[kind] ?? kind : "Material";
-  return id ? `${word} ${id}` : word;
-}
-
-/** Materials the user can pick in the wardrobe (excludes permanently hidden). */
-export function selectableMaterialBases(wardrobe) {
-  const hidden = new Set(
-    (wardrobe.hiddenMaterials ?? []).map((m) => normalizeMaterialBase(m))
-  );
-  const set = new Set();
-  for (const slot of Object.values(wardrobe.slots)) {
-    for (const item of Object.values(slot.items)) {
-      for (const m of item.materials) {
-        const base = normalizeMaterialBase(m);
-        if (!hidden.has(base)) set.add(base);
-      }
-    }
-  }
-  return set;
-}
-
 /** @param {import('three').Object3D} root */
 function forEachMaterial(root, fn) {
   root.traverse((obj) => {
@@ -191,11 +155,6 @@ export function listPresets(wardrobe) {
   }));
 }
 
-/** @param {Record<string, string | null>} selection */
-export function applySmartRules(selection) {
-  return { ...selection };
-}
-
 /** @param {import('@pixiv/three-vrm').VRM} vrm */
 export function createWardrobeController(vrm, wardrobe) {
   /** @type {Record<string, string | null>} */
@@ -225,7 +184,6 @@ export function createWardrobeController(vrm, wardrobe) {
       return { ...result, preset: presetId };
     },
     apply: (selection) => applyInternal(selection),
-    applyWithSmartRules: (selection) => applyInternal(applySmartRules(selection)),
     findMatchingPreset: (sel) => findMatchingPreset(sel ?? current, wardrobe),
     emptySelection: () => emptySelection(wardrobe),
     audit() {
@@ -237,18 +195,6 @@ export function createWardrobeController(vrm, wardrobe) {
       });
       const missing = [...bases].filter((b) => !onModel.has(b));
       return { onModel: [...onModel].sort(), missing };
-    },
-    listModelClothMaterials() {
-      const managed = selectableMaterialBases(wardrobe);
-      /** @type {{ base: string, visible: boolean }[]} */
-      const found = [];
-      forEachMaterial(vrm.scene, (mat) => {
-        const base = normalizeMaterialBase(mat.name);
-        if (managed.has(base) && !found.some((f) => f.base === base)) {
-          found.push({ base, visible: mat.visible });
-        }
-      });
-      return found.sort((a, b) => a.base.localeCompare(b.base));
     },
   };
 }

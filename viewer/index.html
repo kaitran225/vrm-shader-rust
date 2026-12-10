@@ -154,8 +154,10 @@
               <label class="switch-row"><span>ASCII</span><input type="checkbox" id="ascii-mode" class="switch" /></label>
               <label class="switch-row"><span>Halftone</span><input type="checkbox" id="halftone-mode" class="switch" /></label>
               <label class="switch-row"><span>Palette</span><input type="checkbox" id="palette-mode" class="switch" /></label>
+              <label class="switch-row"><span>Glyph</span><input type="checkbox" id="glyph-mode" class="switch" /></label>
               <label class="switch-row"><span>Colour</span><input type="checkbox" id="ascii-color" class="switch" /></label>
               <label class="switch-row"><span>Edges</span><input type="checkbox" id="ascii-edges" class="switch" /></label>
+              <label class="switch-row"><span>Auto levels</span><input type="checkbox" id="ascii-auto-levels" class="switch" checked /></label>
               <label class="switch-row"><span>Invert</span><input type="checkbox" id="ascii-invert" class="switch" /></label>
               <label class="switch-row"><span>Tall cells</span><input type="checkbox" id="ascii-tall" class="switch" /></label>
               <label class="switch-row"><span>Dither</span><input type="checkbox" id="ascii-dither" class="switch" /></label>
@@ -189,6 +191,39 @@
                 <span>Levels</span><output id="palette-levels-value">4</output>
                 <input type="range" id="palette-levels" min="2" max="8" step="1" value="4" />
               </div>
+              <label class="field">
+                <span>Glyph look</span>
+                <select id="glyph-look"></select>
+              </label>
+              <div class="slider-field">
+                <span>Density</span><output id="glyph-density-value">146</output>
+                <input type="range" id="glyph-density" min="60" max="240" step="2" value="146" />
+              </div>
+              <div class="slider-field">
+                <span>Glow</span><output id="glyph-glow-value">1.00</output>
+                <input type="range" id="glyph-glow" min="0" max="2" step="0.05" value="1" />
+              </div>
+              <div class="slider-field">
+                <span>Strokes</span><output id="glyph-strokes-value">1.00</output>
+                <input type="range" id="glyph-strokes" min="0" max="2" step="0.05" value="1" />
+              </div>
+              <label class="field">
+                <span>Palette</span>
+                <select id="glyph-palette"></select>
+              </label>
+              <div id="glyph-custom-row" hidden>
+                <label class="field"><span>Custom 1</span><input type="color" id="glyph-c1" value="#3a1c8f" /></label>
+                <label class="field"><span>Custom 2</span><input type="color" id="glyph-c2" value="#ff5fd2" /></label>
+                <label class="field"><span>Custom 3</span><input type="color" id="glyph-c3" value="#fff3b0" /></label>
+              </div>
+              <label class="field">
+                <span>Characters</span>
+                <select id="glyph-charset"></select>
+              </label>
+              <label class="field" id="glyph-custom-text-row" hidden>
+                <span>Custom</span>
+                <input type="text" id="glyph-custom" maxlength="48" value=" .oO0@#" />
+              </label>
             </div>
 
             <div class="field-group">

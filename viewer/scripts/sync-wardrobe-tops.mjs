@@ -39,7 +39,6 @@ const outer = tops.filter((t) => t.kind === "outer");
 const inner = tops.filter((t) => t.kind === "inner");
 
 const wardrobe = JSON.parse(fs.readFileSync(wardrobePath, "utf8"));
-const prev = wardrobe.slots.outerTop.items ?? {};
 
 /** @type {Record<string, { label: string, materials: string[] }>} */
 const items = {};

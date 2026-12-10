@@ -174,89 +174,6 @@ export function createTextureManager(config) {
     materialParams = next?.materials ?? next;
   }
 
-  function listManifestMaterials() {
-    return Object.keys(manifest.materials).sort();
-  }
-
-  /** @param {string} materialBase @param {Partial<{ map: string, shadeMultiply: string }>} files */
-  function upsertManifestMaterial(materialBase, files) {
-    manifest.materials[materialBase] = {
-      ...manifest.materials[materialBase],
-      ...files,
-    };
-    clearCache();
-  }
-
-  /**
-   * Apply a user-picked file (blob URL) without saving to disk.
-   * @param {import('three').Object3D} root
-   */
-  async function applyVariantUrl(root, materialBase, role, relativePath) {
-    const tex = await loadFile(relativePath);
-    forEachModelMaterial(root, (mat) => {
-      if (normalizeMaterialBase(mat.name) !== materialBase) return;
-      if (role === "map") {
-        mat.map = tex;
-        if (mat.uniforms?.map) mat.uniforms.map.value = tex;
-      } else if (role === "shadeMultiply" && mat.isMToonMaterial) {
-        mat.shadeMultiplyTexture = tex;
-        if (mat.uniforms?.shadeMultiplyTexture) {
-          mat.uniforms.shadeMultiplyTexture.value = tex;
-        }
-      }
-      mat.needsUpdate = true;
-    });
-  }
-
-  function assignTextureRole(mat, role, tex) {
-    if (role === "map") {
-      mat.map = tex;
-      if (mat.uniforms?.map) mat.uniforms.map.value = tex;
-      return;
-    }
-    if (role === "shadeMultiply" && mat.isMToonMaterial) {
-      mat.shadeMultiplyTexture = tex;
-      if (mat.uniforms?.shadeMultiplyTexture) mat.uniforms.shadeMultiplyTexture.value = tex;
-      return;
-    }
-    if (role === "matcap" && mat.isMToonMaterial) {
-      mat.matcapTexture = tex;
-      if (mat.uniforms?.matcapTexture) mat.uniforms.matcapTexture.value = tex;
-      return;
-    }
-    if (role === "rimMultiply" && mat.isMToonMaterial) {
-      mat.rimMultiplyTexture = tex;
-      if (mat.uniforms?.rimMultiplyTexture) mat.uniforms.rimMultiplyTexture.value = tex;
-      return;
-    }
-    if (role === "outlineWidthMultiply" && mat.isMToonMaterial) {
-      mat.outlineWidthMultiplyTexture = tex;
-      if (mat.uniforms?.outlineWidthMultiplyTexture) {
-        mat.uniforms.outlineWidthMultiplyTexture.value = tex;
-      }
-      return;
-    }
-    if (role === "emissive") {
-      mat.emissiveMap = tex;
-      if (mat.uniforms?.emissiveMap) mat.uniforms.emissiveMap.value = tex;
-      return;
-    }
-    if (role === "normalMap") {
-      mat.normalMap = tex;
-      if (mat.uniforms?.normalMap) mat.uniforms.normalMap.value = tex;
-    }
-  }
-
-  async function applyBlobToMaterial(root, materialBase, role, blobUrl) {
-    const tex = await loader.loadAsync(blobUrl);
-    configureClothTexture(tex);
-    forEachModelMaterial(root, (mat) => {
-      if (normalizeMaterialBase(mat.name) !== materialBase) return;
-      assignTextureRole(mat, role, tex);
-      mat.needsUpdate = true;
-    });
-  }
-
   function audit(root) {
     const report = [];
     forEachModelMaterial(root, (mat) => {
@@ -275,53 +192,10 @@ export function createTextureManager(config) {
     return report;
   }
 
-  /**
-   * @param {import('three').Object3D} root
-   * @param {Record<string, { textureImageIndices?: Record<string, number> }>} paramsByMaterial
-   * @param {number} imageIndex
-   * @param {string} blobUrl
-   * @param {string[]} materialBases
-   */
-  async function applyBlobToImageIndex(root, paramsByMaterial, imageIndex, blobUrl, materialBases) {
-    const tex = await loader.loadAsync(blobUrl);
-    configureClothTexture(tex);
-    let slots = 0;
-    for (const materialBase of materialBases) {
-      const base = normalizeMaterialBase(materialBase);
-      const indices = paramsByMaterial[base]?.textureImageIndices ?? {};
-      for (const role of [
-        "map",
-        "shadeMultiply",
-        "matcap",
-        "rimMultiply",
-        "outlineWidthMultiply",
-        "emissive",
-        "normalMap",
-      ]) {
-        if (indices[role] !== imageIndex) continue;
-        forEachModelMaterial(root, (mat) => {
-          if (normalizeMaterialBase(mat.name) !== base) return;
-          assignTextureRole(mat, role, tex);
-          mat.needsUpdate = true;
-        });
-        slots++;
-      }
-    }
-    return slots;
-  }
-
   return {
     applyAll,
-    clearCache,
     setManifest,
-    listManifestMaterials,
-    upsertManifestMaterial,
-    applyBlobToMaterial,
-    applyBlobToImageIndex,
-    applyVariantUrl,
     audit,
-    getManifest: () => manifest,
     setMaterialParams,
-    getMaterialParams: () => materialParams,
   };
 }

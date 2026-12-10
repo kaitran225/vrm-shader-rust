@@ -140,46 +140,6 @@ export function getMaterialsUsingImage(json, targetImgIdx) {
 }
 
 /**
- * All material+role slots that reference an image (TabMaterials-style layers).
- * @param {object} json
- */
-export function listMaterialTextureLayers(json) {
-  /** @type {Array<{ materialIndex: number, materialName: string, role: string, textureIndex: number, imageIndex: number, imageName?: string }>} */
-  const layers = [];
-  const add = (mi, name, role, texIdx) => {
-    if (texIdx == null || texIdx < 0) return;
-    const imgIdx = textureSourceImageIndex(json, texIdx);
-    const img = imgIdx != null ? json.images?.[imgIdx] : null;
-    layers.push({
-      materialIndex: mi,
-      materialName: name,
-      role,
-      textureIndex: texIdx,
-      imageIndex: imgIdx,
-      imageName: img?.name,
-    });
-  };
-  for (let mi = 0; mi < (json.materials ?? []).length; mi++) {
-    const mat = json.materials[mi];
-    const name = mat.name ?? `mat_${mi}`;
-    const pbr = mat.pbrMetallicRoughness ?? {};
-    const mtoon = mat.extensions?.VRMC_materials_mtoon;
-    add(mi, name, "baseColor", pbr.baseColorTexture?.index ?? vrm0MainTextureIndex(json, mat, mi));
-    add(mi, name, "normal", mat.normalTexture?.index);
-    add(mi, name, "emissive", mat.emissiveTexture?.index);
-    if (mtoon) {
-      add(mi, name, "shadeMultiply", mtoon.shadeMultiplyTexture?.index);
-      add(mi, name, "matcap", mtoon.matcapTexture?.index);
-      add(mi, name, "rimMultiply", mtoon.rimMultiplyTexture?.index);
-      add(mi, name, "outlineWidthMultiply", mtoon.outlineWidthMultiplyTexture?.index);
-      add(mi, name, "shadingShift", mtoon.shadingShiftTexture?.index);
-      add(mi, name, "uvAnimationMask", mtoon.uvAnimationMaskTexture?.index);
-    }
-  }
-  return layers;
-}
-
-/**
  * Retexture UI rows: baseColor per material (VRMEditor Materials tab, without normal).
  * @param {object} json
  */
