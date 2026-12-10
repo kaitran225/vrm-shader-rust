@@ -118,6 +118,15 @@
       "innerTop": "inner_top",
       "innerBottom": "inner_bottom"
     },
+    "street_varsity": {
+      "label": "Varsity tee + tartan skirt + sneakers",
+      "glasses": "on",
+      "shoes": "shoes_008",
+      "outerTop": "top_004",
+      "outerBottom": "bottom_003",
+      "innerTop": "inner_top",
+      "innerBottom": "inner_bottom"
+    },
     "inner_only": {
       "label": "Innerwear only",
       "glasses": null,

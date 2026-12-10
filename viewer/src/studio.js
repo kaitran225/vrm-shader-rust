@@ -134,6 +134,63 @@ export async function createStudio(options) {
   let retireAt = 0;
   let paused = false;
 
+  const hasBlink = Boolean(vrm.expressionManager?.getExpression?.("blink"));
+  let autoBlink = options.autoBlink ?? true;
+  let blinkPhase = "wait";
+  let blinkTimer = 0;
+  let blinkWait = 1.4 + Math.random() * 2.2;
+  let blinkWeight = 0;
+  const BLINK_CLOSE = 0.055;
+  const BLINK_HOLD = 0.025;
+  const BLINK_OPEN = 0.085;
+  const BLINK_TOTAL = BLINK_CLOSE + BLINK_HOLD + BLINK_OPEN;
+
+  function smoothstep(t) {
+    const x = Math.max(0, Math.min(1, t));
+    return x * x * (3 - 2 * x);
+  }
+
+  function nextBlinkWait() {
+    return 2.2 + Math.random() * 3.3;
+  }
+
+  function applyBlinkWeight(weight) {
+    if (!hasBlink || weight === blinkWeight) return;
+    blinkWeight = weight;
+    vrm.expressionManager.setValue("blink", weight);
+  }
+
+  function stepBlink(delta) {
+    if (!hasBlink) return;
+    if (!autoBlink && blinkPhase === "wait") {
+      applyBlinkWeight(0);
+      return;
+    }
+    const dt = Math.min(Math.max(delta, 0), 0.1);
+    blinkTimer += dt;
+    if (blinkPhase === "wait") {
+      if (blinkTimer >= blinkWait) {
+        blinkPhase = "blink";
+        blinkTimer = 0;
+      }
+      return;
+    }
+    if (blinkTimer >= BLINK_TOTAL) {
+      applyBlinkWeight(0);
+      blinkPhase = "wait";
+      blinkTimer = 0;
+      blinkWait = Math.random() < 0.16 ? 0.13 : nextBlinkWait();
+      return;
+    }
+    if (blinkTimer < BLINK_CLOSE) {
+      applyBlinkWeight(smoothstep(blinkTimer / BLINK_CLOSE));
+    } else if (blinkTimer < BLINK_CLOSE + BLINK_HOLD) {
+      applyBlinkWeight(1);
+    } else {
+      applyBlinkWeight(1 - smoothstep((blinkTimer - BLINK_CLOSE - BLINK_HOLD) / BLINK_OPEN));
+    }
+  }
+
   function resolveAnimUrl(fileOrUrl) {
     if (/^(https?:|blob:|\/)/.test(fileOrUrl)) return fileOrUrl;
     return joinUrl(animationBaseUrl, encodeURIComponent(fileOrUrl));
@@ -156,6 +213,24 @@ export async function createStudio(options) {
     setPaused(next) {
       paused = !!next;
       if (currentAction) currentAction.paused = paused;
+    },
+    get autoBlink() {
+      return autoBlink;
+    },
+    setAutoBlink(next) {
+      autoBlink = !!next;
+      if (!autoBlink) {
+        blinkPhase = "wait";
+        blinkTimer = 0;
+        applyBlinkWeight(0);
+      } else {
+        blinkWait = Math.min(blinkWait, 0.8);
+      }
+    },
+    blink() {
+      if (!hasBlink) return;
+      blinkPhase = "blink";
+      blinkTimer = 0;
     },
     applyOutfit(outfit) {
       if (typeof outfit === "string") return wardrobeCtl.applyPreset(outfit);
@@ -230,7 +305,10 @@ export async function createStudio(options) {
         retiring.stop();
         retiring = null;
       }
-      if (!paused) mixer.update(delta);
+      if (!paused) {
+        mixer.update(delta);
+        stepBlink(delta);
+      }
       vrm.update(delta);
     },
     dispose() {

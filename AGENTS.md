@@ -64,6 +64,7 @@ Core lib: `viewer/scripts/lib/vrm-editor-parser.mjs`, `listVRMEditorMaterialText
 | Task | Where |
 |------|--------|
 | Change default outfit | `DEFAULT_OUTFIT` + `wardrobe.json` |
+| Author UV-mapped outfit | `docs/CUSTOM_OUTFIT_GUIDE.md`, `viewer/scripts/generate-new-outfit.mjs`, `inspect-uv-mesh.mjs`, `render-outfit-preview.mjs` |
 | New animation | drop `.vrma` in `animations/` |
 | Re-extract after new `.vrm` | `npm run textures` |
 | Hide material | `wardrobe.json` `hiddenMaterials` |
@@ -73,6 +74,6 @@ Core lib: `viewer/scripts/lib/vrm-editor-parser.mjs`, `listVRMEditorMaterialText
 ## State at handoff
 
 - Git: `master`. `_ref/` is a local reference clone (ignored, never commit).
-- Default outfit: `separates_002` in `wardrobe.json` / `main.js`.
+- Default outfit: `street_varsity` in `wardrobe.json` / `main.js`.
 - Sidebar: Shader (when on), Animation, Scene.
 - Shader: SylToon v4 fork of MingToon 0.1.14 + lilToon 2.4.1, `SylToon.plan.md` is the live checklist; stock parity 0.68/255 via `npm run shader:shots -- --check`.

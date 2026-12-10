@@ -21,64 +21,181 @@
           <input type="file" id="loader-file" accept=".vrm" hidden />
         </div>
       </div>
+
       <aside id="sidebar">
         <header class="sidebar-head">
           <h1>Sylvia</h1>
-          <button type="button" id="shader-config-toggle" class="btn-secondary" title="Shader settings"><span class="btn-icon" aria-hidden="true">⚙</span><span class="btn-label">Shader settings</span></button>
+          <button type="button" id="shader-config-toggle" class="btn-secondary" title="Shader settings">
+            <span class="btn-icon" aria-hidden="true">⚙</span>
+            <span class="btn-label">Shader</span>
+          </button>
           <button type="button" id="sidebar-toggle" class="btn-ghost" title="Collapse panel">
             ‹
           </button>
         </header>
 
+        <nav class="sidebar-tabs" role="tablist" aria-label="Studio controls">
+          <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="stage">Stage</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="light">Light</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="shader">Shader</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="output">Output</button>
+        </nav>
+
         <div id="sidebar-panel" class="panel-scroll">
+          <div class="tab-panel" data-panel="stage" role="tabpanel">
+            <section class="panel-card">
+              <div class="card-head">
+                <h2>Camera</h2>
+              </div>
+              <div class="segmented-bar" id="camera-preset-bar" role="group" aria-label="Camera preset">
+                <button type="button" class="seg-btn is-active" data-camera-preset="full">Full</button>
+                <button type="button" class="seg-btn" data-camera-preset="front">Front</button>
+                <button type="button" class="seg-btn" data-camera-preset="three-quarter">3/4</button>
+                <button type="button" class="seg-btn" data-camera-preset="bust">Bust</button>
+                <button type="button" class="seg-btn" data-camera-preset="face">Face</button>
+              </div>
+              <select id="camera-preset" hidden>
+                <option value="full" selected>Full body</option>
+                <option value="front">Front</option>
+                <option value="three-quarter">Three-quarter</option>
+                <option value="bust">Bust</option>
+                <option value="face">Face</option>
+              </select>
+              <div class="card-divider"></div>
+              <div class="switch-stack">
+                <label class="switch-row"><span>Eye blink</span><input type="checkbox" id="eye-blink" class="switch" checked /></label>
+                <label class="switch-row"><span>Floor grid</span><input type="checkbox" id="show-grid" class="switch" checked /></label>
+                <label class="switch-row"><span>Contact shading</span><input type="checkbox" id="contact-shading" class="switch" /></label>
+              </div>
+            </section>
 
+            <section class="panel-card">
+              <div class="card-head">
+                <h2>Animation</h2>
+              </div>
+              <select id="animation-select" class="select-wide" disabled></select>
+              <div class="transport-row">
+                <button type="button" id="anim-prev" class="btn-secondary btn-icon-only" disabled title="Previous clip">‹</button>
+                <button type="button" id="play-pause" class="btn-primary transport-main" disabled>Pause</button>
+                <button type="button" id="anim-next" class="btn-secondary btn-icon-only" disabled title="Next clip">›</button>
+                <label class="switch-row compact transport-loop">
+                  <span>Loop</span>
+                  <input type="checkbox" id="loop" class="switch" checked />
+                </label>
+              </div>
+              <div class="slider-stack">
+                <div class="slider-field">
+                  <span>Speed</span><output id="anim-speed-value">1.00</output>
+                  <input type="range" id="anim-speed" min="0.25" max="2" step="0.05" value="1" />
+                </div>
+                <div class="slider-field">
+                  <span>Position</span><output id="anim-time-value">0:00</output>
+                  <input type="range" id="anim-time" min="0" max="1" step="0.001" value="0" />
+                </div>
+              </div>
+            </section>
 
-          <section class="panel-section">
-            <h2>Animation</h2>
-            <select id="animation-select" class="select-wide" disabled></select>
-            <div class="anim-row">
-              <button type="button" id="anim-prev" disabled title="Previous clip">‹</button>
-              <button type="button" id="play-pause" disabled>Pause</button>
-              <button type="button" id="anim-next" disabled title="Next clip">›</button>
-              <label class="switch-row compact">
-                <span>Loop</span>
-                <input type="checkbox" id="loop" class="switch" checked />
-              </label>
-            </div>
-            <div class="slider-field">
-              <span>Speed</span><output id="anim-speed-value">1.00</output>
-              <input type="range" id="anim-speed" min="0.25" max="2" step="0.05" value="1" />
-            </div>
-            <div class="slider-field">
-              <span>Position</span><output id="anim-time-value">0:00</output>
-              <input type="range" id="anim-time" min="0" max="1" step="0.001" value="0" />
-            </div>
-          </section>
-
-          <section class="panel-section">
-            <h2>Scene</h2>
-
-            <div class="field-group">
-              <span class="field-group-label">Looks</span>
+            <section class="panel-card">
+              <div class="card-head">
+                <h2>Looks</h2>
+              </div>
               <label class="field">
                 <span>Preset</span>
                 <select id="look-preset">
                   <option value="">—</option>
                 </select>
               </label>
-              <div class="anim-row">
-                <button type="button" id="look-save">Save</button>
-                <button type="button" id="look-delete">Delete</button>
-                <button type="button" id="look-export">Export</button>
-                <button type="button" id="look-import">Import</button>
+              <div class="btn-grid-4">
+                <button type="button" id="look-save" class="btn-secondary">Save</button>
+                <button type="button" id="look-delete" class="btn-secondary">Delete</button>
+                <button type="button" id="look-export" class="btn-secondary">Export</button>
+                <button type="button" id="look-import" class="btn-secondary">Import</button>
                 <input type="file" id="look-file" accept="application/json" hidden />
               </div>
-            </div>
+            </section>
+          </div>
 
-            <div class="field-group">
-              <span class="field-group-label">Shader</span>
-              <label class="switch-row"><span>SylToon</span><input type="checkbox" id="syltoon" class="switch" checked /></label>
-              <label class="switch-row"><span>WuWa</span><input type="checkbox" id="wuwa-mode" class="switch" /></label>
+          <div class="tab-panel" data-panel="light" role="tabpanel" hidden>
+            <section class="panel-card">
+              <div class="card-head">
+                <h2>Rig</h2>
+              </div>
+              <label class="field">
+                <span>Preset</span>
+                <select id="light-rig">
+                  <option value="studio" selected>Studio</option>
+                  <option value="soft">Soft</option>
+                  <option value="backlit">Backlit</option>
+                  <option value="neutral">Neutral</option>
+                </select>
+              </label>
+              <div class="switch-stack">
+                <label class="switch-row"><span>Second light</span><input type="checkbox" id="second-light" class="switch" checked /></label>
+                <label class="switch-row"><span>Back rim</span><input type="checkbox" id="back-light" class="switch" /></label>
+                <label class="switch-row"><span>Skin gloss</span><input type="checkbox" id="skin-gloss" class="switch" checked /></label>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <div class="card-head">
+                <h2>Levels</h2>
+              </div>
+              <div class="slider-stack">
+                <div class="slider-field">
+                  <span>Key</span><output id="light-key-value">1.00</output>
+                  <input type="range" id="light-key" min="0" max="2" step="0.02" value="1" />
+                </div>
+                <div class="slider-field">
+                  <span>Fill</span><output id="light-fill-value">1.00</output>
+                  <input type="range" id="light-fill" min="0" max="2" step="0.02" value="1" />
+                </div>
+                <div class="slider-field">
+                  <span>Rim</span><output id="light-rim-value">1.00</output>
+                  <input type="range" id="light-rim" min="0" max="2" step="0.02" value="1" />
+                </div>
+                <div class="slider-field">
+                  <span>Warmth</span><output id="light-warmth-value">0.75</output>
+                  <input type="range" id="light-warmth" min="0" max="1" step="0.01" value="0.75" />
+                </div>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <div class="card-head">
+                <h2>Aim</h2>
+              </div>
+              <div class="segmented-bar" id="light-target-bar" role="group" aria-label="Target light">
+                <button type="button" class="seg-btn is-active" data-light-target="key">Key</button>
+                <button type="button" class="seg-btn" data-light-target="fill">Fill</button>
+                <button type="button" class="seg-btn" data-light-target="rim">Rim</button>
+              </div>
+              <select id="light-target" hidden>
+                <option value="key" selected>Key</option>
+                <option value="fill">Fill</option>
+                <option value="rim">Rim</option>
+              </select>
+              <div class="slider-stack">
+                <div class="slider-field">
+                  <span>Azimuth</span><output id="light-azimuth-value">39°</output>
+                  <input type="range" id="light-azimuth" min="-180" max="180" step="1" value="39" />
+                </div>
+                <div class="slider-field">
+                  <span>Elevation</span><output id="light-elevation-value">46°</output>
+                  <input type="range" id="light-elevation" min="-5" max="89" step="1" value="46" />
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="tab-panel" data-panel="shader" role="tabpanel" hidden>
+            <section class="panel-card">
+              <div class="card-head">
+                <h2>Surface</h2>
+              </div>
+              <div class="switch-stack">
+                <label class="switch-row"><span>SylToon</span><input type="checkbox" id="syltoon" class="switch" checked /></label>
+                <label class="switch-row"><span>WuWa</span><input type="checkbox" id="wuwa-mode" class="switch" /></label>
+              </div>
               <div class="output-params" id="wuwa-params" hidden>
                 <label class="field">
                   <span>Rim</span>
@@ -96,182 +213,17 @@
                   <input type="range" id="wuwa-exposure" min="0.1" max="1.5" step="0.01" value="0.5" />
                 </div>
               </div>
-              <label class="switch-row"><span>Glitter</span><input type="checkbox" id="glitter" class="switch" /></label>
-              <label class="switch-row"><span>Outline</span><input type="checkbox" id="outline-hull" class="switch" /></label>
-              <label class="switch-row"><span>A/B split</span><input type="checkbox" id="ab-split" class="switch" /></label>
-            </div>
+              <div class="card-divider"></div>
+              <div class="switch-stack">
+                <label class="switch-row"><span>Glitter</span><input type="checkbox" id="glitter" class="switch" /></label>
+                <label class="switch-row"><span>Outline</span><input type="checkbox" id="outline-hull" class="switch" /></label>
+                <label class="switch-row"><span>A/B split</span><input type="checkbox" id="ab-split" class="switch" /></label>
+              </div>
+            </section>
 
-            <div class="field-group">
-              <span class="field-group-label">Lighting</span>
-              <label class="field">
-                <span>Rig</span>
-                <select id="light-rig">
-                  <option value="studio" selected>Studio</option>
-                  <option value="soft">Soft</option>
-                  <option value="backlit">Backlit</option>
-                  <option value="neutral">Neutral</option>
-                </select>
-              </label>
-              <div class="slider-field">
-                <span>Key</span><output id="light-key-value">1.00</output>
-                <input type="range" id="light-key" min="0" max="2" step="0.02" value="1" />
-              </div>
-              <div class="slider-field">
-                <span>Fill</span><output id="light-fill-value">1.00</output>
-                <input type="range" id="light-fill" min="0" max="2" step="0.02" value="1" />
-              </div>
-              <div class="slider-field">
-                <span>Rim</span><output id="light-rim-value">1.00</output>
-                <input type="range" id="light-rim" min="0" max="2" step="0.02" value="1" />
-              </div>
-              <div class="slider-field">
-                <span>Warmth</span><output id="light-warmth-value">0.75</output>
-                <input type="range" id="light-warmth" min="0" max="1" step="0.01" value="0.75" />
-              </div>
-              <label class="field">
-                <span>Light</span>
-                <select id="light-target">
-                  <option value="key" selected>Key</option>
-                  <option value="fill">Fill</option>
-                  <option value="rim">Rim</option>
-                </select>
-              </label>
-              <div class="slider-field">
-                <span>Azimuth</span><output id="light-azimuth-value">39°</output>
-                <input type="range" id="light-azimuth" min="-180" max="180" step="1" value="39" />
-              </div>
-              <div class="slider-field">
-                <span>Elevation</span><output id="light-elevation-value">46°</output>
-                <input type="range" id="light-elevation" min="-5" max="89" step="1" value="46" />
-              </div>
-              <label class="switch-row"><span>Second light</span><input type="checkbox" id="second-light" class="switch" checked /></label>
-              <label class="switch-row"><span>Back rim</span><input type="checkbox" id="back-light" class="switch" /></label>
-              <label class="switch-row"><span>Skin gloss</span><input type="checkbox" id="skin-gloss" class="switch" checked /></label>
-            </div>
-
-            <div class="field-group">
-              <span class="field-group-label">View</span>
-              <label class="switch-row"><span>Floor grid</span><input type="checkbox" id="show-grid" class="switch" checked /></label>
-              <label class="switch-row"><span>Contact shading</span><input type="checkbox" id="contact-shading" class="switch" /></label>
-            </div>
-
-            <div class="field-group">
-              <span class="field-group-label">Camera</span>
-              <label class="field">
-                <span>View</span>
-                <select id="camera-preset">
-                  <option value="full" selected>Full body</option>
-                  <option value="front">Front</option>
-                  <option value="three-quarter">Three-quarter</option>
-                  <option value="bust">Bust</option>
-                  <option value="face">Face</option>
-                </select>
-              </label>
-            </div>
-
-            <div class="field-group">
-              <span class="field-group-label">Output</span>
-              <label class="switch-row"><span>ASCII</span><input type="checkbox" id="ascii-mode" class="switch" /></label>
-              <label class="switch-row"><span>Halftone</span><input type="checkbox" id="halftone-mode" class="switch" /></label>
-              <label class="switch-row"><span>Palette</span><input type="checkbox" id="palette-mode" class="switch" /></label>
-              <label class="switch-row"><span>Glyph</span><input type="checkbox" id="glyph-mode" class="switch" /></label>
-            <div class="output-params" id="output-ascii-params" hidden>
-              <label class="switch-row"><span>Colour</span><input type="checkbox" id="ascii-color" class="switch" /></label>
-              <label class="switch-row"><span>Edges</span><input type="checkbox" id="ascii-edges" class="switch" /></label>
-              <label class="switch-row"><span>Auto levels</span><input type="checkbox" id="ascii-auto-levels" class="switch" checked /></label>
-              <label class="switch-row"><span>Invert</span><input type="checkbox" id="ascii-invert" class="switch" /></label>
-              <label class="switch-row"><span>Tall cells</span><input type="checkbox" id="ascii-tall" class="switch" /></label>
-              <label class="switch-row"><span>Dither</span><input type="checkbox" id="ascii-dither" class="switch" /></label>
-              <label class="switch-row"><span>CRT</span><input type="checkbox" id="ascii-crt" class="switch" /></label>
-              <label class="switch-row"><span>Vignette</span><input type="checkbox" id="ascii-vignette" class="switch" /></label>
-              <div class="slider-field">
-                <span>Cell</span><output id="ascii-columns-value">8 px</output>
-                <input type="range" id="ascii-columns" min="2" max="16" step="1" value="8" />
-              </div>
-              <div class="slider-field">
-                <span>Edge</span><output id="ascii-edge-value">0.85</output>
-                <input type="range" id="ascii-edge" min="0.1" max="1.4" step="0.01" value="0.85" />
-              </div>
-              <div class="slider-field">
-                <span>Exposure</span><output id="ascii-exposure-value">1.00</output>
-                <input type="range" id="ascii-exposure" min="0.6" max="1.8" step="0.02" value="1" />
-              </div>
-              <div class="slider-field">
-                <span>Ramp</span><output id="ascii-ramp-value">1.25</output>
-                <input type="range" id="ascii-ramp" min="0.6" max="2.2" step="0.05" value="1.25" />
-              </div>
-            </div>
-            <div class="output-params" id="output-halftone-params" hidden>
-              <div class="slider-field">
-                <span>Dots</span><output id="halftone-cell-value">6 px</output>
-                <input type="range" id="halftone-cell" min="3" max="16" step="1" value="6" />
-              </div>
-              <div class="slider-field">
-                <span>Tone</span><output id="halftone-contrast-value">1.18</output>
-                <input type="range" id="halftone-contrast" min="0.6" max="2.2" step="0.02" value="1.18" />
-              </div>
-            </div>
-            <div class="output-params" id="output-palette-params" hidden>
-              <div class="slider-field">
-                <span>Levels</span><output id="palette-levels-value">4</output>
-                <input type="range" id="palette-levels" min="2" max="8" step="1" value="4" />
-              </div>
-            </div>
-            <div class="output-params" id="output-glyph-params" hidden>
-              <label class="field">
-                <span>Glyph look</span>
-                <select id="glyph-look"></select>
-              </label>
-              <div class="slider-field">
-                <span>Density</span><output id="glyph-density-value">146</output>
-                <input type="range" id="glyph-density" min="60" max="512" step="2" value="146" />
-              </div>
-              <label class="switch-row"><span>Lock to model</span><input type="checkbox" id="glyph-lock" class="switch" checked /></label>
-              <div class="slider-field">
-                <span>Glow</span><output id="glyph-glow-value">1.00</output>
-                <input type="range" id="glyph-glow" min="0" max="2" step="0.05" value="1" />
-              </div>
-              <div class="slider-field">
-                <span>Strokes</span><output id="glyph-strokes-value">1.00</output>
-                <input type="range" id="glyph-strokes" min="0" max="2" step="0.05" value="1" />
-              </div>
-              <label class="field">
-                <span>Palette</span>
-                <select id="glyph-palette"></select>
-              </label>
-              <div id="glyph-custom-row" hidden>
-                <label class="field"><span>Custom 1</span><input type="color" id="glyph-c1" value="#3a1c8f" /></label>
-                <label class="field"><span>Custom 2</span><input type="color" id="glyph-c2" value="#ff5fd2" /></label>
-                <label class="field"><span>Custom 3</span><input type="color" id="glyph-c3" value="#fff3b0" /></label>
-              </div>
-              <label class="field">
-                <span>Characters</span>
-                <select id="glyph-charset"></select>
-              </label>
-              <label class="field" id="glyph-custom-text-row" hidden>
-                <span>Custom</span>
-                <input type="text" id="glyph-custom" maxlength="48" value=" .oO0@#" />
-              </label>
-            </div>
-            </div>
-
-            <div class="field-group">
-              <span class="field-group-label">Render</span>
-              <label class="field">
-                <span>Anti-alias</span>
-                <select id="aa-select">
-                  <option value="0" selected>Off</option>
-                  <option value="2">2x</option>
-                  <option value="4">4x</option>
-                </select>
-              </label>
-              <div class="slider-field">
-                <span>Bloom</span><output id="bloom-value">0.22</output>
-                <input type="range" id="bloom" min="0" max="1" step="0.01" value="0" />
-              </div>
-              <div class="slider-field">
-                <span>Exposure</span><output id="exposure-value">0.98</output>
-                <input type="range" id="exposure" min="0.4" max="1.8" step="0.01" value="0.98" />
+            <section class="panel-card">
+              <div class="card-head">
+                <h2>Color Grade</h2>
               </div>
               <label class="field">
                 <span>Look</span>
@@ -282,35 +234,165 @@
                   <option value="flat">Flat</option>
                 </select>
               </label>
-              <label class="switch-row"><span>Auto exposure</span><input type="checkbox" id="auto-exposure" class="switch" /></label>
-              <div class="slider-field">
-                <span>Saturation</span><output id="grade-saturation-value">1.12</output>
-                <input type="range" id="grade-saturation" min="0.6" max="1.8" step="0.01" value="1.12" />
+              <div class="slider-stack">
+                <div class="slider-field">
+                  <span>Saturation</span><output id="grade-saturation-value">1.12</output>
+                  <input type="range" id="grade-saturation" min="0.6" max="1.8" step="0.01" value="1.12" />
+                </div>
+                <div class="slider-field">
+                  <span>Contrast</span><output id="grade-contrast-value">1.04</output>
+                  <input type="range" id="grade-contrast" min="0.8" max="1.4" step="0.01" value="1.04" />
+                </div>
+                <div class="slider-field">
+                  <span>Sharpen</span><output id="sharpen-value">0.25</output>
+                  <input type="range" id="sharpen" min="0" max="1" step="0.05" value="0.25" />
+                </div>
               </div>
-              <div class="slider-field">
-                <span>Contrast</span><output id="grade-contrast-value">1.04</output>
-                <input type="range" id="grade-contrast" min="0.8" max="1.4" step="0.01" value="1.04" />
-              </div>
-              <div class="slider-field">
-                <span>Sharpen</span><output id="sharpen-value">0.25</output>
-                <input type="range" id="sharpen" min="0" max="1" step="0.05" value="0.25" />
-              </div>
-              <p class="hint" id="fps-value">60 fps</p>
-              <label class="field">
-                <span>Quality</span>
-                <select id="quality-select">
-                  <option value="fast" selected>Fast</option>
-                  <option value="balanced">Balanced</option>
-                  <option value="quality">Quality</option>
-                  <option value="auto">Auto</option>
-                </select>
-              </label>
-            </div>
-          </section>
+            </section>
+          </div>
 
-          <p id="status" class="status">Loading model…</p>
+          <div class="tab-panel" data-panel="output" role="tabpanel" hidden>
+            <section class="panel-card">
+              <div class="card-head">
+                <h2>Stylize</h2>
+              </div>
+              <div class="switch-stack">
+                <label class="switch-row"><span>ASCII</span><input type="checkbox" id="ascii-mode" class="switch" /></label>
+                <div class="output-params" id="output-ascii-params" hidden>
+                  <div class="switch-stack">
+                    <label class="switch-row"><span>Colour</span><input type="checkbox" id="ascii-color" class="switch" /></label>
+                    <label class="switch-row"><span>Edges</span><input type="checkbox" id="ascii-edges" class="switch" /></label>
+                    <label class="switch-row"><span>Auto levels</span><input type="checkbox" id="ascii-auto-levels" class="switch" checked /></label>
+                    <label class="switch-row"><span>Invert</span><input type="checkbox" id="ascii-invert" class="switch" /></label>
+                    <label class="switch-row"><span>Tall cells</span><input type="checkbox" id="ascii-tall" class="switch" /></label>
+                    <label class="switch-row"><span>Dither</span><input type="checkbox" id="ascii-dither" class="switch" /></label>
+                    <label class="switch-row"><span>CRT</span><input type="checkbox" id="ascii-crt" class="switch" /></label>
+                    <label class="switch-row"><span>Vignette</span><input type="checkbox" id="ascii-vignette" class="switch" /></label>
+                  </div>
+                  <div class="slider-stack">
+                    <div class="slider-field">
+                      <span>Cell</span><output id="ascii-columns-value">8 px</output>
+                      <input type="range" id="ascii-columns" min="2" max="16" step="1" value="8" />
+                    </div>
+                    <div class="slider-field">
+                      <span>Edge</span><output id="ascii-edge-value">0.85</output>
+                      <input type="range" id="ascii-edge" min="0.1" max="1.4" step="0.01" value="0.85" />
+                    </div>
+                    <div class="slider-field">
+                      <span>Exposure</span><output id="ascii-exposure-value">1.00</output>
+                      <input type="range" id="ascii-exposure" min="0.6" max="1.8" step="0.02" value="1" />
+                    </div>
+                    <div class="slider-field">
+                      <span>Ramp</span><output id="ascii-ramp-value">1.25</output>
+                      <input type="range" id="ascii-ramp" min="0.6" max="2.2" step="0.05" value="1.25" />
+                    </div>
+                  </div>
+                </div>
+
+                <label class="switch-row"><span>Halftone</span><input type="checkbox" id="halftone-mode" class="switch" /></label>
+                <div class="output-params" id="output-halftone-params" hidden>
+                  <div class="slider-field">
+                    <span>Dots</span><output id="halftone-cell-value">6 px</output>
+                    <input type="range" id="halftone-cell" min="3" max="16" step="1" value="6" />
+                  </div>
+                  <div class="slider-field">
+                    <span>Tone</span><output id="halftone-contrast-value">1.18</output>
+                    <input type="range" id="halftone-contrast" min="0.6" max="2.2" step="0.02" value="1.18" />
+                  </div>
+                </div>
+
+                <label class="switch-row"><span>Palette</span><input type="checkbox" id="palette-mode" class="switch" /></label>
+                <div class="output-params" id="output-palette-params" hidden>
+                  <div class="slider-field">
+                    <span>Levels</span><output id="palette-levels-value">4</output>
+                    <input type="range" id="palette-levels" min="2" max="8" step="1" value="4" />
+                  </div>
+                </div>
+
+                <label class="switch-row"><span>Glyph</span><input type="checkbox" id="glyph-mode" class="switch" /></label>
+                <div class="output-params" id="output-glyph-params" hidden>
+                  <label class="field">
+                    <span>Glyph look</span>
+                    <select id="glyph-look"></select>
+                  </label>
+                  <div class="slider-field">
+                    <span>Density</span><output id="glyph-density-value">146</output>
+                    <input type="range" id="glyph-density" min="60" max="512" step="2" value="146" />
+                  </div>
+                  <label class="switch-row"><span>Lock to model</span><input type="checkbox" id="glyph-lock" class="switch" checked /></label>
+                  <div class="slider-field">
+                    <span>Glow</span><output id="glyph-glow-value">1.00</output>
+                    <input type="range" id="glyph-glow" min="0" max="2" step="0.05" value="1" />
+                  </div>
+                  <div class="slider-field">
+                    <span>Strokes</span><output id="glyph-strokes-value">1.00</output>
+                    <input type="range" id="glyph-strokes" min="0" max="2" step="0.05" value="1" />
+                  </div>
+                  <label class="field">
+                    <span>Palette</span>
+                    <select id="glyph-palette"></select>
+                  </label>
+                  <div id="glyph-custom-row" class="color-row" hidden>
+                    <label class="field"><span>Custom 1</span><input type="color" id="glyph-c1" value="#3a1c8f" /></label>
+                    <label class="field"><span>Custom 2</span><input type="color" id="glyph-c2" value="#ff5fd2" /></label>
+                    <label class="field"><span>Custom 3</span><input type="color" id="glyph-c3" value="#fff3b0" /></label>
+                  </div>
+                  <label class="field">
+                    <span>Characters</span>
+                    <select id="glyph-charset"></select>
+                  </label>
+                  <label class="field" id="glyph-custom-text-row" hidden>
+                    <span>Custom</span>
+                    <input type="text" id="glyph-custom" maxlength="48" value=" .oO0@#" />
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <div class="card-head">
+                <h2>Render</h2>
+              </div>
+              <div class="field-grid-2">
+                <label class="field">
+                  <span>Quality</span>
+                  <select id="quality-select">
+                    <option value="fast" selected>Fast</option>
+                    <option value="balanced">Balanced</option>
+                    <option value="quality">Quality</option>
+                    <option value="auto">Auto</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Anti-alias</span>
+                  <select id="aa-select">
+                    <option value="0" selected>Off</option>
+                    <option value="2">2x</option>
+                    <option value="4">4x</option>
+                  </select>
+                </label>
+              </div>
+              <div class="slider-stack">
+                <div class="slider-field">
+                  <span>Bloom</span><output id="bloom-value">0.22</output>
+                  <input type="range" id="bloom" min="0" max="1" step="0.01" value="0" />
+                </div>
+                <div class="slider-field">
+                  <span>Exposure</span><output id="exposure-value">0.98</output>
+                  <input type="range" id="exposure" min="0.4" max="1.8" step="0.01" value="0.98" />
+                </div>
+              </div>
+              <label class="switch-row"><span>Auto exposure</span><input type="checkbox" id="auto-exposure" class="switch" /></label>
+            </section>
+          </div>
         </div>
+
+        <footer class="sidebar-foot">
+          <p id="status" class="status">Loading model…</p>
+          <span id="fps-value" class="fps-readout">60 fps</span>
+        </footer>
       </aside>
+
       <button type="button" id="sidebar-tab" class="sidebar-tab" title="Show panel" aria-hidden="true" tabindex="-1">‹</button>
       <aside id="shader-panel" class="shader-config-panel" aria-label="Shader settings" hidden>
         <header class="shader-config-head">

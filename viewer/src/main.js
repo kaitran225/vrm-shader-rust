@@ -25,7 +25,7 @@ import { createAbView } from "./syltoon/abView.js";
 import { formatLoadError } from "./loadError.js";
 import { failLoader, finishLoader, onOpenVrmFile, resetLoader, setLoader } from "./loader.js";
 
-const DEFAULT_OUTFIT = "separates_002";
+const DEFAULT_OUTFIT = "street_varsity";
 const SETTINGS_KEY = "sylvia.settings.v1";
 
 function readSettings() {
@@ -105,6 +105,7 @@ function snapshotSettings() {
       exposure: Number(wuwaExposureEl?.value ?? 0.5),
     },
     camera: cameraPresetEl?.value ?? "full",
+    eyeBlink: eyeBlinkEl?.checked ?? true,
     quality: qualityEl?.value ?? "fast",
     aa: aaEl?.value ?? "0",
     bloom: Number(bloomEl?.value ?? 0),
@@ -119,10 +120,10 @@ function restoreSettings() {
   if (params.has("ascii")) {
     saved.ascii = { ...(saved.ascii ?? {}), enabled: params.get("ascii") === "1" };
   }
-  applySettings(saved);
+  applySettings(saved, { immediate: true });
 }
 
-function applySettings(saved = {}) {
+function applySettings(saved = {}, { immediate = false } = {}) {
   const ascii = saved.ascii ?? {};
 
   if (asciiModeEl) asciiModeEl.checked = Boolean(ascii.enabled ?? false);
@@ -286,7 +287,14 @@ function applySettings(saved = {}) {
     sharpenEl.value = String(saved.sharpen);
     sharpenEl.dispatchEvent(new Event("input"));
   }
-  if (cameraPresetEl && saved.camera) cameraPresetEl.value = String(saved.camera);
+  if (cameraPresetEl && saved.camera) {
+    cameraPresetEl.value = String(saved.camera);
+    syncCameraBar?.();
+  }
+  if (eyeBlinkEl && saved.eyeBlink != null) {
+    eyeBlinkEl.checked = Boolean(saved.eyeBlink);
+    studio?.setAutoBlink?.(eyeBlinkEl.checked);
+  }
   if (qualityEl && saved.quality) qualityEl.value = String(saved.quality);
   if (aaEl && saved.aa) aaEl.value = String(saved.aa);
   if (bloomEl && saved.bloom != null) {
@@ -298,7 +306,7 @@ function applySettings(saved = {}) {
     exposureEl.dispatchEvent(new Event("input"));
   }
 
-  applyCameraView(cameraPresetEl?.value ?? "full");
+  applyCameraView(cameraPresetEl?.value ?? "full", { immediate });
   syncComposer(true);
   applyShader();
   asciiModeEl?.dispatchEvent(new Event("change"));
@@ -323,6 +331,7 @@ const animTimeValueEl = document.getElementById("anim-time-value");
 const loopEl = document.getElementById("loop");
 const statusEl = document.getElementById("status");
 const showGridEl = document.getElementById("show-grid");
+const eyeBlinkEl = document.getElementById("eye-blink");
 const skinGlossEl = document.getElementById("skin-gloss");
 const sidebarEl = document.getElementById("sidebar");
 const sidebarToggle = document.getElementById("sidebar-toggle");
@@ -521,8 +530,18 @@ let shaderPanelMounted = false;
 
 function setStatus(text, isError = false) {
   statusEl.textContent = text;
+  statusEl.title = text;
   statusEl.classList.toggle("error", isError);
 }
+
+canvas.addEventListener("webglcontextlost", (event) => {
+  event.preventDefault();
+  setStatus("WebGL context lost.", true);
+});
+canvas.addEventListener("webglcontextrestored", () => {
+  setStatus("WebGL restored.");
+  syncComposer(true);
+});
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
@@ -563,11 +582,92 @@ function cameraView(name) {
   return views[name] ?? views.full;
 }
 
-function applyCameraView(name) {
-  const view = cameraView(name);
-  camera.position.set(...view.pos);
-  controls.target.set(...view.target);
+function createCubicBezier(x1, y1, x2, y2) {
+  const sample = (a, b, t) => ((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t * t + 3 * a * t;
+  const slope = (a, b, t) => 3 * (1 - 3 * b + 3 * a) * t * t + 2 * (3 * b - 6 * a) * t + 3 * a;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 6; i += 1) {
+      const err = sample(x1, x2, t) - x;
+      if (Math.abs(err) < 1e-6) return sample(y1, y2, t);
+      const d = slope(x1, x2, t);
+      if (Math.abs(d) < 1e-6) break;
+      t = Math.max(0, Math.min(1, t - err / d));
+    }
+    let lo = 0;
+    let hi = 1;
+    t = x;
+    for (let i = 0; i < 14; i += 1) {
+      const cur = sample(x1, x2, t);
+      if (Math.abs(cur - x) < 1e-6) break;
+      if (cur < x) lo = t;
+      else hi = t;
+      t = 0.5 * (lo + hi);
+    }
+    return sample(y1, y2, t);
+  };
+}
+
+const CAMERA_TRANSITION_MS = 680;
+const easeCamera = createCubicBezier(0.22, 1, 0.36, 1);
+let cameraTransition = null;
+const _camOffset = new THREE.Vector3();
+const _camSpherical = new THREE.Spherical();
+
+function setCameraPose(pos, target) {
+  const wasDamping = controls.enableDamping;
+  controls.enableDamping = false;
+  camera.position.copy(pos);
+  controls.target.copy(target);
   controls.update();
+  controls.enableDamping = wasDamping;
+}
+
+function stepCameraTransition(now) {
+  if (!cameraTransition) return false;
+  const t = Math.min(1, Math.max(0, (now - cameraTransition.start) / cameraTransition.duration));
+  const k = easeCamera(t);
+  _camSpherical.set(
+    cameraTransition.startSph.radius + (cameraTransition.endSph.radius - cameraTransition.startSph.radius) * k,
+    cameraTransition.startSph.phi + (cameraTransition.endSph.phi - cameraTransition.startSph.phi) * k,
+    cameraTransition.startSph.theta + cameraTransition.dTheta * k,
+  );
+  _camOffset.setFromSpherical(_camSpherical);
+  controls.target.lerpVectors(cameraTransition.startTarget, cameraTransition.endTarget, k);
+  camera.position.copy(controls.target).add(_camOffset);
+  const wasDamping = controls.enableDamping;
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = wasDamping;
+  if (t >= 1) cameraTransition = null;
+  return true;
+}
+
+function applyCameraView(name, { immediate = false } = {}) {
+  const view = cameraView(name);
+  const endPos = new THREE.Vector3(...view.pos);
+  const endTarget = new THREE.Vector3(...view.target);
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  if (immediate || reducedMotion) {
+    cameraTransition = null;
+    setCameraPose(endPos, endTarget);
+    return;
+  }
+  const startTarget = controls.target.clone();
+  const startSph = new THREE.Spherical().setFromVector3(camera.position.clone().sub(startTarget));
+  const endSph = new THREE.Spherical().setFromVector3(endPos.clone().sub(endTarget));
+  const dTheta = Math.atan2(Math.sin(endSph.theta - startSph.theta), Math.cos(endSph.theta - startSph.theta));
+  cameraTransition = {
+    start: performance.now(),
+    duration: CAMERA_TRANSITION_MS,
+    startTarget,
+    endTarget,
+    startSph,
+    endSph,
+    dTheta,
+  };
 }
 
 const controls = new OrbitControls(camera, canvas);
@@ -576,6 +676,9 @@ controls.enableDamping = true;
 controls.minDistance = 0.8;
 controls.maxDistance = 8;
 controls.update();
+controls.addEventListener("start", () => {
+  cameraTransition = null;
+});
 const CAMERA_REF_DISTANCE = camera.position.distanceTo(controls.target);
 
 const ambient = new THREE.AmbientLight(0xdfe6ff, 0.42);
@@ -835,6 +938,10 @@ showGridEl.addEventListener("change", () => {
   grid.visible = showGridEl.checked;
 });
 
+eyeBlinkEl?.addEventListener("change", () => {
+  studio?.setAutoBlink?.(eyeBlinkEl.checked);
+});
+
 secondLightEl.addEventListener("change", () => {
   fill.visible = secondLightEl.checked;
 });
@@ -1031,6 +1138,86 @@ skinGlossEl.addEventListener("change", () => {
 
 const sidebarTab = document.getElementById("sidebar-tab");
 
+function bindSegmentedSelect(selectEl, barEl, attr) {
+  if (!selectEl || !barEl) return () => {};
+  const buttons = [...barEl.querySelectorAll(`[${attr}]`)];
+  const sync = () => {
+    const value = selectEl.value;
+    for (const btn of buttons) {
+      const active = btn.getAttribute(attr) === value;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    }
+  };
+  for (const btn of buttons) {
+    btn.addEventListener("click", () => {
+      const next = btn.getAttribute(attr);
+      if (!next) return;
+      selectEl.value = next;
+      sync();
+      selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+  selectEl.addEventListener("change", sync);
+  sync();
+  return sync;
+}
+
+const syncCameraBar = bindSegmentedSelect(
+  cameraPresetEl,
+  document.getElementById("camera-preset-bar"),
+  "data-camera-preset",
+);
+bindSegmentedSelect(
+  lightTargetEl,
+  document.getElementById("light-target-bar"),
+  "data-light-target",
+);
+
+const TAB_STORAGE_KEY = "sylvia.tab.v1";
+const tabButtons = [...document.querySelectorAll(".sidebar-tabs [data-tab]")];
+const tabPanels = [...document.querySelectorAll("#sidebar-panel [data-panel]")];
+
+function activateTab(name, persist = true) {
+  const valid = tabButtons.some((btn) => btn.dataset.tab === name) ? name : "stage";
+  for (const btn of tabButtons) {
+    const active = btn.dataset.tab === valid;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", String(active));
+    btn.tabIndex = active ? 0 : -1;
+  }
+  for (const panel of tabPanels) {
+    panel.hidden = panel.dataset.panel !== valid;
+  }
+  const scrollRoot = document.getElementById("sidebar-panel");
+  if (scrollRoot) scrollRoot.scrollTop = 0;
+  if (persist) {
+    try {
+      localStorage.setItem(TAB_STORAGE_KEY, valid);
+    } catch {
+      // storage unavailable
+    }
+  }
+}
+
+for (const [index, btn] of tabButtons.entries()) {
+  btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+  btn.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    const nextIndex = (index + (event.key === "ArrowRight" ? 1 : -1) + tabButtons.length) % tabButtons.length;
+    const nextBtn = tabButtons[nextIndex];
+    activateTab(nextBtn.dataset.tab);
+    nextBtn.focus();
+  });
+}
+
+try {
+  activateTab(localStorage.getItem(TAB_STORAGE_KEY) || "stage", false);
+} catch {
+  activateTab("stage", false);
+}
+
 function setSidebarCollapsed(collapsed) {
   sidebarEl.classList.toggle("collapsed", collapsed);
   sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
@@ -1224,6 +1411,7 @@ async function loadVrm(overrideUrl) {
     onProgress: setLoader,
   });
   studio.setSpeed(animSpeedEl?.value ?? 1);
+  studio.setAutoBlink(eyeBlinkEl?.checked ?? true);
 
   const audit = studio.wardrobeCtl.audit();
   if (audit.missing.length) {
@@ -1257,7 +1445,7 @@ async function loadVrm(overrideUrl) {
   modelBox = new THREE.Box3().setFromObject(studio.vrm.scene);
   const headBone = studio.vrm.humanoid?.getNormalizedBoneNode?.("head");
   headPoint = headBone ? headBone.getWorldPosition(new THREE.Vector3()) : null;
-  applyCameraView(cameraPresetEl?.value ?? "full");
+  applyCameraView(cameraPresetEl?.value ?? "full", { immediate: true });
 
   if (studio.textureErrors.length) {
     console.warn("Texture load issues:", studio.textureErrors);
@@ -1624,7 +1812,7 @@ function animate() {
     if (fpsValueEl) fpsValueEl.textContent = `${Math.round(fps)} fps`;
     tunePerformance(fps);
   }
-  controls.update();
+  if (!stepCameraTransition(now)) controls.update();
   studio?.update(delta);
   if (studio?.action && !scrubbing && animTimeEl) {
     const { fraction } = studio.progress();
