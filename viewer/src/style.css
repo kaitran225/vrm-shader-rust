@@ -110,6 +110,44 @@ body,
   padding: 12px 16px 24px;
 }
 
+.panel-scroll,
+.shader-config-scroll,
+.material-list {
+  scrollbar-width: thin;
+  scrollbar-color: #33363f transparent;
+}
+
+.panel-scroll::-webkit-scrollbar,
+.shader-config-scroll::-webkit-scrollbar,
+.material-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.panel-scroll::-webkit-scrollbar-thumb,
+.shader-config-scroll::-webkit-scrollbar-thumb,
+.material-list::-webkit-scrollbar-thumb {
+  background: #33363f;
+  border-radius: 4px;
+}
+
+.panel-scroll::-webkit-scrollbar-thumb:hover,
+.shader-config-scroll::-webkit-scrollbar-thumb:hover,
+.material-list::-webkit-scrollbar-thumb:hover {
+  background: #454a56;
+}
+
+.panel-scroll::-webkit-scrollbar-track,
+.shader-config-scroll::-webkit-scrollbar-track,
+.material-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.output-params {
+  margin: 4px 0 10px 2px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(255, 255, 255, 0.08);
+}
+
 .shader-config-panel {
   position: fixed;
   z-index: 12;

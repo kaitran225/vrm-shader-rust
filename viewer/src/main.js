@@ -86,6 +86,7 @@ function snapshotSettings() {
       enabled: glyphModeEl?.checked ?? false,
       look: glyphLookEl?.value ?? "signal",
       density: Number(glyphDensityEl?.value ?? 146),
+    worldLock: glyphLockEl?.checked ?? true,
       glow: Number(glyphGlowEl?.value ?? 1),
       strokes: Number(glyphStrokesEl?.value ?? 1),
       palette: glyphPaletteEl?.value ?? "source",
@@ -154,6 +155,10 @@ function applySettings(saved = {}) {
     glyphDensityEl.value = String(glyph.density);
     glyphDensityValueEl.textContent = glyphDensityEl.value;
     glyphDensityEl.dispatchEvent(new Event("input"));
+  }
+  if (glyphLockEl && glyph.worldLock != null) {
+    glyphLockEl.checked = glyph.worldLock;
+    glyphLockEl.dispatchEvent(new Event("change"));
   }
   if (glyphGlowEl && glyph.glow != null) {
     glyphGlowEl.value = String(glyph.glow);
@@ -430,6 +435,7 @@ const glyphModeEl = document.getElementById("glyph-mode");
 const glyphLookEl = document.getElementById("glyph-look");
 const glyphDensityEl = document.getElementById("glyph-density");
 const glyphDensityValueEl = document.getElementById("glyph-density-value");
+const glyphLockEl = document.getElementById("glyph-lock");
 const glyphGlowEl = document.getElementById("glyph-glow");
 const glyphGlowValueEl = document.getElementById("glyph-glow-value");
 const glyphStrokesEl = document.getElementById("glyph-strokes");
@@ -534,6 +540,7 @@ controls.enableDamping = true;
 controls.minDistance = 0.8;
 controls.maxDistance = 8;
 controls.update();
+const CAMERA_REF_DISTANCE = camera.position.distanceTo(controls.target);
 
 const ambient = new THREE.AmbientLight(0xdfe6ff, 0.42);
 scene.add(ambient);
@@ -674,6 +681,7 @@ let msaaSamples = 0;
 function glyphParams() {
   return {
     density: Number(glyphDensityEl?.value ?? 146),
+    worldLock: glyphLockEl?.checked ?? true,
     glow: Number(glyphGlowEl?.value ?? 1),
     strokes: Number(glyphStrokesEl?.value ?? 1),
     palette: glyphPaletteEl?.value ?? "source",
@@ -761,6 +769,7 @@ function buildComposer(samples = msaaSamples) {
   palettePass.enabled = Boolean(paletteModeEl?.checked);
   composer.addPass(palettePass);
   glyphPass = new GlyphPass(glyphParams());
+  glyphPass.setCamera(camera, controls.target, CAMERA_REF_DISTANCE);
   glyphPass.setDepthTexture(target.depthTexture);
   glyphPass.enabled = Boolean(glyphModeEl?.checked);
   composer.addPass(glyphPass);
@@ -1382,12 +1391,27 @@ function tunePerformance(fps) {
   }
 }
 
+function syncOutputParams() {
+  const sections = [
+    ["output-ascii-params", asciiModeEl],
+    ["output-halftone-params", halftoneModeEl],
+    ["output-palette-params", paletteModeEl],
+    ["output-glyph-params", glyphModeEl],
+  ];
+  for (const [id, el] of sections) {
+    const node = document.getElementById(id);
+    if (node) node.hidden = !el?.checked;
+  }
+}
+
 function applyOutputModes() {
   if (asciiPass) asciiPass.enabled = Boolean(asciiModeEl?.checked);
   if (halftonePass) halftonePass.enabled = Boolean(halftoneModeEl?.checked);
   if (palettePass) palettePass.enabled = Boolean(paletteModeEl?.checked);
   if (glyphPass) glyphPass.enabled = Boolean(glyphModeEl?.checked);
+  syncOutputParams();
 }
+syncOutputParams();
 
 halftoneModeEl?.addEventListener("change", () => {
   if (halftoneModeEl.checked) {
@@ -1423,6 +1447,12 @@ paletteLevelsEl?.addEventListener("input", () => {
 });
 
 // Glyph (afterglyph port): populate selects, mode exclusivity, live params.
+{
+  const option = document.createElement("option");
+  option.value = "";
+  option.textContent = "Custom";
+  glyphLookEl?.appendChild(option);
+}
 for (const [key, label] of GLYPH_LOOKS) {
   const option = document.createElement("option");
   option.value = key;
@@ -1469,6 +1499,9 @@ glyphLookEl?.addEventListener("change", () => {
   if (glyphGlowEl) { glyphGlowEl.value = String(P.glow); glyphGlowValueEl.textContent = Number(P.glow).toFixed(2); }
   if (glyphStrokesEl) { glyphStrokesEl.value = String(P.strokes); glyphStrokesValueEl.textContent = Number(P.strokes).toFixed(2); }
   syncGlyphRows();
+});
+glyphLockEl?.addEventListener("change", () => {
+  if (glyphPass) glyphPass.P.worldLock = glyphLockEl.checked;
 });
 glyphDensityEl?.addEventListener("input", () => {
   glyphDensityValueEl.textContent = glyphDensityEl.value;

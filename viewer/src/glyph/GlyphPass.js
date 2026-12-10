@@ -336,19 +336,21 @@ export class GlyphPass extends Pass {
       charset: "signal", custom: " .oO0@#", strokes: 1, shimmer: 1, outline: true,
       sat: 1.5, contrast: 1, scan: 0, grain: 1, fringe: 1, paper: false,
       hue: 0, rainbow: 0, drift: 0, back: "#020205", c1: "#3a1c8f", c2: "#ff5fd2", c3: "#fff3b0",
-      curve: 0, glitch: 0, rain: 0, intro: true, introStyle: "grow", speed: 1,
+      curve: 0, glitch: 0, rain: 0, speed: 1,
       gl_shift: 1, gl_bands: 26, gl_rate: 9, gl_rgb: 1, gl_blocks: 0, gl_static: 0, gl_roll: 0, gl_scr: 0,
       rn_on: true, rn_style: "digits", rn_speed: 1, rn_size: 1,
+      worldLock: true,
       ...config,
     };
+    this.camera = null;
+    this.targetPoint = null;
+    this.refDistance = Number(config.refDistance) || 0;
     this.cols = 0;
     this.rows = 0;
     this.cs = { mode: "signal" };
     this.lo = 0;
     this.hi = 1;
     this.levelsInit = false;
-    this.revealDirty = true;
-    this.R = 8;
     this._t0 = null;
     this._lastRender = 0;
 
@@ -420,7 +422,27 @@ export class GlyphPass extends Pass {
   }
 
   setDensity(n) {
-    this.P.density = clamp(Number(n) || 146, 40, 320);
+    this.P.density = clamp(Number(n) || 146, 40, 640);
+  }
+
+  setCamera(camera, targetPoint, refDistance) {
+    this.camera = camera;
+    this.targetPoint = targetPoint;
+    if (refDistance) this.refDistance = Number(refDistance);
+  }
+
+  // World-locked density: glyph cells keep a constant size on the subject
+  // when zooming out past the reference distance. Zooming in from there
+  // keeps the slider density (screen-space), so close-ups stay fine-grained.
+  effectiveDensity() {
+    const base = clamp(Math.round(this.P.density), 8, 640);
+    if (!this.P.worldLock || !this.camera || !this.targetPoint || !this.refDistance) return base;
+    const dist = this.camera.position.distanceTo(this.targetPoint);
+    if (!(dist > 0)) return base;
+    const raw = (base * dist) / this.refDistance;
+    const step = Math.max(4, Math.round(base * 0.04));
+    const quantized = Math.max(step, Math.round(raw / step) * step);
+    return clamp(Math.max(base, quantized), 24, 900);
   }
 
   setPalette(name) {
@@ -482,7 +504,7 @@ export class GlyphPass extends Pass {
   }
 
   ensureGrid(w, h) {
-    const cols = clamp(Math.round(this.P.density), 8, 640);
+    const cols = this.effectiveDensity();
     const rows = clamp(Math.ceil((cols * h * 7) / (w * 9)), 4, 640);
     if (cols === this.cols && rows === this.rows && this.cellTexA) return;
     this.cols = cols;
@@ -513,11 +535,9 @@ export class GlyphPass extends Pass {
     this.Cr = new Float32Array(n); this.Cg = new Float32Array(n); this.Cb = new Float32Array(n);
     this.Jxx = new Float32Array(n); this.Jyy = new Float32Array(n); this.Jxy = new Float32Array(n);
     this.Kxx = new Float32Array(n); this.Kyy = new Float32Array(n); this.Kxy = new Float32Array(n);
-    this.Dist = new Float32Array(n);
     this.Vis = new Uint8Array(n);
     this.bufA = new Uint16Array(n * 4);
     this.bufB = new Uint16Array(n * 4);
-    this.revealDirty = true;
     this.levelsInit = false;
   }
 
@@ -590,71 +610,14 @@ export class GlyphPass extends Pass {
     }
   }
 
-  computeReveal() {
-    const { cols, rows, Cm, Dist } = this;
-    this.revealDirty = false;
-    const nc = cols * rows;
-    let top = rows, base = -1, seedX = 0, seedN = 0;
-    for (let cy = 0; cy < rows; cy++)
-      for (let cx = 0; cx < cols; cx++)
-        if (Cm[cy * cols + cx] >= 0.3) {
-          if (cy < top) top = cy;
-          if (cy > base) { base = cy; seedX = 0; seedN = 0; }
-          if (cy === base) { seedX += cx; seedN++; }
-        }
-    if (base < 0) { top = 0; base = rows - 1; }
-    Dist.fill(-1);
-    const queue = new Int32Array(nc);
-    let qh = 0, qt = 0, maxD = 1;
-    const sx = seedN ? Math.round(seedX / seedN) : cols >> 1;
-    let seed = base * cols + sx;
-    if (Cm[seed] < 0.3) for (let cx = 0; cx < cols; cx++) if (Cm[base * cols + cx] >= 0.3) { seed = base * cols + cx; break; }
-    Dist[seed] = 0;
-    queue[qt++] = seed;
-    const flood = (inside) => {
-      while (qh < qt) {
-        const c = queue[qh++], cx = c % cols, cy = (c / cols) | 0, dd = Dist[c];
-        for (let k = 0; k < 8; k++) {
-          const dx = [1, -1, 0, 0, 1, 1, -1, -1][k], dy = [0, 0, 1, -1, 1, -1, 1, -1][k];
-          const x = cx + dx, y = cy + dy;
-          if (x < 0 || y < 0 || x >= cols || y >= rows) continue;
-          const o = y * cols + x;
-          if (Dist[o] >= 0 || (inside && Cm[o] < 0.3)) continue;
-          Dist[o] = dd + (k < 4 ? 1 : 1.4) * (dy ? 1.25 : 1);
-          queue[qt++] = o;
-          if (inside && Dist[o] > maxD) maxD = Dist[o];
-        }
-      }
-    };
-    flood(true);
-    qh = 0;
-    flood(false);
-    for (let c = 0; c < nc; c++) { if (Cm[c] >= 0.3 && Dist[c] > maxD) maxD = Dist[c]; }
-    for (let c = 0; c < nc; c++) Dist[c] = Dist[c] < 0 ? 1 : Dist[c] / maxD;
-    const sty = this.P.introStyle;
-    if (sty !== "grow") {
-      const hgt = Math.max(1, base - top), cym = (top + base) / 2;
-      for (let cy = 0; cy < rows; cy++)
-        for (let cx = 0; cx < cols; cx++) {
-          const v = sty === "scan" ? (cy - top) / hgt
-            : sty === "type" ? ((cy - top) * cols + cx) / ((hgt + 1) * cols)
-            : sty === "centre" ? Math.hypot((cx - cols / 2) / cols * 2, (cy - cym) / hgt * 2) / 1.42
-            : hash(cx, cy, 5);
-          Dist[cy * cols + cx] = clamp(v, 0, 1);
-        }
-    }
-  }
-
   compose(t) {
     const P = this.P;
-    const { cols, rows, Cm, Cl, Ca, Cr, Cg, Cb, Kxx, Kyy, Kxy, Dist, Vis, cellA, cellB } = this;
+    const { cols, rows, Cm, Cl, Ca, Cr, Cg, Cb, Kxx, Kyy, Kxy, Vis, cellA, cellB } = this;
     const CS = this.cs;
     let pal = P.palette === "source" ? null : P.palette === "custom"
       ? { rampRGB: [hex(P.c1), hex(P.c2), hex(P.c3)], accentRGB: hex(P.c3) }
       : PALETTES[P.palette];
     const nc = cols * rows;
-    const revealing = P.intro && t < this.R;
-    const p = revealing ? (t / this.R) * 1.14 : 9, band = 0.11;
     // levels from the visible subject
     const hist = new Uint32Array(64);
     let cnt = 0;
@@ -684,23 +647,13 @@ export class GlyphPass extends Pass {
         let glyph = 0, I = 0;
         Vis[c] = 0;
         if (m >= 0.3) {
-          let vis = 1, digit = false;
-          if (revealing) {
-            const dd = p - Dist[c];
-            if (dd <= 0) vis = 0;
-            else { vis = Math.min(1, dd / 0.025); digit = dd < band; }
-          }
-          if (vis > 0) {
-            Vis[c] = 1;
+          Vis[c] = 1;
             let L = flat ? 0.7 : clamp((Cl[c] - lo) / (hi - lo), 0, 1);
             L = Math.pow(clamp((L - 0.5) * P.contrast + 0.5, 0, 1), 0.85);
             const a = Kxx[c], b = Kyy[c], e = Kxy[c], tr = a + b, df = a - b;
             const en = Math.min(1, Math.sqrt(tr) * 9), ch = tr > 1e-7 ? Math.sqrt(df * df + 4 * e * e) / tr : 0;
             const hs = hash(cx, cy, 7), hv = hash(cx, cy, hs < 0.2 * P.shimmer ? Math.floor(t * 7 * Math.max(1, P.shimmer)) + 11 : 11), es = en * P.strokes;
-            if (digit) {
-              glyph = G.D0 + ((hash(cx, cy, tickD + ((hs * 5) | 0)) * 10) | 0);
-              I = 0.32 + 0.68 * L;
-            } else {
+            {
               const q = (Math.round((0.5 * Math.atan2(2 * e, df) + Math.PI / 2) / (Math.PI / 4)) % 4 + 4) % 4;
               if (CS.mode === "lines") { if (L > 0.07 || es > 0.3) { glyph = L > 0.6 ? DIR_BOLD[q] : DIR_THIN[q]; I = 0.2 + 0.8 * L; } }
               else if (es > 0.5 && ch > 0.42) { glyph = L > 0.72 && (q === 0 || q === 2) ? (q ? G.BARV : G.BARH) : DIR_BOLD[q]; I = 0.38 + 0.62 * L; }
@@ -709,11 +662,11 @@ export class GlyphPass extends Pass {
               else if (CS.mode === "random") { if (L > 0.06) { glyph = CS.ramp[(hv * 977 % 1 * CS.ramp.length) | 0]; I = 0.12 + 0.88 * L; } }
               else { const Lr = clamp(L + (hv - 0.5) * 0.06, 0, 0.9999); glyph = CS.ramp[(Lr * CS.ramp.length) | 0]; I = Math.min(1, 0.42 + 0.78 * L); }
             }
-            if (scr > 0 && !digit && hash((cy / 3) | 0, Math.floor(t * P.gl_rate), 31) < scr && hash(cx, cy, Math.floor(t * P.gl_rate) + 5) < 0.55) {
+            if (scr > 0 && hash((cy / 3) | 0, Math.floor(t * P.gl_rate), 31) < scr && hash(cx, cy, Math.floor(t * P.gl_rate) + 5) < 0.55) {
               glyph = G.D0 + ((hash(cx, cy, Math.floor(t * P.gl_rate) + 9) * 10) | 0);
               I = Math.max(I, 0.55);
             }
-            if (rain > 0 && !digit) {
+            if (rain > 0) {
               const head = (t * P.rn_speed * (7 + 11 * hash(cx, 3, 91)) + hash(cx, 5, 17) * rows * 1.7) % (rows * 1.7);
               const dd = head - cy, tr2 = dd >= 0 && dd < rnLen ? 1 - dd / rnLen : 0;
               I *= lerp(1, 0.2 + 1.5 * tr2, rain);
@@ -722,7 +675,6 @@ export class GlyphPass extends Pass {
                 I = Math.max(I, 0.95 * rain);
               }
             }
-            I *= vis;
             let r = Cr[c], g = Cg[c], bb = Cb[c];
             if (pal) {
               const u = L * 2, A = pal.rampRGB[u < 1 ? 0 : 1], B2 = pal.rampRGB[u < 1 ? 1 : 2], f = u < 1 ? u : u - 1;
@@ -752,7 +704,6 @@ export class GlyphPass extends Pass {
             }
             cellA[o] = r; cellA[o + 1] = g; cellA[o + 2] = bb; cellA[o + 3] = clamp(I, 0, 1) * 255; cellB[o] = glyph;
             continue;
-          }
         }
         cellA[o + 3] = 0;
         cellB[o] = 0;
@@ -785,24 +736,19 @@ export class GlyphPass extends Pass {
 
   restart() {
     this._t0 = performance.now();
-    this.revealDirty = true;
     this.levelsInit = false;
   }
 
   render(renderer, writeBuffer, readBuffer) {
     const P = this.P;
     const now = performance.now();
-    if (this._t0 == null) {
-      this._t0 = now;
-      this.revealDirty = true;
-    }
+    if (this._t0 == null) this._t0 = now;
     this._lastRender = now;
     const t = ((now - this._t0) / 1000) * (P.speed || 1);
 
     this.ensureGrid(readBuffer.width, readBuffer.height);
     this.ensureTargets(readBuffer.width, readBuffer.height);
     this.analyze(renderer, readBuffer);
-    if (this.revealDirty) this.computeReveal();
     this.compose(t);
     this.cellTexA.needsUpdate = true;
     this.cellTexB.needsUpdate = true;
