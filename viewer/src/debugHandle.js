@@ -112,6 +112,11 @@ export function mountDebugHandle({ studio }) {
         glyph: document.getElementById("glyph-mode")?.checked,
       };
     },
+    wuwa(on) {
+      const el = document.getElementById("wuwa-mode");
+      if (el && on != null) this.setControl("wuwa-mode", Boolean(on));
+      return { enabled: el?.checked };
+    },
     light(patch = {}) {
       if (patch.rig != null) this.setControl("light-rig", patch.rig);
       for (const [key, id] of Object.entries({

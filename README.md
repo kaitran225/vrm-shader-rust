@@ -22,7 +22,7 @@ Serve it through Vite — never open `index.html` from disk.
 |---|---|
 | **Animation** | Clip picker, prev/next, play/pause, loop, **Speed** (0.25–2×), **Position** scrubber — clips crossfade over 0.25 s |
 | **Looks** | Named scene presets (`sylvia.looks.v1`) — save, apply, delete, export/import JSON |
-| **Shader** | SylToon preset, per-material target, every uniform grouped, copy JSON |
+| **Shader** | SylToon preset/panel, or the **WuWa** anime shader (ZaneAtega port, screen-space rim) |
 | **Scene** | SylToon on/off, glitter, outline, floor grid, skin gloss, lighting rig, AA, bloom, exposure, output mode |
 
 **Lighting** — rigs *Studio · Soft · Backlit · Neutral*, Key/Fill/Rim gains, Warmth,

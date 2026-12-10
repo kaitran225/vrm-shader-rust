@@ -13,6 +13,8 @@ import { SharpenPass } from "./post/SharpenPass.js";
 import { HalftonePass } from "./post/HalftonePass.js";
 import { PalettePass } from "./post/PalettePass.js";
 import { GlyphPass, GLYPH_LOOKS, GLYPH_PALETTES, GLYPH_CHARSETS } from "./glyph/GlyphPass.js";
+import { applyWuwa } from "./wuwa/WuwaMaterial.js";
+// WuWa port credit: ZaneAtega/Three-js-Anime-Shader (see WuwaMaterial.js header).
 import { loadHostConfig } from "./host.js";
 import { setSkinGloss } from "./skinGloss.js";
 import { applySylToon, applySylToonPreset, exportSylToonValues, listSylToonControls, listSylToonMaterials, readSylToonValues, removeSylToon, setSylToonValues } from "./syltoon/SylToonMaterial.js";
@@ -95,6 +97,12 @@ function snapshotSettings() {
       c1: glyphC1El?.value ?? "#3a1c8f",
       c2: glyphC2El?.value ?? "#ff5fd2",
       c3: glyphC3El?.value ?? "#fff3b0",
+    },
+    wuwa: {
+      enabled: wuwaEl?.checked ?? false,
+      rim: wuwaRimEl?.value ?? "screen",
+      saturation: Number(wuwaSaturationEl?.value ?? 1),
+      exposure: Number(wuwaExposureEl?.value ?? 0.5),
     },
     camera: cameraPresetEl?.value ?? "full",
     quality: qualityEl?.value ?? "fast",
@@ -185,6 +193,26 @@ function applySettings(saved = {}) {
   if (glyphLookEl && glyph.look != null) {
     glyphLookEl.value = String(glyph.look);
     glyphLookEl.dispatchEvent(new Event("change"));
+  }
+
+  const wuwa = saved.wuwa ?? {};
+  if (wuwaRimEl && wuwa.rim != null) {
+    wuwaRimEl.value = String(wuwa.rim);
+    wuwaRimEl.dispatchEvent(new Event("change"));
+  }
+  if (wuwaSaturationEl && wuwa.saturation != null) {
+    wuwaSaturationEl.value = String(wuwa.saturation);
+    wuwaSaturationValueEl.textContent = Number(wuwaSaturationEl.value).toFixed(2);
+    wuwaSaturationEl.dispatchEvent(new Event("input"));
+  }
+  if (wuwaExposureEl && wuwa.exposure != null) {
+    wuwaExposureEl.value = String(wuwa.exposure);
+    wuwaExposureValueEl.textContent = Number(wuwaExposureEl.value).toFixed(2);
+    wuwaExposureEl.dispatchEvent(new Event("input"));
+  }
+  if (wuwaEl && wuwa.enabled != null) {
+    wuwaEl.checked = wuwa.enabled;
+    wuwaEl.dispatchEvent(new Event("change"));
   }
 
   if (halftoneModeEl && saved.halftone != null) halftoneModeEl.checked = saved.halftone;
@@ -460,6 +488,13 @@ const shaderExportEl = document.getElementById("shader-export");
 const shaderTargetEl = document.getElementById("shader-target");
 const outlineEl = document.getElementById("outline-hull");
 const syltoonEl = document.getElementById("syltoon");
+const wuwaEl = document.getElementById("wuwa-mode");
+const wuwaParamsEl = document.getElementById("wuwa-params");
+const wuwaRimEl = document.getElementById("wuwa-rim");
+const wuwaSaturationEl = document.getElementById("wuwa-saturation");
+const wuwaSaturationValueEl = document.getElementById("wuwa-saturation-value");
+const wuwaExposureEl = document.getElementById("wuwa-exposure");
+const wuwaExposureValueEl = document.getElementById("wuwa-exposure-value");
 const abEl = document.getElementById("ab-split");
 const contactEl = document.getElementById("contact-shading");
 const aaEl = document.getElementById("aa-select");
@@ -478,6 +513,7 @@ let sharpenPass = null;
 let halftonePass = null;
 let palettePass = null;
 let glyphPass = null;
+let wuwaHandle = null;
 const asciiState = { config: null, enabled: false };
 let abView = null;
 let shaderPanelListeners = null;
@@ -829,8 +865,28 @@ lightAzimuthEl?.addEventListener("input", applyLightAim);
 lightElevationEl?.addEventListener("input", applyLightAim);
 
 syltoonEl?.addEventListener("change", () => {
+  if (syltoonEl.checked && wuwaHandle) {
+    if (wuwaEl) wuwaEl.checked = false;
+    setWuwa(false);
+  }
   applyShader();
   if (syltoonEl.checked && shaderPanelMounted && studio) mountSylToonPanel(studio.vrm.scene);
+});
+
+wuwaEl?.addEventListener("change", () => {
+  setWuwa(wuwaEl.checked);
+  if (wuwaEl.checked) setStatus("WuWa shader on (SylToon off).");
+});
+wuwaRimEl?.addEventListener("change", () => {
+  wuwaHandle?.setRimMode(wuwaRimEl.value);
+});
+wuwaSaturationEl?.addEventListener("input", () => {
+  wuwaSaturationValueEl.textContent = Number(wuwaSaturationEl.value).toFixed(2);
+  wuwaHandle?.setSaturation(Number(wuwaSaturationEl.value));
+});
+wuwaExposureEl?.addEventListener("input", () => {
+  wuwaExposureValueEl.textContent = Number(wuwaExposureEl.value).toFixed(2);
+  wuwaHandle?.setExposure(Number(wuwaExposureEl.value));
 });
 
 shaderConfigToggle?.addEventListener("click", () => {
@@ -1044,8 +1100,26 @@ function shaderOptions() {
   };
 }
 
-function applyShader() {
+function setWuwa(on) {
+  if (wuwaParamsEl) wuwaParamsEl.hidden = !on;
   if (!studio) return;
+  if (on) {
+    removeSylToon(studio.vrm.scene);
+    if (syltoonEl) syltoonEl.checked = false;
+    wuwaHandle?.dispose();
+    wuwaHandle = applyWuwa(studio.vrm.scene, {
+      rimMode: wuwaRimEl?.value ?? "screen",
+      saturation: Number(wuwaSaturationEl?.value ?? 1),
+      exposure: Number(wuwaExposureEl?.value ?? 0.5),
+    });
+  } else {
+    wuwaHandle?.dispose();
+    wuwaHandle = null;
+  }
+}
+
+function applyShader() {
+  if (!studio || wuwaHandle) return;
   removeSylToon(studio.vrm.scene);
   if (syltoonEl && !syltoonEl.checked) return;
   applySylToon(studio.vrm.scene, shaderOptions());
@@ -1150,7 +1224,8 @@ async function loadVrm() {
     console.warn("Wardrobe materials not found on model:", audit.missing);
   }
 
-  applyShader();
+  if (wuwaEl?.checked) setWuwa(true);
+  else applyShader();
   const outlineConfig = studio.syltoonConfig?.outline ?? {};
   outlineEl.checked = false;
   outlineHull = setOutlineHull(studio.vrm.scene, { ...outlineConfig, enabled: outlineEl.checked });
@@ -1551,6 +1626,7 @@ function animate() {
     updateAnimationTime(fraction);
   }
   outlineHull?.sync(renderer);
+  if (wuwaHandle) wuwaHandle.updateRimDepth(renderer, scene, camera, [grid]);
   const abRendered = abView?.render();
   if (!abRendered) {
     if (composer) composer.render();
