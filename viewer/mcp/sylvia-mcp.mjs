@@ -122,6 +122,20 @@ const TOOLS = [
     },
   },
   {
+    name: "sylvia_expression",
+    description: "Custom face expression by name (smile, laugh, wink, startled, pout, sleepy, shy) and weight 0-1. Omit name to list expressions with current weights. durationMs auto-releases; release=true resets to 0.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string" },
+        weight: { type: "number" },
+        durationMs: { type: "number" },
+        release: { type: "boolean" },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
     name: "sylvia_list_animations",
     description: "Animation clips available in the app.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -246,6 +260,14 @@ const handlers = {
 
   sylvia_light: async (args) =>
     withPage((p) => p.evaluate((patch) => window.sylvia.light(patch), args)),
+
+  sylvia_expression: async (args) =>
+    withPage((p) =>
+      p.evaluate((input) => {
+        if (input.release) return window.sylvia.releaseExpression(input.name);
+        return window.sylvia.expression(input.name ?? null, input.weight, { durationMs: input.durationMs });
+      }, args)
+    ),
 
   sylvia_list_animations: () => withPage((p) => p.evaluate(() => window.sylvia.animations())),
 

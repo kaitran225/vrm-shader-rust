@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
+import { VRMLoaderPlugin, VRMExpression, VRMExpressionMorphTargetBind, VRMUtils } from "@pixiv/three-vrm";
 import {
   createVRMAnimationClip,
   VRMAnimationLoaderPlugin,
@@ -9,6 +9,8 @@ import {
 import { createWardrobeController } from "./setOutfit.js";
 import { createTextureManager } from "./applyTextures.js";
 import { createHairOutlinePlugin, setHairOutline } from "./hairOutline.js";
+import { buildSpeechTimeline, speechSegmentAtChar, speechVisemeAt, VISEME_NAMES } from "./speech.js";
+import { CUSTOM_EXPRESSIONS, TALK_EXPRESSION, customExpressionKey } from "./expressions.js";
 
 export { createWardrobeController, setOutfit, normalizeMaterialBase } from "./setOutfit.js";
 export { createTextureManager } from "./applyTextures.js";
@@ -191,6 +193,107 @@ export async function createStudio(options) {
     }
   }
 
+  const mouthNames = VISEME_NAMES.filter((name) => vrm.expressionManager?.getExpression?.(name));
+  const mouthWeights = Object.fromEntries(VISEME_NAMES.map((name) => [name, 0]));
+  let speechTimeline = null;
+  let speechElapsed = 0;
+
+  function stepSpeech(delta) {
+    const dt = Math.min(Math.max(delta, 0), 0.1);
+    let active = null;
+    if (speechTimeline) {
+      speechElapsed += dt;
+      if (speechElapsed >= speechTimeline.duration) speechTimeline = null;
+      else active = speechVisemeAt(speechTimeline, speechElapsed);
+    }
+    if (!mouthNames.length) return;
+    const k = 1 - Math.exp(-dt * 16);
+    for (const name of mouthNames) {
+      const target = name === active ? 1 : 0;
+      const prev = mouthWeights[name];
+      let next = prev + (target - prev) * k;
+      if (Math.abs(next - target) < 0.002) next = target;
+      if (next !== prev) {
+        mouthWeights[name] = next;
+        vrm.expressionManager.setValue(name, next);
+      }
+    }
+  }
+
+  const morphMeshes = [];
+  vrm.scene.traverse((obj) => {
+    if (obj.isMesh && obj.morphTargetDictionary && obj.morphTargetInfluences) {
+      morphMeshes.push({ mesh: obj, dict: obj.morphTargetDictionary });
+    }
+  });
+  const customHeld = new Map();
+  const customWeights = new Map();
+  const customTimers = new Map();
+  let talkWeight = 0;
+
+  function registerCustomExpression(name, recipe) {
+    const expression = new VRMExpression(name);
+    for (const { mesh, dict } of morphMeshes) {
+      for (const [morph, weight] of Object.entries(recipe)) {
+        const index = dict[morph];
+        if (index == null) continue;
+        expression.addBind(new VRMExpressionMorphTargetBind({ primitives: [mesh], index, weight }));
+      }
+    }
+    vrm.expressionManager.registerExpression(expression);
+  }
+
+  for (const [name, recipe] of Object.entries(CUSTOM_EXPRESSIONS)) {
+    registerCustomExpression(name, recipe);
+  }
+  registerCustomExpression("_talkBase", TALK_EXPRESSION);
+
+  function clearCustomTimer(key) {
+    const timer = customTimers.get(key);
+    if (timer) {
+      clearTimeout(timer);
+      customTimers.delete(key);
+    }
+  }
+
+  function setCustomExpression(name, weight = 1) {
+    const key = customExpressionKey(name);
+    if (!key) return null;
+    const w = Math.max(0, Math.min(1, Number(weight)));
+    if (Number.isNaN(w)) return null;
+    clearCustomTimer(key);
+    customHeld.set(key, w);
+    return key;
+  }
+
+  function releaseCustomExpression(name) {
+    const key = customExpressionKey(name);
+    if (!key) return false;
+    clearCustomTimer(key);
+    customHeld.delete(key);
+    return true;
+  }
+
+  function stepCustomExpressions(delta) {
+    const dt = Math.min(Math.max(delta, 0), 0.1);
+    const k = 1 - Math.exp(-dt * 10);
+    const names = new Set([...customWeights.keys(), ...customHeld.keys()]);
+    for (const name of names) {
+      const target = customHeld.get(name) ?? 0;
+      const prev = customWeights.get(name) ?? 0;
+      let next = prev + (target - prev) * k;
+      if (Math.abs(next - target) < 0.002) next = target;
+      if (next !== prev) vrm.expressionManager.setValue(name, next);
+      if (next === 0) customWeights.delete(name);
+      else customWeights.set(name, next);
+    }
+    const talkTarget = speechTimeline && customHeld.size === 0 ? 1 : 0;
+    const prevTalk = talkWeight;
+    talkWeight += (talkTarget - talkWeight) * k;
+    if (Math.abs(talkWeight - talkTarget) < 0.002) talkWeight = talkTarget;
+    if (talkWeight !== prevTalk) vrm.expressionManager.setValue("_talkBase", talkWeight);
+  }
+
   function resolveAnimUrl(fileOrUrl) {
     if (/^(https?:|blob:|\/)/.test(fileOrUrl)) return fileOrUrl;
     return joinUrl(animationBaseUrl, encodeURIComponent(fileOrUrl));
@@ -231,6 +334,53 @@ export async function createStudio(options) {
       if (!hasBlink) return;
       blinkPhase = "blink";
       blinkTimer = 0;
+    },
+    get speaking() {
+      return Boolean(speechTimeline);
+    },
+    get mouthWeights() {
+      return { ...mouthWeights };
+    },
+    speak(text, opts = {}) {
+      if (!mouthNames.length) return 0;
+      const timeline = buildSpeechTimeline(String(text ?? ""), opts);
+      if (!timeline.duration) return 0;
+      speechTimeline = timeline;
+      speechElapsed = 0;
+      return timeline.duration;
+    },
+    stopSpeaking() {
+      speechTimeline = null;
+    },
+    syncSpeech(charIndex) {
+      if (!speechTimeline) return false;
+      const seg = speechSegmentAtChar(speechTimeline, charIndex);
+      if (!seg) return false;
+      speechElapsed = seg.start + Math.min(0.03, (seg.end - seg.start) * 0.25);
+      return true;
+    },
+    listExpressions() {
+      return Object.keys(CUSTOM_EXPRESSIONS);
+    },
+    getExpression(name) {
+      const key = customExpressionKey(name);
+      if (!key) return null;
+      return customWeights.get(key) ?? 0;
+    },
+    setExpression(name, weight = 1) {
+      return Boolean(setCustomExpression(name, weight));
+    },
+    releaseExpression(name) {
+      return releaseCustomExpression(name);
+    },
+    triggerExpression(name, weight = 1, opts = {}) {
+      const key = setCustomExpression(name, weight);
+      if (!key) return false;
+      const duration = Math.max(0, Number(typeof opts === "number" ? opts : opts?.duration ?? opts?.durationMs ?? 1500) || 0);
+      if (duration > 0) {
+        customTimers.set(key, setTimeout(() => releaseCustomExpression(key), duration));
+      }
+      return true;
     },
     applyOutfit(outfit) {
       if (typeof outfit === "string") return wardrobeCtl.applyPreset(outfit);
@@ -309,9 +459,20 @@ export async function createStudio(options) {
         mixer.update(delta);
         stepBlink(delta);
       }
+      stepSpeech(delta);
+      stepCustomExpressions(delta);
       vrm.update(delta);
     },
     dispose() {
+      speechTimeline = null;
+      for (const timer of customTimers.values()) clearTimeout(timer);
+      customTimers.clear();
+      customHeld.clear();
+      customWeights.clear();
+      for (const name of mouthNames) {
+        mouthWeights[name] = 0;
+        vrm.expressionManager.setValue(name, 0);
+      }
       if (currentAction) currentAction.stop();
       currentAction = null;
       parent.remove(vrm.scene);

@@ -115,6 +115,7 @@ function snapshotSettings() {
 
 function restoreSettings() {
   const params = new URLSearchParams(location.search);
+  if (params.get("view") === "companion") activateTab("companion", false);
   const saved = { ...readSettings(), ...Object.fromEntries(params) };
   if (!Object.keys(saved).length) return;
   if (params.has("ascii")) {
@@ -332,6 +333,17 @@ const loopEl = document.getElementById("loop");
 const statusEl = document.getElementById("status");
 const showGridEl = document.getElementById("show-grid");
 const eyeBlinkEl = document.getElementById("eye-blink");
+const companionFrameEl = document.getElementById("companion-frame");
+const companionCaptionEl = document.getElementById("companion-caption");
+const speechTextEl = document.getElementById("speech-text");
+const speechSpeakEl = document.getElementById("speech-speak");
+const speechStopEl = document.getElementById("speech-stop");
+const speechVoiceEl = document.getElementById("speech-voice");
+const expressionNameEl = document.getElementById("expression-name");
+const expressionWeightEl = document.getElementById("expression-weight");
+const expressionWeightValueEl = document.getElementById("expression-weight-value");
+const expressionApplyEl = document.getElementById("expression-apply");
+const expressionReleaseEl = document.getElementById("expression-release");
 const skinGlossEl = document.getElementById("skin-gloss");
 const sidebarEl = document.getElementById("sidebar");
 const sidebarToggle = document.getElementById("sidebar-toggle");
@@ -669,6 +681,184 @@ function applyCameraView(name, { immediate = false } = {}) {
     dTheta,
   };
 }
+
+const companionCamera = new THREE.PerspectiveCamera(35, 1, 0.05, 50);
+const _companionPos = new THREE.Vector3();
+const _companionTarget = new THREE.Vector3();
+const _companionFacing = new THREE.Vector3();
+const _companionQuat = new THREE.Quaternion();
+const _companionOffset = new THREE.Vector3();
+
+let companionMode = false;
+
+function setCompanionMode(on) {
+  companionMode = Boolean(on);
+  if (companionFrameEl) companionFrameEl.hidden = !companionMode;
+}
+
+function companionSquareRect() {
+  const sidebarW = sidebarEl && !sidebarEl.classList.contains("collapsed") ? sidebarEl.offsetWidth : 0;
+  const availW = Math.max(200, window.innerWidth - sidebarW);
+  const size = Math.max(160, Math.min(availW, window.innerHeight) - 32);
+  return {
+    x: Math.round((availW - size) / 2),
+    top: Math.round((window.innerHeight - size) / 2),
+    size: Math.floor(size),
+  };
+}
+
+let _companionFrameRect = null;
+
+function positionCompanionFrame(rect) {
+  if (!companionFrameEl) return;
+  const prev = _companionFrameRect;
+  if (prev && prev.x === rect.x && prev.top === rect.top && prev.size === rect.size) return;
+  _companionFrameRect = rect;
+  companionFrameEl.style.left = `${rect.x}px`;
+  companionFrameEl.style.top = `${rect.top}px`;
+  companionFrameEl.style.width = `${rect.size}px`;
+  companionFrameEl.style.height = `${rect.size}px`;
+}
+
+function updateCompanionCamera() {
+  const headBone = studio?.vrm.humanoid?.getNormalizedBoneNode?.("head");
+  if (!headBone) return false;
+  headBone.getWorldPosition(_companionPos);
+  headBone.getWorldQuaternion(_companionQuat);
+  _companionFacing.set(0, 0, 1).applyQuaternion(_companionQuat);
+  _companionFacing.y = 0;
+  if (_companionFacing.lengthSq() < 0.04) _companionFacing.set(0, 0, 1);
+  _companionFacing.normalize();
+  const box = modelBox ?? new THREE.Box3(new THREE.Vector3(-0.4, 0, -0.2), new THREE.Vector3(0.4, 1.7, 0.2));
+  const h = Math.max(0.6, box.max.y - box.min.y);
+  const dist = Math.max(0.5, h * 0.5);
+  const s = h / 1.7;
+  _companionOffset.set(0, -0.01 * s, 0.085 * s).applyQuaternion(_companionQuat);
+  _companionTarget.copy(_companionPos).add(_companionOffset);
+  companionCamera.position.copy(_companionTarget).addScaledVector(_companionFacing, dist);
+  companionCamera.position.y += dist * 0.04;
+  companionCamera.lookAt(_companionTarget);
+  return true;
+}
+
+function renderCompanionView() {
+  if (!companionMode || !studio) return;
+  if (!updateCompanionCamera()) return;
+  const cw = canvas.clientWidth;
+  const ch = canvas.clientHeight;
+  if (!cw || !ch) return;
+  const rect = companionSquareRect();
+  positionCompanionFrame(rect);
+  const y = ch - rect.top - rect.size;
+  renderer.setScissorTest(false);
+  renderer.setViewport(0, 0, cw, ch);
+  renderer.setClearColor(0x0b0c0e, 1);
+  renderer.clear();
+  renderer.setScissorTest(true);
+  renderer.setScissor(rect.x, y, rect.size, rect.size);
+  renderer.setViewport(rect.x, y, rect.size, rect.size);
+  renderer.render(scene, companionCamera);
+  renderer.setScissorTest(false);
+  renderer.setViewport(0, 0, cw, ch);
+  renderer.setClearColor(0x121316, 1);
+}
+
+let speechUiActive = false;
+let speechUiStartedAt = 0;
+let speechUiDuration = 0;
+
+function finishSpeakingUI() {
+  if (!speechUiActive) return;
+  speechUiActive = false;
+  if (speechSpeakEl) speechSpeakEl.disabled = false;
+  if (speechStopEl) speechStopEl.disabled = true;
+  if (companionCaptionEl) {
+    companionCaptionEl.hidden = true;
+    companionCaptionEl.textContent = "";
+  }
+}
+
+function speakText() {
+  const text = speechTextEl?.value.trim() ?? "";
+  if (!text || !studio) return;
+  const duration = studio.speak(text, { rate: 1 });
+  if (!duration) return;
+  speechUiActive = true;
+  speechUiDuration = duration;
+  speechUiStartedAt = performance.now();
+  if (speechSpeakEl) speechSpeakEl.disabled = true;
+  if (speechStopEl) speechStopEl.disabled = false;
+  if (companionCaptionEl) {
+    companionCaptionEl.textContent = text;
+    companionCaptionEl.hidden = false;
+  }
+  const synth = speechVoiceEl?.checked ? window.speechSynthesis : null;
+  if (synth) {
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1;
+    utterance.onboundary = (event) => {
+      if (event.charIndex != null) studio.syncSpeech(event.charIndex);
+    };
+    synth.speak(utterance);
+  }
+}
+
+function stopSpeakingAll() {
+  window.speechSynthesis?.cancel();
+  studio?.stopSpeaking();
+  finishSpeakingUI();
+}
+
+const EXPRESSION_ORDER = ["smile", "laugh", "wink", "startled", "pout", "sleepy", "shy"];
+
+function populateExpressionOptions() {
+  if (!expressionNameEl || !studio) return;
+  const names = studio.listExpressions();
+  const ordered = [
+    ...EXPRESSION_ORDER.filter((name) => names.includes(name)),
+    ...names.filter((name) => !EXPRESSION_ORDER.includes(name)).sort(),
+  ];
+  expressionNameEl.innerHTML = "";
+  for (const name of ordered) {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    expressionNameEl.appendChild(option);
+  }
+  const has = ordered.length > 0;
+  expressionNameEl.disabled = !has;
+  if (expressionApplyEl) expressionApplyEl.disabled = !has;
+  if (expressionReleaseEl) expressionReleaseEl.disabled = !has;
+}
+
+function applyExpressionFromUI() {
+  const name = expressionNameEl?.value;
+  if (!name || !studio) return;
+  if (studio.setExpression(name, Number(expressionWeightEl?.value ?? 1))) {
+    if (expressionReleaseEl) expressionReleaseEl.disabled = false;
+  }
+}
+
+function releaseExpressionFromUI() {
+  const name = expressionNameEl?.value;
+  if (!name || !studio) return;
+  studio.releaseExpression(name);
+}
+
+speechSpeakEl?.addEventListener("click", () => speakText());
+speechStopEl?.addEventListener("click", () => stopSpeakingAll());
+expressionWeightEl?.addEventListener("input", () => {
+  if (expressionWeightValueEl) expressionWeightValueEl.textContent = Number(expressionWeightEl.value).toFixed(2);
+});
+expressionApplyEl?.addEventListener("click", () => applyExpressionFromUI());
+expressionReleaseEl?.addEventListener("click", () => releaseExpressionFromUI());
+speechTextEl?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    speakText();
+  }
+});
 
 const controls = new OrbitControls(camera, canvas);
 controls.target.set(0, 1.1, 0);
@@ -1189,6 +1379,7 @@ function activateTab(name, persist = true) {
   for (const panel of tabPanels) {
     panel.hidden = panel.dataset.panel !== valid;
   }
+  setCompanionMode(valid === "companion");
   const scrollRoot = document.getElementById("sidebar-panel");
   if (scrollRoot) scrollRoot.scrollTop = 0;
   if (persist) {
@@ -1412,6 +1603,21 @@ async function loadVrm(overrideUrl) {
   });
   studio.setSpeed(animSpeedEl?.value ?? 1);
   studio.setAutoBlink(eyeBlinkEl?.checked ?? true);
+  populateExpressionOptions();
+  {
+    const exprParams = new URLSearchParams(location.search);
+    if (exprParams.has("expression")) {
+      studio.setExpression(exprParams.get("expression"), Number(exprParams.get("weight") ?? 1));
+      if (expressionNameEl) {
+        const canonical = studio.listExpressions().includes(exprParams.get("expression")) ? exprParams.get("expression") : null;
+        if (canonical) expressionNameEl.value = canonical;
+      }
+      if (exprParams.has("weight") && expressionWeightEl) {
+        expressionWeightEl.value = String(Math.max(0, Math.min(1, Number(exprParams.get("weight")) || 0)));
+        if (expressionWeightValueEl) expressionWeightValueEl.textContent = Number(expressionWeightEl.value).toFixed(2);
+      }
+    }
+  }
 
   const audit = studio.wardrobeCtl.audit();
   if (audit.missing.length) {
@@ -1812,7 +2018,8 @@ function animate() {
     if (fpsValueEl) fpsValueEl.textContent = `${Math.round(fps)} fps`;
     tunePerformance(fps);
   }
-  if (!stepCameraTransition(now)) controls.update();
+  controls.enabled = !companionMode;
+  if (!companionMode && !stepCameraTransition(now)) controls.update();
   studio?.update(delta);
   if (studio?.action && !scrubbing && animTimeEl) {
     const { fraction } = studio.progress();
@@ -1820,11 +2027,20 @@ function animate() {
     updateAnimationTime(fraction);
   }
   outlineHull?.sync(renderer);
-  if (wuwaHandle) wuwaHandle.updateRimDepth(renderer, scene, camera, [grid]);
-  const abRendered = abView?.render();
-  if (!abRendered) {
-    if (composer) composer.render();
-    else renderer.render(scene, camera);
+  const rimCamera = companionMode && updateCompanionCamera() ? companionCamera : camera;
+  if (wuwaHandle) wuwaHandle.updateRimDepth(renderer, scene, rimCamera, [grid]);
+  if (speechUiActive && studio && !studio.speaking) {
+    const elapsed = performance.now() - speechUiStartedAt;
+    if (!window.speechSynthesis?.speaking || elapsed > speechUiDuration * 1000 + 4000) finishSpeakingUI();
+  }
+  if (companionMode) {
+    renderCompanionView();
+  } else {
+    const abRendered = abView?.render();
+    if (!abRendered) {
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
+    }
   }
 }
 setupAscii().then(() => {

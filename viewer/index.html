@@ -9,6 +9,10 @@
   <body>
     <div id="app">
       <canvas id="canvas"></canvas>
+      <div id="companion-frame" hidden>
+        <span class="companion-label">Companion</span>
+        <p id="companion-caption" hidden></p>
+      </div>
       <div id="loader" role="status" aria-live="polite">
         <div class="loader-card">
           <p class="loader-mark">Sylvia</p>
@@ -36,6 +40,7 @@
 
         <nav class="sidebar-tabs" role="tablist" aria-label="Studio controls">
           <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="stage">Stage</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="companion">Companion</button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="light">Light</button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="shader">Shader</button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="output">Output</button>
@@ -111,6 +116,41 @@
                 <button type="button" id="look-export" class="btn-secondary">Export</button>
                 <button type="button" id="look-import" class="btn-secondary">Import</button>
                 <input type="file" id="look-file" accept="application/json" hidden />
+              </div>
+            </section>
+          </div>
+
+          <div class="tab-panel" data-panel="companion" role="tabpanel" hidden>
+            <section class="panel-card">
+              <div class="card-head">
+                <h2>Speech</h2>
+              </div>
+              <label class="field">
+                <span>Text</span>
+                <textarea id="speech-text" rows="4" maxlength="240" placeholder="Type what she should say…"></textarea>
+              </label>
+              <div class="row">
+                <button type="button" id="speech-speak" class="btn-primary">Speak</button>
+                <button type="button" id="speech-stop" class="btn-secondary" disabled>Stop</button>
+              </div>
+              <div class="card-divider"></div>
+              <div class="switch-stack">
+                <label class="switch-row"><span>Voice</span><input type="checkbox" id="speech-voice" class="switch" checked /></label>
+              </div>
+              <div class="card-divider"></div>
+              <label class="field">
+                <span>Expression</span>
+                <select id="expression-name" disabled>
+                  <option value="">—</option>
+                </select>
+              </label>
+              <div class="slider-field">
+                <span>Weight</span><output id="expression-weight-value">1.00</output>
+                <input type="range" id="expression-weight" min="0" max="1" step="0.01" value="1" />
+              </div>
+              <div class="row">
+                <button type="button" id="expression-apply" class="btn-primary" disabled>Apply</button>
+                <button type="button" id="expression-release" class="btn-secondary" disabled>Release</button>
               </div>
             </section>
           </div>

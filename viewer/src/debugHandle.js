@@ -112,6 +112,58 @@ export function mountDebugHandle({ studio }) {
         glyph: document.getElementById("glyph-mode")?.checked,
       };
     },
+    expression(name, weight, opts) {
+      if (name == null) {
+        return {
+          expressions: studio.listExpressions().map((n) => ({ name: n, weight: studio.getExpression(n) })),
+        };
+      }
+      const duration = opts?.durationMs ?? opts?.duration ?? null;
+      const ok = duration != null
+        ? studio.triggerExpression(name, weight ?? 1, { duration })
+        : studio.setExpression(name, weight ?? 1);
+      const canonical = studio.listExpressions().includes(name) ? name : null;
+      const sel = document.getElementById("expression-name");
+      if (canonical && sel) sel.value = canonical;
+      const slider = document.getElementById("expression-weight");
+      if (slider && weight != null) {
+        slider.value = String(Math.max(0, Math.min(1, Number(weight) || 0)));
+        slider.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      return { ok, name, weight: studio.getExpression(name) };
+    },
+    releaseExpression(name) {
+      const ok = studio.releaseExpression(name);
+      return { ok, name, weight: studio.getExpression(name) };
+    },
+    companion(on) {
+      if (on != null) {
+        document.querySelector(`[data-tab="${on ? "companion" : "stage"}"]`)?.click();
+      }
+      const frame = document.getElementById("companion-frame");
+      const rect = frame && !frame.hidden ? frame.getBoundingClientRect() : null;
+      return {
+        view: document.querySelector(".tab-btn.is-active")?.dataset.tab ?? null,
+        frameVisible: Boolean(frame && !frame.hidden),
+        frame: rect ? { x: rect.x, y: rect.y, w: rect.width, h: rect.height } : null,
+      };
+    },
+    speak(text) {
+      if (text != null) {
+        const ta = document.getElementById("speech-text");
+        if (ta) ta.value = String(text);
+        document.getElementById("speech-speak")?.click();
+      }
+      return {
+        speaking: studio.speaking,
+        mouth: studio.mouthWeights,
+        caption: document.getElementById("companion-caption")?.textContent ?? "",
+      };
+    },
+    stopSpeaking() {
+      document.getElementById("speech-stop")?.click();
+      return { speaking: studio.speaking, mouth: studio.mouthWeights };
+    },
     wuwa(on) {
       const el = document.getElementById("wuwa-mode");
       if (el && on != null) this.setControl("wuwa-mode", Boolean(on));

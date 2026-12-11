@@ -59,6 +59,7 @@ Manual run: `cd viewer && npm run mcp`.
 | `sylvia_camera` | `preset?` (`full`/`front`/`three-quarter`/`bust`/`face`) | camera position/target |
 | `sylvia_output` | `mode?` (`off`/`ascii`/`halftone`/`palette`/`glyph`) | which pass is active |
 | `sylvia_light` | `rig?`, `target?`, `azimuth?`, `elevation?`, `key?`, `fill?`, `rim?`, `warmth?` | rig + aimed light angles |
+| `sylvia_expression` | `name?`, `weight?` (0–1), `durationMs?`, `release?` | expression state; omit `name` to list all with weights |
 
 `http(s)`/`data:` URL. `sylvia_set_visible` takes material names (with or without
 `(Instance)`) or texture image indexes.
