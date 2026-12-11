@@ -18,7 +18,7 @@ All scripts used to inspect geometry, bake UV-accurate textures, preview 3D alig
 | Texture bindings (`map` + `shadeMultiply`) | `textures/manifest.json` | Read at runtime by `viewer/src/applyTextures.js` |
 | MToon lighting/tint parameters | `textures/material-params.json` | Applied by `viewer/src/applyTextures.js` |
 | Material visibility presets | `wardrobe.json` | Applied by `viewer/src/setOutfit.js` |
-| Default outfit selector | `viewer/src/main.js` | `const DEFAULT_OUTFIT = "street_varsity";` |
+| Default outfit selector | `viewer/src/main.js` | `const DEFAULT_OUTFIT = "separates_002";` |
 
 ---
 

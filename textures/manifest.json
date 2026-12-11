@@ -107,8 +107,7 @@
       "map": "N00_002_01_Tops_01_CLOTH_01_map.png"
     },
     "N00_003_01_Bottoms_01_CLOTH": {
-      "map": "custom/tartan_pleat_skirt.png",
-      "shadeMultiply": "custom/tartan_pleat_skirt.png"
+      "map": "N00_003_01_Bottoms_01_CLOTH_map.png"
     },
     "N00_001_03_Bottoms_01_CLOTH": {
       "map": "N00_001_03_Bottoms_01_CLOTH_map.png"

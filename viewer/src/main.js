@@ -25,7 +25,7 @@ import { createAbView } from "./syltoon/abView.js";
 import { formatLoadError } from "./loadError.js";
 import { failLoader, finishLoader, onOpenVrmFile, resetLoader, setLoader } from "./loader.js";
 
-const DEFAULT_OUTFIT = "street_varsity";
+const DEFAULT_OUTFIT = "separates_002";
 const SETTINGS_KEY = "sylvia.settings.v1";
 
 function readSettings() {
